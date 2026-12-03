@@ -2173,6 +2173,16 @@ figcaption.figure__caption:has(.fig-tag)::before { content: none; }
   height: auto;
   max-width: 40rem;
 }
+#main .featured__zoom { display: block; width: 100%; max-width: 40rem; color: var(--color-muted); text-decoration: none; border-bottom: 0; background-image: none; }
+.featured__zoom-hint {
+  display: block;
+  margin-top: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-align: right;
+}
+.featured__zoom:hover .featured__zoom-hint,
+.featured__zoom:focus-visible .featured__zoom-hint { color: var(--color-text); text-decoration: underline; }
 .featured__body {
   display: flex;
   flex-direction: column;
