@@ -57,7 +57,6 @@ export default function Home() {
             <h3 className="featured__name"><Link to="/ARC/">ARC</Link></h3>
             <p className="featured__tagline">Firmware for the ARSENAL, a custom ESP32-S3 sensor board</p>
             <p className="featured__summary">ARC lets the CBU1 VEX U team use non-VEX I²C sensors with the V5 Brain. The C++ firmware reads the sensors in FreeRTOS tasks and serves the readings over RS-485.</p>
-            <p className="featured__result"><span className="featured__result-label">Bench result</span> In the November 10, 2026 test, every reply the V5 Brain received was valid: 0 bad packets at 115200 baud.</p>
             <ul className="tag-list featured__tags" aria-label="ARC technologies">
               <li className="tag">C++</li>
               <li className="tag">ESP32-S3</li>
