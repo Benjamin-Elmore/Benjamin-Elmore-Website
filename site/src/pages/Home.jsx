@@ -54,9 +54,8 @@ export default function Home() {
             <details className="exp-details">
               <summary>Responsibilities</summary>
               <ul className="role__points">
-                <li>Coordinate engineering schedules across the build, electronics and software sub-teams: track deadlines, identify dependencies and resolve project blockers.</li>
-                <li>Help prepare the weekly Responsible Engineer updates for the team.</li>
-                <li>Help plan competition logistics and preparation for the VEX U World Championship.</li>
+                <li>Coordinating engineering milestones across discipline-specific teams, helping engineers meet deadlines and preventing critical-path issues.</li>
+                <li>Supporting the planning of events, competitions and preparation for VEX U Worlds.</li>
               </ul>
             </details>
           </li>
@@ -66,8 +65,8 @@ export default function Home() {
             <details className="exp-details">
               <summary>Responsibilities and projects</summary>
               <ul className="role__points">
-                <li>Developed driver controls, a PID function and point-to-point navigation in C++ on PROS.</li>
-                <li>Develop ARC, the C++ sensor firmware for the custom ESP32-S3 board, built on ESP-IDF and FreeRTOS.</li>
+                <li>Engineering embedded software in C++ for sensor data collection on ESP32 microcontrollers, focused on interfaces for optical, encoder and color sensors that let robotics teams use non-VEX sensors with the V5 Brain.</li>
+                <li>Contributed to prototype logic for the CBU Robotics drivetrain, using Pure Pursuit and PID-based motor control for path following, which set up future implementations that follow predefined Catmull-Rom splines and Bézier curves.</li>
                 <li>Co-designed the RS-485 protocol that carries sensor readings to the VEX V5 Brain and implemented the ARC side.</li>
                 <li>Full detail on the <Link to="/CBU-Robotics/">CBU Robotics page</Link>.</li>
               </ul>
