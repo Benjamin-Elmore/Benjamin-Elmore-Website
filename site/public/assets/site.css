@@ -2192,7 +2192,7 @@ figcaption.figure__caption:has(.fig-tag)::before { content: none; }
   line-height: 0.95;
   text-transform: uppercase;
 }
-.featured__name a { color: inherit; text-decoration: none; }
+#main .featured__name a { color: inherit; text-decoration: none; border-bottom: 0; background-image: none; }
 .featured__name a:hover, .featured__name a:focus-visible { text-decoration: underline; text-underline-offset: 0.12em; }
 #main .featured__name { counter-increment: none; }
 #main .featured__name::before { content: none; display: none; }
