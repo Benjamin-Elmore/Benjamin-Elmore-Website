@@ -124,7 +124,7 @@ export default function Arc() {
           <div className="case-study__block" id="arc-numbers">
             <h3>Specifications</h3>
             <table className="status-table">
-              <caption>Values from the code at <code>CPPDev</code> 49d54a0</caption>
+              <caption>Values from the code at <code>CPPDev 49d54a0</code></caption>
               <tbody>
                 <tr><th scope="row">RS-485 UART</th><td>115200 baud, 8 data bits, no parity, 1 stop bit (8N1)</td></tr>
                 <tr><th scope="row">Sensor IDs</th><td>1 to 15</td></tr>
