@@ -2173,7 +2173,7 @@ figcaption.figure__caption:has(.fig-tag)::before { content: none; }
   height: auto;
   max-width: 40rem;
 }
-.featured__zoom { display: block; width: 100%; max-width: 40rem; color: var(--color-muted); text-decoration: none; }
+#main .featured__zoom { display: block; width: 100%; max-width: 40rem; color: var(--color-muted); text-decoration: none; border-bottom: 0; background-image: none; }
 .featured__zoom-hint {
   display: block;
   margin-top: var(--space-2);
