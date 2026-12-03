@@ -84,8 +84,7 @@ export default function Arc() {
           </ul>
           <h4>Testing</h4>
           <ul>
-            <li>ARC was tested against the V5 Brain software, including damaged packets, faulty sensors and sensors that fail setup.</li>
-            <li>ARC handled each case correctly.</li>
+            <li>ARC was tested against the V5 Brain software and handled each failure case correctly: damaged packets, faulty sensors and sensors that fail setup.</li>
           </ul>
         </div>
         <div className="case-study__block" id="arc-results">
