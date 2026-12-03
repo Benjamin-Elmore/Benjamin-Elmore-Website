@@ -2182,7 +2182,9 @@ figcaption.figure__caption:has(.fig-tag)::before { content: none; }
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
-.featured__name {
+#main .featured__name {
+  color: var(--color-text);
+  letter-spacing: 0;
   margin-top: var(--space-2);
   font-family: var(--font-display);
   font-size: clamp(2.75rem, 6vw, 4rem);
@@ -2193,6 +2195,7 @@ figcaption.figure__caption:has(.fig-tag)::before { content: none; }
 .featured__name a { color: inherit; text-decoration: none; }
 .featured__name a:hover, .featured__name a:focus-visible { text-decoration: underline; text-underline-offset: 0.12em; }
 #main .featured__name { counter-increment: none; }
+#main .featured__name::before { content: none; display: none; }
 .featured__tagline {
   margin-top: var(--space-2);
   color: var(--color-muted);
