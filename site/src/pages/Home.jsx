@@ -45,30 +45,13 @@ export default function Home() {
         <ul className="tag-list keyword-strip" aria-label="Core technologies">
           {KEYWORDS.map((k) => <li className="tag" key={k}>{k}</li>)}
         </ul>
-        {/* Featured project: ARC, kept inside the intro so the numbered sections below stay 01-06. */}
-        <Link className="feature" to="/ARC/" aria-labelledby="feature-title">
-          <p className="feature__eyebrow">Featured project</p>
-          <h2 id="feature-title" className="feature__title">ARC <span className="feature__subtitle">Firmware for the ARSENAL</span></h2>
-          <p className="feature__text">C++ firmware on a Seeed XIAO ESP32-S3 that reads I²C sensors in FreeRTOS tasks and serves the readings to the VEX V5 Brain over RS-485.</p>
-          <picture className="feature__diagram">
-            <source media="(max-width: 44.99875em)" srcSet={BASE + 'assets/arc-architecture-stacked.svg'} width="360" height="750" />
-            <img src={BASE + 'assets/arc-architecture.svg'} width="1000" height="370" alt="Data path diagram: I²C sensors to an I²C multiplexer to the ESP32-S3 running ARC firmware, then half-duplex RS-485 to the V5 Brain." loading="lazy" decoding="async" />
-          </picture>
-          <ul className="feature__stats" aria-label="ARC at a glance">
-            <li><strong>115200</strong> baud RS-485</li>
-            <li><strong>0</strong> bad packets on the bench</li>
-            <li><strong>Sole</strong> author</li>
-          </ul>
-          <span className="feature__cta">Read about ARC <span aria-hidden="true">→</span></span>
-        </Link>
       </section>
       <section id="experience" className="section section--experience" aria-labelledby="experience-title">
         <h2 id="experience-title" className="section__title"><span aria-hidden="true">01 / </span>Experience</h2>
         <SlideList className="exp-list">
           <li>
             <Link className="exp-row__link" to="/CBU-Robotics/#vice-president"><span className="exp-row__role">Vice President</span> <span className="exp-row__arrow" aria-hidden="true">→</span> <span className="exp-row__org">CBU Robotics</span> <span className="exp-row__dates">Since <time dateTime="2026-10">October 2026</time></span> <Preview {...TEAM_PREVIEW} /></Link>
-            {/* VP bullets start open so the role reads without a click. */}
-            <details className="exp-details" open>
+            <details className="exp-details">
               <summary>Responsibilities</summary>
               <ul className="role__points">
                 <li>Coordinating engineering milestones across discipline-specific teams, helping engineers meet deadlines and preventing critical-path issues.</li>
