@@ -53,7 +53,7 @@ const SETS = [
             used: [['/MarketTesting/#markettesting-table', 'MarketTesting'], ['/', 'Home thumbnail']] },
           { id: 'MT-03', src: 'photos/markettesting-terminal.jpg', w: 3200, h: 1800, title: 'Per-ticker training run',
             alt: 'Terminal output from a MarketTesting training run: per-epoch loss for MSFT, NVDA skipped with a scaled-data message, then AMD.',
-            ref: <>Terminal output of the <a href="https://github.com/Benjamin-Elmore/MarketTesting/blob/79f6e126636b6706006b147a128676d5668054ce/src/markettesting/client/model_training_client.py" rel="noopener">model training client</a> flow, run on a 12-ticker subset through a local wrapper script, at {MT_COMMIT}.</>,
+            ref: <>Terminal output of the <a href="https://github.com/Benjamin-Elmore/MarketTesting/blob/79f6e126636b6706006b147a128676d5668054ce/src/markettesting/client/model_training_client.py" rel="noopener">model training client</a> flow, run on a 12-stock subset through a local wrapper script, at {MT_COMMIT}.</>,
             used: [['/MarketTesting/#markettesting-terminal', 'MarketTesting']] },
           { id: 'MT-04', src: 'photos/markettesting-lstm.jpg', w: 1280, h: 560, title: 'MarketTesting LSTM layers',
             alt: 'LSTM layer stack: input of 100 days by 5 values, LSTM 100 units, dropout 0.2, LSTM 100 units, dropout 0.2, dense layer of 5 outputs for the next day.',

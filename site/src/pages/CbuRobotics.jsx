@@ -40,7 +40,7 @@ export default function CbuRobotics() {
           <p>The role covers C++ development for the competition robots on PROS and for ARC on ESP-IDF.</p>
           <h4>Drivetrain and navigation, fall 2025</h4>
           <ul>
-            <li>Contributed to prototype logic for the CBU Robotics drivetrain, using Pure Pursuit and PID-based motor control for path following, laying groundwork for later path following along predefined Catmull-Rom splines and Bézier curves.</li>
+            <li>Contributed to prototype logic for the CBU Robotics drivetrain, using Pure Pursuit and PID-based motor control for path following, laying groundwork for later routines that follow predefined Catmull-Rom splines and Bézier curves.</li>
           </ul>
           <h4>ARC sensor firmware, from August 2026</h4>
           <ul>

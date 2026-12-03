@@ -14,15 +14,15 @@ export const META = {
   },
   cbuRobotics: {
     title: 'VEX U Robotics | Benjamin Elmore',
-    description: 'Vice President of CBU Robotics since October 2026 and Software Engineer on the CBU1 VEX U team at California Baptist University since September 2025.',
+    description: 'This page covers two roles: Vice President of CBU Robotics since October 2026 and Software Engineer on the CBU1 VEX U team at California Baptist University since September 2025.',
   },
   inNOut: {
     title: 'In-N-Out Burger | Benjamin Elmore',
-    description: 'Associate at In-N-Out Burger since May 2024.',
+    description: 'The Associate role at In-N-Out Burger, held since May 2024, covers customer service and store tasks.',
   },
   legoland: {
     title: 'LEGOLAND California Resort | Benjamin Elmore',
-    description: 'Seasonal Lifeguard at LEGOLAND California Resort, April to August 2026.',
+    description: 'The Seasonal Lifeguard role at LEGOLAND California Resort ran from April to August 2026.',
   },
   about: {
     title: 'About | Benjamin Elmore',

@@ -111,13 +111,13 @@ export default function Arc() {
         <div className="case-study__block" id="arc-decisions">
           <h3>Engineering decisions</h3>
           <ul>
-            <li><strong>Sensor abstraction.</strong> Every sensor uses one acquisition framework, the <code>{'Sensor<N>'}</code> template, so a new sensor needs no new class. A sensor type holds the parts shared by one kind of sensor, such as its offsets and read function, so support for a new kind of sensor is added in one place. The code includes temperature and optical sensor types. <a href="#sensor-instances">Adding a sensor</a> shows an example.</li>
+            <li><strong>Sensor abstraction.</strong> Every sensor uses one acquisition framework, the <code>{'Sensor<N>'}</code> template, so a new sensor needs no new class. A sensor type holds the parts shared by one kind of sensor, such as its offsets and read function, so those parts are written once for each kind of sensor instead of for each sensor. The code includes temperature and optical sensor types. <a href="#sensor-instances">Adding a sensor</a> shows an example.</li>
             <li><strong>Shared-bus ownership.</strong> Each sensor task holds the bus mutex across multiplexer channel selection and the register transaction, so no other task can switch channels mid-read. The held lock is passed to every register read and write. <a href="#arc-lock">Bus lock</a> shows the guard class.</li>
             <li><strong>Separate communication.</strong> A dedicated RS-485 task answers V5 requests from cached readings, so requests do not wait on sensor acquisition. <a href="#data-path">Packets and configuration</a> describes the packets.</li>
           </ul>
         </div>
         <div className="case-study__repo" id="arc-source">
-          <p>ARC was bench-tested at <code>CPPDev</code> <Commit href={BENCH_COMMIT} />, which is also the source of the TMP117 example. The class structure and the LockGuard excerpt come from <code>CPPDev</code> <Commit href={DESCRIBED_COMMIT} />, two days earlier. The failure replies described under Packets and configuration were added later, on November 12, 2026.</p>
+          <p>ARC was bench-tested at <code>CPPDev</code> <Commit href={BENCH_COMMIT} />, which is also the source of the TMP117 example. The class structure and the LockGuard excerpt come from <code>CPPDev</code> <Commit href={DESCRIBED_COMMIT} /> (November 9, 2026). The failure replies described under Packets and configuration were added later, on November 12, 2026.</p>
           <p><a href="https://github.com/Benjamin-Elmore/ARC/tree/CPPDev" rel="noopener" data-umami-event="repo-arc">Benjamin-Elmore/ARC on GitHub</a></p>
         </div>
         <details className="arc-technical" id="arc-technical" ref={technical}>
@@ -165,7 +165,7 @@ export default function Arc() {
               <li>A read reply is a single packet containing two timestamps, up to 15 sensor IDs and six bytes of data per sensor, with DE AD BE EF frame markers around the checksum.</li>
               <li>Configuration runs in stages: the first packet sets each sensor type, the following packets carry up to three offset vectors per sensor and the final packet writes those offsets to the sensor registers.</li>
               <li>A reboot request restores the default offset values for each requested sensor and clears its readings.</li>
-              <li>Since November 12, 2026, every request receives a reply. A damaged or failed read request returns a read reply with 0xFFFF in every sensor slot. A failed configuration or reboot request, or an unrecognized header, receives a failure packet.</li>
+              <li>Since November 12, 2026, ARC replies to every request it receives. A damaged or failed read request returns a read reply with 0xFFFF in every sensor slot. A failed configuration or reboot request, or an unrecognized header, receives a failure packet.</li>
             </ul>
           </div>
           <div className="case-study__block" id="arc-numbers">

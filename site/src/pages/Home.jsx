@@ -66,7 +66,7 @@ export default function Home() {
               <summary>Responsibilities and projects</summary>
               <ul className="role__points">
                 <li>Engineering embedded software in C++ for sensor data collection on ESP32 microcontrollers, focused on interfaces for optical, encoder and color sensors that let robotics teams use non-VEX sensors with the V5 Brain.</li>
-                <li>Contributed to prototype logic for the CBU Robotics drivetrain, using Pure Pursuit and PID-based motor control for path following, laying groundwork for later path following along predefined Catmull-Rom splines and Bézier curves.</li>
+                <li>Contributed to prototype logic for the CBU Robotics drivetrain, using Pure Pursuit and PID-based motor control for path following, laying groundwork for later routines that follow predefined Catmull-Rom splines and Bézier curves.</li>
                 <li>Co-designed the RS-485 protocol that carries sensor readings to the VEX V5 Brain and implemented the ARC side.</li>
               </ul>
               <p>The <Link to="/CBU-Robotics/">CBU Robotics page</Link> has the full detail.</p>
