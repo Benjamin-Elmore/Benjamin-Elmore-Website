@@ -68,7 +68,7 @@ export default function Arc() {
         <div className="case-study__block" id="arc-decisions">
           <h3>Engineering decisions</h3>
           <ul>
-            <li><strong>Sensor abstraction.</strong> Every sensor uses one acquisition framework, the <code>{'Sensor<N>'}</code> template. The register reads specific to a sensor are supplied by its sensor type or by a read callback, so a new sensor needs no new class. <a href="#sensor-instances">Adding a sensor</a> shows an example.</li>
+            <li><strong>Sensor abstraction.</strong> Every sensor uses one acquisition framework, the <code>{'Sensor<N>'}</code> template. The register reads specific to a sensor are supplied by its sensor type or by a read callback, so a new sensor needs no new class. New sensor types can be added too: each type bundles the offsets, setup step and read function for one kind of sensor, and ARC has types written for temperature and optical sensors. <a href="#sensor-instances">Adding a sensor</a> shows an example.</li>
             <li><strong>Shared-bus ownership.</strong> Each sensor task holds the bus mutex across multiplexer channel selection and the register transaction, so no other task can switch channels mid-read. The held lock is passed to every register read and write. <a href="#arc-lock">Bus lock</a> shows the guard class.</li>
             <li><strong>Separate communication.</strong> A dedicated RS-485 task answers V5 requests from cached readings, so requests do not wait on sensor acquisition. <a href="#data-path">Packets and configuration</a> describes the packets.</li>
           </ul>
@@ -118,6 +118,7 @@ export default function Arc() {
               <li>A read reply is a single packet containing two timestamps, up to 15 sensor IDs and six bytes of data per sensor, with DE AD BE EF frame markers around the checksum.</li>
               <li>Configuration runs in stages: the first packet sets the type of each sensor, the following packets carry up to three offset vectors per sensor, and the final packet writes those offsets to the registers of the sensor.</li>
               <li>A reboot request restores the default offsets of each sensor and clears its readings.</li>
+              <li>Every request gets a reply. If a read request arrives damaged or the read fails, the reply marks the sensor IDs as faulty (0xFF). If a configuration or reboot request fails, or the packet header is not recognized, ARC replies with a failure packet.</li>
             </ul>
           </div>
           <div className="case-study__block" id="arc-numbers">
