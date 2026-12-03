@@ -50,6 +50,13 @@ export default function Arc() {
           <h3>Role</h3>
           <p>I am the sole author of the ARC firmware; I kept selected definitions, such as the sensor status codes, from the legacy team firmware. I co-designed the RS-485 protocol with the teammate who writes the V5 Brain software. The CBU electronics team designed the board. Development began in August 2026 in a private team repository and continues in the public ARC repository.</p>
         </div>
+        <div className="case-study__block" id="arc-build">
+          <h3>How it was built</h3>
+          <p><strong>Plan.</strong> ARC was planned to hide the low-level firmware that a team does not need to touch when writing robot software. Each sensor is its own object, and three core components do the work: the sensor, the I²C bus and the RS-485 link. The bus and the link do not call each other directly; both work through the sensor object.</p>
+          <p><strong>Prototype.</strong> Early sensor prototypes ran on Arduino. In September 2026, ARC moved to ESP-IDF, which is leaner and gives direct control over the I²C and RS-485 drivers and their error handling.</p>
+          <p><strong>Bus layers and protocol.</strong> An I²C layer moves data to and from each sensor in a few calls. The RS-485 link runs in its own task, which keeps packet parsing separate from sensor reads. The RS-485 protocol is custom. A finite state machine parses each packet one byte at a time. Each packet type has its own response: configuration packets set up the requested sensors, read packets return their latest readings, and reboot packets restore their defaults.</p>
+          <p><strong>Testing.</strong> ARC was tested against the V5 Brain software, including damaged packets, faulty sensors and sensors that fail setup, and it handled each case correctly.</p>
+        </div>
         <div className="case-study__block" id="arc-results">
           <h3>Verification</h3>
           <p>On November 10, 2026, the ARSENAL-3 ran ARC on the bench with its three on-board TMP117 temperature sensors while the V5 Brain polled the board over RS-485. Each packet carries a mod-256 checksum. The captured V5 display recorded 59 replies and 0 bad packets, with valid frame markers and checksums. A failed or missing read is reported as 0xFFFF for that sensor.</p>
