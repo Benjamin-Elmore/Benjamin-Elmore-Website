@@ -292,7 +292,7 @@ ARC_IN_DETAILS = {"ARC-04", "ARC-05", "ARC-06", "ARC-07"}
 
 
 def check_arc(errors, raw):
-    """ARC: the UML architecture diagram (ARC-01) is the first figure; the tags run ARC-01 to ARC-07 in page order; the
+    """ARC: the data path (ARC-01) is the first figure; the tags run ARC-01 to ARC-07 in page order; the
     technical items sit in one native <details id="arc-technical"> that is in the prerendered HTML and
     closed by default; the locked headings are there; the Gallery lists the ARC items in the same order."""
     html = raw.get("ARC/index.html", "")
@@ -304,10 +304,10 @@ def check_arc(errors, raw):
     if tags != ARC_TAGS:
         errors.append(f"ARC: figure tags in page order are {tags}, expected {ARC_TAGS}")
     first = FIG_RE.search(m)
-    if not first or 'id="arc-software"' not in first.group(1) or ">ARC-01<" not in first.group(2):
-        errors.append("ARC: the first figure must be the architecture diagram (#arc-software, ARC-01)")
+    if not first or 'id="arc-data-path"' not in first.group(1) or ">ARC-01<" not in first.group(2):
+        errors.append("ARC: the first figure must be the data path (#arc-data-path, ARC-01)")
     elif "<h2" in m[: first.start()]:
-        errors.append("ARC: the architecture diagram must come before the first h2, under the header")
+        errors.append("ARC: the data path figure must come before the first h2, under the header")
     det = re.findall(r'<details\b([^>]*)>(.*?)</details>', m, re.S)
     if len(det) != 1 or 'id="arc-technical"' not in det[0][0]:
         errors.append('ARC: expected exactly one <details id="arc-technical">')
@@ -320,7 +320,7 @@ def check_arc(errors, raw):
         inside = {t for _, t in TAG_RE.findall(body)}
         if inside != ARC_IN_DETAILS:
             errors.append(f"ARC: tags inside #arc-technical are {sorted(inside)}, expected {sorted(ARC_IN_DETAILS)}")
-        for need in ('id="arc-lockguard"', 'id="arc-serial"', 'id="arc-sensor-example"', 'id="arc-data-path"', 'class="status-table"'):
+        for need in ('id="arc-lockguard"', 'id="arc-serial"', 'id="arc-sensor-example"', 'id="arc-software"', 'class="status-table"'):
             if need not in body:
                 errors.append(f"ARC: {need} must be inside #arc-technical")
         if not re.search(r'</details>\s*<p class="next-project">', m):
