@@ -50,8 +50,8 @@ export default function Home() {
         <h2 id="featured-title" className="section__title"><span aria-hidden="true">01 / </span>Featured project</h2>
         <article className="featured">
           <figure className="featured__media">
-            {/* ARC runtime diagram for this card (about 4:3), rendered with PlantUML (source ARC-runtime.puml, kept outside the repo). */}
-            <img src={BASE + 'assets/arc-runtime.svg'} width="844" height="634" alt="ARC runtime diagram: five FreeRTOS sensor tasks share the I²C bus through a LockGuard mutex and multiplexers 0x70 and 0x71, pass their latest readings to the RS485Comm task, and that task answers V5 Brain requests over RS-485 at 115200 baud." loading="lazy" decoding="async" />
+            {/* ARC architecture diagram for this card (about 4:3), rendered with PlantUML (source ARC-runtime.puml, kept outside the repo). */}
+            <img src={BASE + 'assets/arc-runtime.svg'} width="996" height="764" alt="ARC architecture diagram: on the ESP32-S3, startup code builds sensors from type presets; each sensor runs a FreeRTOS task that locks the I²C bus through LockGuard and reads through I2CBus and the I²C multiplexers; sensors implement an RS-485 interface and register with the RS485Comm task, which parses V5 Brain requests and replies with framed, checksummed packets of the latest readings." loading="lazy" decoding="async" />
           </figure>
           <div className="featured__body">
             <p className="featured__kicker">Embedded firmware · Sole author · CBU1 VEX U</p>
