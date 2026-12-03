@@ -41,12 +41,12 @@ export default function CbuRobotics() {
           <p>C++ development for the competition robots on PROS and for ARC on ESP-IDF. Focus has progressed from robot control to communication between sensors, the custom team board and the V5 Brain.</p>
           <h4>Drivetrain and navigation, fall 2025</h4>
           <ul>
-            <li>His first assignment on the team was driver controls, a PID function and point-to-point navigation for the competition robot base, written in C++ on PROS, the environment for the V5 Brain.</li>
+            <li>The first team assignment was driver controls, a PID function and point-to-point navigation for the competition robot base, written in C++ on PROS, the environment for the V5 Brain.</li>
           </ul>
           <h4>ARC sensor firmware, from August 2026</h4>
           <ul>
-            <li>He is the sole author of ARC (ARSENAL Runtime Code), the firmware for the ESP32-S3 board designed by the CBU electronics team.</li>
-            <li>He co-designed the RS-485 protocol with the teammate who writes the V5 Brain software. He also works with the electronics team on the board interfaces.</li>
+            <li>ARC (ARSENAL Runtime Code), the firmware for the ESP32-S3 board designed by the CBU electronics team, is a solo project with one author.</li>
+            <li>The RS-485 protocol was co-designed with the teammate who writes the V5 Brain software. Ongoing work with the electronics team covers the board interfaces.</li>
             <li>Bench results, the packet format and the data path are on the <Link to="/ARC/">ARC overview</Link>.</li>
           </ul>
           <p><strong>Tools:</strong> C++, PROS, ESP-IDF, FreeRTOS, PlatformIO, ESP32-S3, I²C, UART, RS-485, Git</p>
