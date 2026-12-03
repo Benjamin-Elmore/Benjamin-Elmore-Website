@@ -46,20 +46,56 @@ export default function Arc() {
         <h2 id="arc-title" className="section__title"><span aria-hidden="true">01 / </span>Overview</h2>
         <div className="case-study__block" id="arc-what">
           <h3>Operation</h3>
-          <p>ARSENAL sensors sit on an I²C bus, either directly or behind I²C multiplexers. Some sensors, such as the three TMP117 temperature sensors on the ARSENAL-3, are soldered onto the board; additional sensors connect through RJ9 ports. ARC runs each sensor in its own FreeRTOS task, which selects its multiplexer channel, reads its registers and stores the latest reading. A separate RS-485 task listens for requests from the V5 Brain and answers each read request with one packet that carries readings from the requested sensors. The Brain can also send configuration packets, which set the type and register offsets for each sensor, and a reboot command, which restores the default offsets and clears the stored readings.</p>
+          <ul>
+            <li>ARSENAL sensors sit on an I²C bus, either directly or behind I²C multiplexers.</li>
+            <li>Some sensors, such as the three TMP117 temperature sensors on the ARSENAL-3, are soldered onto the board. Additional sensors connect through RJ9 ports.</li>
+            <li>ARC runs each sensor in its own FreeRTOS task. The task selects its multiplexer channel, reads its registers and stores the latest reading.</li>
+            <li>A separate RS-485 task listens for requests from the V5 Brain. It answers each read request with one packet that carries readings from the requested sensors.</li>
+            <li>Configuration packets from the Brain set the type and register offsets for each sensor.</li>
+            <li>A reboot command restores the default offsets and clears the stored readings.</li>
+          </ul>
           <h3>Role</h3>
-          <p>I am the sole author of the ARC firmware; I kept selected definitions, such as the sensor status codes, from the legacy team firmware. I co-designed the RS-485 protocol with the teammate who writes the V5 Brain software. The CBU electronics team designed the board. Development began in August 2026 in a private team repository and continues in the public ARC repository.</p>
+          <ul>
+            <li>I am the sole author of the ARC firmware. I kept selected definitions, such as the sensor status codes, from the legacy team firmware.</li>
+            <li>I co-designed the RS-485 protocol with the teammate who writes the V5 Brain software.</li>
+            <li>The CBU electronics team designed the board.</li>
+            <li>Development began in August 2026 in a private team repository and continues in the public ARC repository.</li>
+          </ul>
         </div>
         <div className="case-study__block" id="arc-build">
           <h3>How it was built</h3>
-          <p><strong>Plan.</strong> ARC was planned to hide the low-level firmware that a team does not need to touch when writing robot software. Each sensor is its own object, and three core components do the work: the sensor, the I²C bus and the RS-485 link. The bus and the link do not call each other directly; both work through the sensor object.</p>
-          <p><strong>Prototype.</strong> Early sensor prototypes ran on Arduino. In September 2026, ARC moved to ESP-IDF, which is leaner and gives direct control over the I²C and RS-485 drivers and their error handling.</p>
-          <p><strong>Bus layers and protocol.</strong> An I²C layer moves data to and from each sensor in a few calls. The RS-485 link runs in its own task, which keeps packet parsing separate from sensor reads. The RS-485 protocol is custom. A finite state machine parses each packet one byte at a time. Each packet type has its own response: configuration packets set up the requested sensors, read packets return their latest readings, and reboot packets restore their defaults.</p>
-          <p><strong>Testing.</strong> ARC was tested against the V5 Brain software, including damaged packets, faulty sensors and sensors that fail setup, and it handled each case correctly.</p>
+          <h4>Plan</h4>
+          <ul>
+            <li>ARC was planned to hide the low-level firmware that a team does not need to touch when writing robot software.</li>
+            <li>Each sensor is its own object.</li>
+            <li>Three core components do the work: the sensor, the I²C bus and the RS-485 link. The bus and the link do not call each other directly; both work through the sensor object.</li>
+          </ul>
+          <h4>Prototype</h4>
+          <ul>
+            <li>Early sensor prototypes ran on Arduino.</li>
+            <li>In September 2026, ARC moved to ESP-IDF, which is leaner and gives direct control over the I²C and RS-485 drivers and their error handling.</li>
+          </ul>
+          <h4>Bus layers and protocol</h4>
+          <ul>
+            <li>An I²C layer moves data to and from each sensor in a few calls.</li>
+            <li>The RS-485 link runs in its own task, which keeps packet parsing separate from sensor reads.</li>
+            <li>The RS-485 protocol is custom. A finite state machine parses each packet one byte at a time.</li>
+            <li>Each packet type has its own response: configuration packets set up the requested sensors, read packets return their latest readings, and reboot packets restore their defaults.</li>
+          </ul>
+          <h4>Testing</h4>
+          <ul>
+            <li>ARC was tested against the V5 Brain software, including damaged packets, faulty sensors and sensors that fail setup.</li>
+            <li>ARC handled each case correctly.</li>
+          </ul>
         </div>
         <div className="case-study__block" id="arc-results">
           <h3>Verification</h3>
-          <p>On November 10, 2026, the ARSENAL-3 ran ARC on the bench with its three on-board TMP117 temperature sensors while the V5 Brain polled the board over RS-485. Each packet carries a mod-256 checksum. The captured V5 display recorded 59 replies and 0 bad packets, with valid frame markers and checksums. A failed or missing read is reported as 0xFFFF for that sensor.</p>
+          <ul>
+            <li>On November 10, 2026, the ARSENAL-3 ran ARC on the bench with its three on-board TMP117 temperature sensors while the V5 Brain polled the board over RS-485.</li>
+            <li>Each packet carries a mod-256 checksum.</li>
+            <li>The captured V5 display recorded 59 replies and 0 bad packets, with valid frame markers and checksums.</li>
+            <li>A failed or missing read is reported as 0xFFFF for that sensor.</li>
+          </ul>
           <figure className="photo-slot" id="arc-board">
             {/* Photo "arc-board": Ben's iPhone photo 20261111_045206199_iOS.jpg (November 10, 2026, 8:52 PM PST), resized to 1600x1200, levels and gamma lifted, metadata stripped; original in the private notes folder. */}
             <img src={BASE + 'assets/photos/arc-rs485-bench.jpg'} width="1600" height="1200" loading="lazy" decoding="async" alt="The ARSENAL-3 board, a black circuit board on pink anti-static foam with its status LEDs lit, cabled to a VEX V5 Brain labelled CBU 3. The Brain screen shows the ARC three-temperature bus test." />
