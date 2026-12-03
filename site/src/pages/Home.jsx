@@ -4,7 +4,7 @@ import SlideList from '../components/SlideList.jsx';
 import ResumeLink, { HAS_RESUME } from '../components/ResumeLink.jsx';
 
 // HOME-1: the intro line under the profile photo, shown as static text (TypeLine.jsx is kept but unused).
-const INTRO = 'Computer science student at California Baptist University. Software engineer on CBU1, the VEX U robotics team, now building ARC: firmware for the custom ESP32-S3 sensor board of CBU1.';
+const INTRO = 'The current project is ARC, C++ firmware for the ARSENAL, a custom ESP32-S3 sensor board built for the CBU1 VEX U team. In a November 2026 bench test, the V5 Brain recorded 59 replies from ARC and 0 bad packets.';
 
 // Subset of the Technical skills section below.
 const KEYWORDS = ['C/C++', 'FreeRTOS', 'ESP-IDF', 'I²C', 'RS-485', 'Python', 'TensorFlow', 'Linux'];
@@ -55,7 +55,7 @@ export default function Home() {
               <summary>Responsibilities</summary>
               <ul className="role__points">
                 <li>Coordinating engineering milestones across discipline-specific teams, helping engineers meet deadlines and preventing critical-path issues.</li>
-                <li>Supporting the planning of events, competitions and preparation for VEX U Worlds.</li>
+                <li>Supporting event and competition planning and preparation for VEX U Worlds.</li>
               </ul>
             </details>
           </li>
@@ -66,10 +66,10 @@ export default function Home() {
               <summary>Responsibilities and projects</summary>
               <ul className="role__points">
                 <li>Engineering embedded software in C++ for sensor data collection on ESP32 microcontrollers, focused on interfaces for optical, encoder and color sensors that let robotics teams use non-VEX sensors with the V5 Brain.</li>
-                <li>Contributed to prototype logic for the CBU Robotics drivetrain, using Pure Pursuit and PID-based motor control for path following, which set up future implementations that follow predefined Catmull-Rom splines and Bézier curves.</li>
+                <li>Contributed to prototype logic for the CBU Robotics drivetrain, using Pure Pursuit and PID-based motor control for path following, laying groundwork for later routines that follow predefined Catmull-Rom splines and Bézier curves.</li>
                 <li>Co-designed the RS-485 protocol that carries sensor readings to the VEX V5 Brain and implemented the ARC side.</li>
-                <li>Full detail on the <Link to="/CBU-Robotics/">CBU Robotics page</Link>.</li>
               </ul>
+              <p>The <Link to="/CBU-Robotics/">CBU Robotics page</Link> has the full detail.</p>
             </details>
             {/* /home-responsibilities */}
           </li>
@@ -80,8 +80,8 @@ export default function Home() {
       <section id="work" className="section section--work" aria-labelledby="work-title">
         <h2 id="work-title" className="section__title"><span aria-hidden="true">02 / </span>Selected work</h2>
         <SlideList className="work-list">
-          <li><Link className="work-row" to="/ARC/"><span className="work-row__name">ARC</span> <span className="work-row__description">C++ firmware for the custom ESP32-S3 sensor board of CBU1, with FreeRTOS sensor tasks, shared I²C access and bench-tested data transfer to the V5 Brain.</span> <span className="work-row__facts"><img className="work-row__thumb" src={BASE + 'assets/arc-software-cppdev.svg'} width="96" height="60" alt="" loading="lazy" decoding="async" /><span className="work-row__stats"><span>115200 baud RS-485</span> <span>Up to 15 sensor IDs</span></span></span> <span className="work-row__arrow" aria-hidden="true">→</span> <Preview {...ARC_PREVIEW} /></Link></li>
-          <li><Link className="work-row" to="/MarketTesting/"><span className="work-row__name">MarketTesting</span> <span className="work-row__description">Independent Python project: a data pipeline and LSTM training loop, packaged as an installable Python package with lint checks in CI.</span> <span className="work-row__facts"><img className="work-row__thumb" src={BASE + 'assets/photos/markettesting-table.jpg'} width="96" height="54" alt="" loading="lazy" decoding="async" /><span className="work-row__stats"><span>100-day windows</span> <span>12-stock run, Nov 8, 2026</span></span></span> <span className="work-row__arrow" aria-hidden="true">→</span> <Preview {...MT_PREVIEW} /></Link></li>
+          <li><Link className="work-row" to="/ARC/"><span className="work-row__name">ARC</span> <span className="work-row__description">C++ firmware for the ARSENAL, the custom CBU1 ESP32-S3 sensor board, with FreeRTOS sensor tasks, shared I²C access and bench-tested data transfer to the V5 Brain.</span> <span className="work-row__facts"><img className="work-row__thumb" src={BASE + 'assets/arc-software-cppdev.svg'} width="96" height="60" alt="" loading="lazy" decoding="async" /><span className="work-row__stats"><span>115200 baud RS-485</span> <span>0 bad packets on the bench</span></span></span> <span className="work-row__arrow" aria-hidden="true">→</span> <Preview {...ARC_PREVIEW} /></Link></li>
+          <li><Link className="work-row" to="/MarketTesting/"><span className="work-row__name">MarketTesting</span> <span className="work-row__description">Independent Python project: a data pipeline and LSTM training loop, packaged as an installable package with lint checks in CI.</span> <span className="work-row__facts"><img className="work-row__thumb" src={BASE + 'assets/photos/markettesting-table.jpg'} width="96" height="54" alt="" loading="lazy" decoding="async" /><span className="work-row__stats"><span>100-day windows</span> <span>12-stock run, November 8, 2026</span></span></span> <span className="work-row__arrow" aria-hidden="true">→</span> <Preview {...MT_PREVIEW} /></Link></li>
         </SlideList>
       </section>
       <section id="teams" className="section section--teams" aria-labelledby="teams-title">
@@ -131,12 +131,12 @@ export default function Home() {
       </section>
       <section id="about" className="section section--num" aria-labelledby="about-title">
         <h2 id="about-title" className="section__title"><span aria-hidden="true">05 / </span>About</h2>
-        <p className="section__lede">Computer science student at California Baptist University (B.S., Machine Learning and Artificial Intelligence concentration, expected May 2029), focused on embedded systems and software that interfaces directly with physical hardware.</p>
+        <p className="section__lede">The focus is embedded systems and software that interfaces directly with physical hardware.</p>
         <p className="about__link"><Link to="/About/">Read the full bio and education →</Link></p>
       </section>
       <section id="contact" className="section section--num" aria-labelledby="contact-title">
         <h2 id="contact-title" className="section__title"><span aria-hidden="true">06 / </span>Contact</h2>
-        <p className="section__lede contact__seeking">Looking for a Summer 2027 internship in embedded, autonomy or flight software, especially in defense and aerospace. U.S. citizen.</p>
+        <p className="section__lede contact__seeking">The current search is for a Summer 2027 internship in embedded, autonomy or flight software, especially in defense and aerospace. Status: U.S. citizen.</p>
         <p className="section__lede">Reach out by email or on LinkedIn.</p>
         <p className="contact__email">Email: <a href="mailto:benelmore6@gmail.com" data-umami-event="email-click">benelmore6@gmail.com</a></p>
         <ul className="link-list contact__links">

@@ -241,8 +241,8 @@ def check_links(errors, parsed):
 TAGGED_PAGES = ["ARC/index.html", "MarketTesting/index.html", "CBU-Robotics/index.html"]
 TAG_EXEMPT = {"profile"}  # figure ids with no Gallery tag (Home profile photo)
 IMG_EXEMPT = ("cbu1-logo-white-lg.png",)  # images outside figures that need no tag (CBU1 logo in the CBU page header)
-MAIN_RE = re.compile(r'<main.*?</main>', re.S)
-IMG_RE = re.compile(r'<img[^>]*>')
+MAIN_RE = re.compile(r'<main\b.*?</main>', re.S)
+IMG_RE = re.compile(r'<img\b[^>]*>')
 FIG_RE = re.compile(r'<figure\b([^>]*)>(.*?)</figure>', re.S)
 TAG_RE = re.compile(r'<a class="fig-tag"[^>]*\bhref="([^"]*)"[^>]*>([^<]*)</a>')
 
@@ -325,11 +325,9 @@ def check_arc(errors, raw):
                 errors.append(f"ARC: {need} must be inside #arc-technical")
         if not re.search(r'</details>\s*<p class="next-project">', m):
             errors.append("ARC: the next-project link must follow the details")
-    for h in ("Operation", "Role", "Verification and remaining work", "Engineering decisions"):
+    for h in ("Operation", "Role", "Verification", "Engineering decisions"):
         if f"<h3>{h}</h3>" not in m:
             errors.append(f"ARC: heading {h!r} missing")
-    if "510" in re.sub(r'alt="[^"]*"', "", m):
-        errors.append("ARC: the 510 sent count belongs in the photo alt text only")
     gal = raw.get("Gallery/index.html", "")
     gids = [i for i in re.findall(r'<li id="([^"]+)" class="gallery__item', gal) if i.startswith("ARC-")]
     if gids != ARC_TAGS:

@@ -12,7 +12,7 @@ export default function CbuRobotics() {
         <h1>VEX U Robotics</h1>
         <p className="page-header__meta">California Baptist University</p>
         <p className="page-header__meta page-header__roles">Vice President, CBU Robotics{'\u00a0'}· Software Engineer, CBU1</p>
-        <p className="page-header__summary">This page covers two roles in CBU Robotics at California Baptist University: Vice President since October 2026, and software engineer for CBU1, the VEX U team, since September 2025, with drivetrain and navigation software from fall 2025, then ARC sensor firmware from August 2026.</p>
+        <p className="page-header__summary">This page covers two roles at CBU Robotics: Vice President since October 2026 and Software Engineer on CBU1, the VEX U team, since September 2025. The software work moved from drivetrain and navigation in fall 2025 to ARC sensor firmware in August 2026.</p>
       </div>
       <section className="section case-study section--page" aria-labelledby="role-title">
         <figure className="photo-slot photo-slot--21x9" id="cbu-team">
@@ -26,7 +26,7 @@ export default function CbuRobotics() {
           <p className="meta">Since <time dateTime="2026-10">October 2026</time></p>
           <ul>
             <li>Coordinating engineering milestones across discipline-specific teams, helping engineers meet deadlines and preventing critical-path issues.</li>
-            <li>Supporting the planning of events, competitions and preparation for VEX U Worlds.</li>
+            <li>Supporting event and competition planning and preparation for VEX U Worlds.</li>
           </ul>
           <figure className="photo-slot photo-slot--21x9" id="cbu-club">
             {/* Photo "cbu-club": 21:9 crop (2000x857) of IMG_0258.jpg (Canon, November 9, 2026); the original is in the private notes folder. */}
@@ -37,19 +37,19 @@ export default function CbuRobotics() {
         <div className="role-section" id="software-engineer">
           <h3>Software Engineer</h3>
           <p className="meta">Since <time dateTime="2025-09">September 2025</time></p>
-          <p>C++ development for the competition robots on PROS and for ARC on ESP-IDF. Focus has progressed from robot control to communication between sensors, the custom team board and the V5 Brain.</p>
+          <p>The role covers C++ development for the competition robots on PROS and for ARC on ESP-IDF.</p>
           <h4>Drivetrain and navigation, fall 2025</h4>
           <ul>
-            <li>Contributed to prototype logic for the CBU Robotics drivetrain, using Pure Pursuit and PID-based motor control for path following, which set up future implementations that follow predefined Catmull-Rom splines and Bézier curves.</li>
+            <li>Contributed to prototype logic for the CBU Robotics drivetrain, using Pure Pursuit and PID-based motor control for path following, laying groundwork for later routines that follow predefined Catmull-Rom splines and Bézier curves.</li>
           </ul>
           <h4>ARC sensor firmware, from August 2026</h4>
           <ul>
             <li>Engineering embedded software in C++ for sensor data collection on ESP32 microcontrollers, focused on interfaces for optical, encoder and color sensors that let robotics teams use non-VEX sensors with the V5 Brain.</li>
-            <li>ARC (ARSENAL Runtime Code), the firmware for the ESP32-S3 board designed by the CBU electronics team, is a solo project with one author.</li>
+            <li>Sole author of ARC (ARSENAL Runtime Code), firmware for the ESP32-S3 board designed by the CBU electronics team.</li>
             <li>Collaborating with electrical and computer engineers to develop code interfaces to board hardware, such as multiplexers, sensors and lighting, before building abstraction layers for high-level use.</li>
-            <li>The RS-485 protocol was co-designed with the teammate who writes the V5 Brain software.</li>
-            <li>Bench results, the packet format and the data path are on the <Link to="/ARC/">ARC overview</Link>.</li>
+            <li>Co-designed the RS-485 protocol with the teammate who writes the V5 Brain software.</li>
           </ul>
+          <p>The <Link to="/ARC/">ARC page</Link> has the bench results, packet format and data path.</p>
           <p><strong>Tools:</strong> C++, PROS, ESP-IDF, FreeRTOS, PlatformIO, ESP32-S3, I²C, UART, RS-485, Git</p>
         </div>
         <figure className="photo-slot photo-pair" id="cbu-members">
