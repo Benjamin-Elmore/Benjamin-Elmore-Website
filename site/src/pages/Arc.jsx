@@ -142,7 +142,7 @@ export default function Arc() {
             </ol>
             <figure className="photo-slot photo-slot--text" id="arc-sensor-example">
               <CodeWindow title="Example: TMP117 temperature sensor (condensed)" language="C++">{SENSOR_EXAMPLE_CODE}</CodeWindow>
-              <figcaption className="figure__caption"><FigTag id="ARC-06" />Excerpts that follow one sensor: its construction and setup in <code>src/main.cpp</code>; the temperature type attaching the read function and offset register in <code>lib/Sensor/ARC_Sensor.h</code>; the read function and offsets in <code>lib/Sensor/SensorOffsetConfig.h</code>. Omitted lines are marked <code>// ...</code>.</figcaption>
+              <figcaption className="figure__caption"><FigTag id="ARC-05" />Excerpts that follow one sensor: its construction and setup in <code>src/main.cpp</code>; the temperature type attaching the read function and offset register in <code>lib/Sensor/ARC_Sensor.h</code>; the read function and offsets in <code>lib/Sensor/SensorOffsetConfig.h</code>. Omitted lines are marked <code>// ...</code>.</figcaption>
             </figure>
           </div>
           <div className="case-study__block" id="arc-lock">
@@ -150,7 +150,7 @@ export default function Arc() {
             <p>Because multiple sensor tasks share one I²C bus, every read executes under a lock. The RAII class below makes that lock difficult to misuse.</p>
             <figure className="photo-slot photo-slot--text" id="arc-lockguard">
               <CodeWindow title="lib/LockGuard.h (condensed)" language="C++">{LOCKGUARD_CODE}</CodeWindow>
-              <figcaption className="figure__caption"><FigTag id="ARC-07" />LockGuard, condensed from <code>lib/LockGuard.h</code>.</figcaption>
+              <figcaption className="figure__caption"><FigTag id="ARC-06" />LockGuard, condensed from <code>lib/LockGuard.h</code>.</figcaption>
             </figure>
             <ul>
               <li>The guard releases the lock automatically when it leaves scope, and only if it acquired the lock, so a failed acquisition never releases a lock held by another task.</li>
@@ -188,7 +188,7 @@ export default function Arc() {
             <figure className="photo-slot photo-slot--text" id="arc-serial">
               {/* Real capture: Ben's ESP32 monitor output, vault chat "2026-10-28 Create PROS RS485 packet sender" (the UART received: 37 block). Only the identical _lastReadBytes copy and all-zero rows 048-112 are cut. */}
               <CodeWindow title="ESP32-S3 serial monitor, October 28, 2026" language="Serial output" label="ARC serial monitor output">{SERIAL_CAPTURE}</CodeWindow>
-              <figcaption className="figure__caption"><FigTag id="ARC-05" />Serial output from an earlier ARC version on the ARSENAL-2.5, October 28, 2026, with the RS-485 link tested on its own. Duplicate buffer output and all-zero rows are omitted.</figcaption>
+              <figcaption className="figure__caption"><FigTag id="ARC-07" />Serial output from an earlier ARC version on the ARSENAL-2.5, October 28, 2026, with the RS-485 link tested on its own. Duplicate buffer output and all-zero rows are omitted.</figcaption>
             </figure>
             <p>The capture shows a read request from the V5 Brain received and parsed without error: READ header, 22-byte body, sensor ID 1, valid checksum and both DE AD BE EF frame markers. <code>_validPacket</code> reads false because the receive loop clears the flag as it sends the reply, before the status block prints. The capture predates the configuration packets.</p>
           </div>
