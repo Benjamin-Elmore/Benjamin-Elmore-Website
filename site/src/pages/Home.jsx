@@ -50,7 +50,7 @@ export default function Home() {
         <h2 id="featured-title" className="section__title"><span aria-hidden="true">01 / </span>Featured project</h2>
         <article className="featured">
           <figure className="featured__media">
-            {/* ARC runtime diagram for this card (about 4:3), rendered with PlantUML from work/diagrams/ARC-runtime.puml. */}
+            {/* ARC runtime diagram for this card (about 4:3), rendered with PlantUML (source ARC-runtime.puml, kept outside the repo). */}
             <img src={BASE + 'assets/arc-runtime.svg'} width="844" height="634" alt="ARC runtime diagram: five FreeRTOS sensor tasks share the I²C bus through a LockGuard mutex and multiplexers 0x70 and 0x71, pass their latest readings to the RS485Comm task, and that task answers V5 Brain requests over RS-485 at 115200 baud." loading="lazy" decoding="async" />
           </figure>
           <div className="featured__body">
