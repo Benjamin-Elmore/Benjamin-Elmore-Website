@@ -16,26 +16,26 @@ const SETS = [
       { id: 'arc', title: 'ARC', prefix: 'ARC', items: [
           { id: 'ARC-01', src: 'arc-architecture.svg', w: 1000, h: 370, title: 'ARC data path',
             alt: 'Data path: I²C sensors to an I²C multiplexer to the ESP32-S3 running ARC firmware, then half-duplex RS-485 to the V5 Brain.',
-            ref: <>Designed data path from the ARC sources at {ARC_COMMIT}. Read direction verified on the bench on November 10, 2026.</>,
+            ref: <>The designed data path follows the sources at {ARC_COMMIT}. The read direction was verified on the bench on November 10, 2026.</>,
             used: [['/ARC/#arc-data-path', 'ARC']] },
-          { id: 'ARC-02', src: 'photos/arc-rs485-bench.jpg', w: 1600, h: 1200, title: 'The ARSENAL-3 to the V5 Brain over RS-485',
-            alt: 'The ARSENAL-3 board on pink anti-static foam, cabled to a VEX V5 Brain labelled CBU 3 that shows the ARC three-temperature bus test.',
-            ref: <>Bench test, November 10, 2026: three temperature sensors on the ARSENAL-3, read by ARC and sent over RS-485 to the V5 Brain. Levels adjusted.</>,
+          { id: 'ARC-02', src: 'photos/arc-rs485-bench.jpg', w: 1600, h: 1200, title: 'The ARSENAL-3 cabled to the V5 Brain over RS-485',
+            alt: 'The ARSENAL-3 board on pink anti-static foam, cabled to a VEX V5 Brain labeled CBU 3 that shows the ARC three-temperature bus test.',
+            ref: <>Bench test, November 10, 2026: three temperature sensors on the ARSENAL-3, read by ARC and sent over RS-485 to the V5 Brain. Photo levels were adjusted.</>,
             used: [['/ARC/#arc-board', 'ARC']] },
           { id: 'ARC-03', src: 'photos/arc-rs485-v5-screen.jpg', w: 1600, h: 1200, title: 'V5 Brain: ARC three-temperature bus test',
             alt: 'V5 Brain screen showing the ARC three-temperature bus test: 510 sent, 59 received, 0 bad, reply OK with markers and checksum, 49-byte reply, sensors 2, 3 and 4 at about 26 to 28 degrees C, and a hex dump of the reply.',
-            ref: <>The V5 Brain side of the same bench test. The captured V5 display recorded 59 replies and 0 bad packets, with valid frame markers and checksums. Each reply is a 49-byte packet. Levels adjusted.</>,
+            ref: <>This photo shows the V5 Brain side of the same bench test: 510 requests sent, 59 replies received and 0 bad packets. The early requests went out before ARC had finished starting. Each reply in this test, with three sensors, is a 49-byte packet. Photo levels were adjusted.</>,
             used: [['/ARC/#arc-rs485-test', 'ARC']] },
           { id: 'ARC-04', src: 'arc-software-cppdev.svg', w: 2000, h: 1250, title: 'ARC system architecture',
-            alt: 'ARC system architecture in three packages: sensor hardware, the ESP32-S3 controller firmware classes, and the RS-485 robot interface to the V5 Brain.',
-            ref: <>Redrawn from the original PlantUML layout, updated to {ARC_COMMIT}. The read path was verified on the bench on November 10, 2026.</>,
+            alt: 'ARC system architecture in three packages: sensor hardware, the ESP32-S3 controller firmware classes and the RS-485 robot interface to the V5 Brain.',
+            ref: <>The diagram is redrawn from the original PlantUML layout and updated to {ARC_COMMIT}. The read direction was verified on the bench on November 10, 2026.</>,
             used: [['/ARC/#arc-software', 'ARC'], ['/', 'Home thumbnail']] },
           { id: 'ARC-05', code: 'serial', w: 0, h: 0, title: 'ARC serial monitor output', language: 'Serial output', codeTitle: 'ESP32-S3 serial monitor, October 28, 2026',
-            ref: <>Bench serial output from ARC, October 28, 2026, with the RS-485 link under isolated test on the ARSENAL-2.5: a read request from the V5 Brain received and parsed without error. Duplicate buffer output and all-zero rows are omitted. Text, as on the ARC page.</>,
+            ref: <>Bench serial output from ARC on October 28, 2026, with the RS-485 link tested on its own on the ARSENAL-2.5. A read request from the V5 Brain was received and parsed without error. Duplicate buffer output and all-zero rows are omitted.</>,
             used: [['/ARC/#arc-serial', 'ARC']] },
           { id: 'ARC-06', src: 'photos/arc-sensor-example-code.jpg', w: 1280, h: 560, title: 'TMP117 sensor example: readTemperature()',
             alt: 'Code window of the readTemperature function for the TMP117 sensor: it reads the temperature register under the held bus lock, checks the status, combines the two bytes and calls setReadings.',
-            ref: <>Lines 8 to 23 of <code>lib/Sensor/SensorOffsetConfig.h</code> at <code>CPPDev</code> b24ce84, blank lines omitted. The longer example, with excerpts from <code>src/main.cpp</code>, <code>ARC_Sensor.h</code> and <code>SensorOffsetConfig.h</code>, is on the ARC page.</>,
+            ref: <>Lines 8 to 23 of <code>lib/Sensor/SensorOffsetConfig.h</code> at ARC <code>CPPDev</code> b24ce84, blank lines omitted. The longer example, with excerpts from <code>src/main.cpp</code>, <code>ARC_Sensor.h</code> and <code>SensorOffsetConfig.h</code>, is on the ARC page.</>,
             used: [['/ARC/#arc-sensor-example', 'ARC'], ['/', 'Home hover background']] },
           { id: 'ARC-07', src: 'photos/arc-lockguard-code.jpg', w: 1280, h: 560, title: 'LockGuard, condensed',
             alt: 'Code window of the LockGuard RAII class that holds the shared I²C bus mutex.',
@@ -49,11 +49,11 @@ const SETS = [
             used: [['/MarketTesting/#markettesting-pipeline', 'MarketTesting']] },
           { id: 'MT-02', src: 'photos/markettesting-table.jpg', w: 3200, h: 1800, title: 'AAPL prediction table',
             alt: 'MarketTesting prediction table for AAPL: rows of predicted close, high, low, open and volume over 90 trading days, in the column order of the model output.',
-            ref: <>Written by <a href="https://github.com/Benjamin-Elmore/MarketTesting/blob/79f6e126636b6706006b147a128676d5668054ce/src/markettesting/analysis/data_log.py" rel="noopener">DataLog</a> from the November 8, 2026 training run at {MT_COMMIT}. Model output only; not a validated trading result.</>,
+            ref: <>Prediction table built by <a href="https://github.com/Benjamin-Elmore/MarketTesting/blob/79f6e126636b6706006b147a128676d5668054ce/src/markettesting/analysis/data_log.py" rel="noopener">DataLog</a> from the November 8, 2026 training run at {MT_COMMIT}, rendered for display. Model output only; not a validated trading result.</>,
             used: [['/MarketTesting/#markettesting-table', 'MarketTesting'], ['/', 'Home thumbnail']] },
           { id: 'MT-03', src: 'photos/markettesting-terminal.jpg', w: 3200, h: 1800, title: 'Per-ticker training run',
             alt: 'Terminal output from a MarketTesting training run: per-epoch loss for MSFT, NVDA skipped with a scaled-data message, then AMD.',
-            ref: <>Terminal output of the <a href="https://github.com/Benjamin-Elmore/MarketTesting/blob/79f6e126636b6706006b147a128676d5668054ce/src/markettesting/client/model_training_client.py" rel="noopener">model training client</a> flow on 12 tickers at {MT_COMMIT}.</>,
+            ref: <>Terminal output of the <a href="https://github.com/Benjamin-Elmore/MarketTesting/blob/79f6e126636b6706006b147a128676d5668054ce/src/markettesting/client/model_training_client.py" rel="noopener">model training client</a> flow, run on a 12-ticker subset through a local wrapper script, at {MT_COMMIT}.</>,
             used: [['/MarketTesting/#markettesting-terminal', 'MarketTesting']] },
           { id: 'MT-04', src: 'photos/markettesting-lstm.jpg', w: 1280, h: 560, title: 'MarketTesting LSTM layers',
             alt: 'LSTM layer stack: input of 100 days by 5 values, LSTM 100 units, dropout 0.2, LSTM 100 units, dropout 0.2, dense layer of 5 outputs for the next day.',
@@ -64,10 +64,10 @@ const SETS = [
   },
   {
     id: 'teams', title: 'Teams', subsets: [
-      { id: 'cbu1', title: 'CBU1 Robotics', prefix: 'CBU1', items: [
+      { id: 'cbu1', title: 'CBU Robotics', prefix: 'CBU1', items: [
           { id: 'CBU1-01', src: 'photos/cbu-team.jpg', w: 2000, h: 857, title: 'CBU1 members at 2026 Worlds, St. Louis',
             alt: 'Members of the CBU1 VEX U team posed in team polos at the 2026 VEX Robotics World Championship in St. Louis, with two team robots in the front row.',
-            ref: <>Members of the CBU1 VEX U team, 2026 VEX Robotics World Championship, St. Louis.</>,
+            ref: <>Members of the CBU1 VEX U team, 2026 VEX Robotics World Championship, St. Louis. Cropped to 21:9.</>,
             used: [['/CBU-Robotics/#cbu-team', 'CBU Robotics']] },
           { id: 'CBU1-02', src: 'photos/cbu-club-2026.jpg', w: 2000, h: 857, title: 'CBU Robotics full team, November 2026',
             alt: 'The full CBU Robotics team in matching navy club shirts, standing in three rows in a university building lobby.',
@@ -156,7 +156,7 @@ export default function Gallery() {
       <div className="page-header">
         <p className="eyebrow">Gallery</p>
         <h1>Gallery</h1>
-        <p className="page-header__summary">Selected project diagrams, bench results, code excerpts and team photos, with source notes and links to the related pages.</p>
+        <p className="page-header__summary">This page collects selected project diagrams, bench results, code excerpts and team photos, with source notes and links to the related pages.</p>
         <div className="gallery-filter" role="group" aria-label="Filter the Gallery by set" style={{ visibility: ready ? 'visible' : 'hidden' }}>
           {[{ id: 'all', title: 'All' }, ...SETS].map((s) => (
             <button key={s.id} type="button" className="gallery-filter__btn" disabled={!ready} aria-pressed={filter === s.id} onClick={() => pick(s.id)}>{s.title}</button>
