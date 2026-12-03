@@ -51,7 +51,7 @@ export default function Home() {
         <article className="featured">
           <figure className="featured__media">
             {/* ARC architecture diagram for this card (about 4:3), rendered with PlantUML (source ARC-runtime.puml, kept outside the repo). */}
-            <img src={BASE + 'assets/arc-runtime.svg'} width="996" height="764" alt="ARC architecture diagram: on the ESP32-S3, startup code builds sensors from type presets; each sensor runs a FreeRTOS task that locks the I²C bus through LockGuard and reads through I2CBus and the I²C multiplexers; sensors implement an RS-485 interface and register with the RS485Comm task, which parses V5 Brain requests and replies with framed, checksummed packets of the latest readings." loading="lazy" decoding="async" />
+            <a className="featured__zoom" href={BASE + 'assets/arc-runtime.svg'} target="_blank" rel="noopener" data-umami-event="arc-diagram-open"><img src={BASE + 'assets/arc-runtime.svg'} width="996" height="764" alt="ARC architecture diagram: on the ESP32-S3, startup code builds sensors from type presets; each sensor runs a FreeRTOS task that locks the I²C bus through LockGuard and reads through I2CBus and the I²C multiplexers; sensors implement an RS-485 interface and register with the RS485Comm task, which parses V5 Brain requests and replies with framed, checksummed packets of the latest readings." loading="lazy" decoding="async" /><span className="featured__zoom-hint">Open full size ↗</span></a>
           </figure>
           <div className="featured__body">
             <p className="featured__kicker">Embedded firmware · Sole author · CBU1 VEX U</p>
