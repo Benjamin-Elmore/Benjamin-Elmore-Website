@@ -2206,21 +2206,6 @@ figcaption.figure__caption:has(.fig-tag)::before { content: none; }
   margin-top: var(--space-4);
   line-height: 1.55;
 }
-.featured__result {
-  margin-top: var(--space-4);
-  padding-left: var(--space-3);
-  border-left: 2px solid var(--color-text);
-  line-height: 1.5;
-}
-.featured__result-label {
-  display: block;
-  color: var(--color-muted);
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
 .featured__tags { margin-top: var(--space-4); }
 .featured__cta {
   display: inline-flex;
