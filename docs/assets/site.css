@@ -2146,3 +2146,84 @@ figcaption.figure__caption:has(.fig-tag)::before { content: none; }
   .intro__head { grid-template-columns: minmax(0, 1fr); }
   .intro__head .intro__photo { max-width: 11rem; }
 }
+
+/* ---------- Featured project (Home intro): ARC as a bordered card under the keyword strip ---------- */
+.feature {
+  display: block;
+  margin-top: var(--space-6);
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--color-text);
+  color: var(--color-text);
+  text-decoration: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+.feature:hover,
+.feature:focus-visible { background-color: var(--color-code-bg); border-color: var(--color-text); }
+.feature__eyebrow {
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.feature__title {
+  margin-top: var(--space-2);
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.feature__subtitle {
+  display: block;
+  margin-top: var(--space-1);
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.feature__text {
+  max-width: 58ch;
+  margin-top: var(--space-4);
+  line-height: 1.5;
+}
+.feature__diagram img {
+  display: block;
+  width: 100%;
+  max-width: 44rem;
+  height: auto;
+  margin-top: var(--space-5);
+}
+@media (max-width: 44.99875em) { .feature__diagram img { max-width: 16rem; } }
+.feature__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-6);
+  margin-top: var(--space-5);
+  padding: 0;
+  list-style: none;
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}
+.feature__stats strong {
+  display: block;
+  color: var(--color-text);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.feature__cta {
+  display: inline-block;
+  margin-top: var(--space-5);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+@media (prefers-reduced-motion: reduce) { .feature { transition: none; } }

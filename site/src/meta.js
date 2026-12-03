@@ -1,8 +1,8 @@
 export const META = {
   home: {
-    title: 'Benjamin Elmore | Software Engineer',
-    description: 'Benjamin Elmore: software engineer and computer science student focused on embedded software. The work covers C++ firmware on ESP32-S3 and FreeRTOS, RS-485 communication and machine learning in Python.',
-    ogDescription: 'Software engineer and computer science student focused on embedded software. The work covers C++ firmware on ESP32-S3 and FreeRTOS, RS-485 communication and machine learning in Python.',
+    title: 'Benjamin Elmore | VP, CBU Robotics · Embedded C++',
+    description: 'Benjamin Elmore: Vice President of CBU Robotics and software engineer on the CBU1 VEX U team. The main project is ARC, C++ firmware on ESP32-S3 and FreeRTOS that sends sensor data to the V5 Brain over RS-485.',
+    ogDescription: 'Vice President of CBU Robotics and software engineer on the CBU1 VEX U team. The main project is ARC, C++ firmware on ESP32-S3 and FreeRTOS that sends sensor data to the V5 Brain over RS-485.',
   },
   arc: {
     title: 'ARC: Firmware for the ARSENAL | Benjamin Elmore',
