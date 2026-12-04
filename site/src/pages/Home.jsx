@@ -46,8 +46,31 @@ export default function Home() {
           {KEYWORDS.map((k) => <li className="tag" key={k}>{k}</li>)}
         </ul>
       </section>
+      <section id="featured" className="section section--featured" aria-labelledby="featured-title">
+        <h2 id="featured-title" className="section__title"><span aria-hidden="true">01 / </span>Featured project</h2>
+        <article className="featured">
+          <figure className="featured__media">
+            {/* ARC architecture diagram for this card (about 4:3), rendered with PlantUML (source ARC-runtime.puml, kept outside the repo). */}
+            <a className="featured__zoom" href={BASE + 'assets/arc-runtime.svg'} target="_blank" rel="noopener" data-umami-event="arc-diagram-open"><img src={BASE + 'assets/arc-runtime.svg'} width="996" height="764" alt="ARC architecture diagram: on the ESP32-S3, startup code builds sensors from type presets; each sensor runs a FreeRTOS task that locks the I²C bus through LockGuard and reads through I2CBus and the I²C multiplexers; sensors implement an RS-485 interface and register with the RS485Comm task, which parses V5 Brain requests and replies with framed, checksummed packets of the latest readings." loading="lazy" decoding="async" /><span className="featured__zoom-hint">Open full size ↗</span></a>
+          </figure>
+          <div className="featured__body">
+            <p className="featured__kicker">Embedded firmware · Sole author · CBU1 VEX U</p>
+            <h3 className="featured__name"><Link to="/ARC/">ARC</Link></h3>
+            <p className="featured__tagline">Firmware for the ARSENAL, a custom ESP32-S3 sensor board</p>
+            <p className="featured__summary">ARC lets the CBU1 VEX U team use non-VEX I²C sensors with the V5 Brain. The C++ firmware reads the sensors in FreeRTOS tasks and serves the readings over RS-485.</p>
+            <ul className="tag-list featured__tags" aria-label="ARC technologies">
+              <li className="tag">C++</li>
+              <li className="tag">ESP32-S3</li>
+              <li className="tag">FreeRTOS</li>
+              <li className="tag">I²C</li>
+              <li className="tag">RS-485</li>
+            </ul>
+            <Link className="featured__cta" to="/ARC/">View the ARC project <span aria-hidden="true">→</span></Link>
+          </div>
+        </article>
+      </section>
       <section id="experience" className="section section--experience" aria-labelledby="experience-title">
-        <h2 id="experience-title" className="section__title"><span aria-hidden="true">01 / </span>Experience</h2>
+        <h2 id="experience-title" className="section__title"><span aria-hidden="true">02 / </span>Experience</h2>
         <SlideList className="exp-list">
           <li>
             <Link className="exp-row__link" to="/CBU-Robotics/#vice-president"><span className="exp-row__role">Vice President</span> <span className="exp-row__arrow" aria-hidden="true">→</span> <span className="exp-row__org">CBU Robotics</span> <span className="exp-row__dates">Since <time dateTime="2026-10">October 2026</time></span> <Preview {...TEAM_PREVIEW} /></Link>
@@ -78,20 +101,20 @@ export default function Home() {
         </SlideList>
       </section>
       <section id="work" className="section section--work" aria-labelledby="work-title">
-        <h2 id="work-title" className="section__title"><span aria-hidden="true">02 / </span>Selected work</h2>
+        <h2 id="work-title" className="section__title"><span aria-hidden="true">03 / </span>Selected work</h2>
         <SlideList className="work-list">
           <li><Link className="work-row" to="/ARC/"><span className="work-row__name">ARC</span> <span className="work-row__description">C++ firmware for the ARSENAL, the custom CBU1 ESP32-S3 sensor board, with FreeRTOS sensor tasks, shared I²C access and bench-tested data transfer to the V5 Brain.</span> <span className="work-row__facts"><img className="work-row__thumb" src={BASE + 'assets/arc-software-cppdev.svg'} width="96" height="60" alt="" loading="lazy" decoding="async" /><span className="work-row__stats"><span>115200 baud RS-485</span> <span>0 bad packets on the bench</span></span></span> <span className="work-row__arrow" aria-hidden="true">→</span> <Preview {...ARC_PREVIEW} /></Link></li>
           <li><Link className="work-row" to="/MarketTesting/"><span className="work-row__name">MarketTesting</span> <span className="work-row__description">Independent Python project: a data pipeline and LSTM training loop, packaged as an installable package with lint checks in CI.</span> <span className="work-row__facts"><img className="work-row__thumb" src={BASE + 'assets/photos/markettesting-table.jpg'} width="96" height="54" alt="" loading="lazy" decoding="async" /><span className="work-row__stats"><span>100-day windows</span> <span>12-stock run, November 8, 2026</span></span></span> <span className="work-row__arrow" aria-hidden="true">→</span> <Preview {...MT_PREVIEW} /></Link></li>
         </SlideList>
       </section>
       <section id="teams" className="section section--teams" aria-labelledby="teams-title">
-        <h2 id="teams-title" className="section__title"><span aria-hidden="true">03 / </span>Teams</h2>
+        <h2 id="teams-title" className="section__title"><span aria-hidden="true">04 / </span>Teams</h2>
         <SlideList className="exp-list">
           <li><Link className="exp-row__link" to="/CBU-Robotics/"><span className="exp-row__role">CBU Robotics</span> <span className="exp-row__arrow" aria-hidden="true">→</span> <span className="exp-row__org">CBU1 VEX U team, California Baptist University</span> <span className="exp-row__dates">Since <time dateTime="2025-09">September 2025</time></span> <Preview {...FULL_TEAM_PREVIEW} /></Link></li>
         </SlideList>
       </section>
       <section id="skills" className="section section--skills" aria-labelledby="skills-title">
-        <h2 id="skills-title" className="section__title"><span aria-hidden="true">04 / </span>Technical skills</h2>
+        <h2 id="skills-title" className="section__title"><span aria-hidden="true">05 / </span>Technical skills</h2>
         <div className="skill-groups">
           <div className="skill-group">
             <h3 id="skills-embedded" className="skill-group__title">Embedded</h3>
@@ -130,12 +153,12 @@ export default function Home() {
         </div>
       </section>
       <section id="about" className="section section--num" aria-labelledby="about-title">
-        <h2 id="about-title" className="section__title"><span aria-hidden="true">05 / </span>About</h2>
+        <h2 id="about-title" className="section__title"><span aria-hidden="true">06 / </span>About</h2>
         <p className="section__lede">The focus is embedded systems and software that interfaces directly with physical hardware.</p>
         <p className="about__link"><Link to="/About/">Read the full bio and education →</Link></p>
       </section>
       <section id="contact" className="section section--num" aria-labelledby="contact-title">
-        <h2 id="contact-title" className="section__title"><span aria-hidden="true">06 / </span>Contact</h2>
+        <h2 id="contact-title" className="section__title"><span aria-hidden="true">07 / </span>Contact</h2>
         <p className="section__lede contact__seeking">The current search is for a Summer 2027 internship in embedded, autonomy or flight software, especially in defense and aerospace. Status: U.S. citizen.</p>
         <p className="section__lede">Reach out by email or on LinkedIn.</p>
         <p className="contact__email">Email: <a href="mailto:benelmore6@gmail.com" data-umami-event="email-click">benelmore6@gmail.com</a></p>
