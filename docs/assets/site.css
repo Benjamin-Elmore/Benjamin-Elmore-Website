@@ -453,7 +453,7 @@ main {
   text-transform: uppercase;
 }
 
-/* "0X /" index: technical text (Red Hat Mono); the title beside it is display text (Barlow Condensed). */
+/* "0X /" index: technical text (Red Hat Mono); the title beside it is display text (Helvetica). */
 .section__title > span[aria-hidden="true"] {
   font-family: var(--font-mono);
   font-weight: 400;
@@ -1485,13 +1485,14 @@ time {
 
 /* ---------- Heading system ----------
    Three typefaces, one job each:
-   Barlow Condensed (display): page titles (h1) and section titles (h2), uppercase.
-   IBM Plex Sans (body): sub-headings (h3) and running text.
+   Helvetica (display): page titles (h1) and section titles (h2), uppercase.
+   Helvetica (body): sub-headings (h3) and running text.
    Red Hat Mono (technical, slashed zero): numbers, labels, h4, dates and meta.
    Section numbers come from the page: h2 "01 /", then h3 "1.1", h4 "1.1.1". */
 
 :root {
-  --font-display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", var(--font-sans);
+  /* Helvetica Display cuts are used if installed; a paid web license would let us self-host one. */
+  --font-display: "Helvetica Now Display", "Neue Haas Grotesk Display Pro", "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
 #main { counter-reset: h2; }
@@ -2241,3 +2242,12 @@ figcaption.figure__caption:has(.fig-tag)::before { content: none; }
   text-transform: uppercase;
 }
 .featured__cta:hover, .featured__cta:focus-visible { background-color: transparent; color: var(--color-text); }
+
+/* Fewer rules (Ben, 2026-12-09): no hairline after section titles, no rule above sub-headings. */
+#main .section__title::after,
+#main .section--work .section__title::after,
+#main .section--experience .section__title::after,
+#main .section--skills .section__title::after,
+#main .section--num .section__title::after { content: none; }
+#main .role-section > h3,
+#main .case-study__block > h3 { border-top: 0; }
