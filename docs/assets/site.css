@@ -2242,3 +2242,12 @@ figcaption.figure__caption:has(.fig-tag)::before { content: none; }
   text-transform: uppercase;
 }
 .featured__cta:hover, .featured__cta:focus-visible { background-color: transparent; color: var(--color-text); }
+
+/* Fewer rules (Ben, 2026-12-09): no hairline after section titles, no rule above sub-headings. */
+#main .section__title::after,
+#main .section--work .section__title::after,
+#main .section--experience .section__title::after,
+#main .section--skills .section__title::after,
+#main .section--num .section__title::after { content: none; }
+#main .role-section > h3,
+#main .case-study__block > h3 { border-top: 0; }
