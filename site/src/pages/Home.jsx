@@ -4,7 +4,7 @@ import SlideList from '../components/SlideList.jsx';
 import ResumeLink, { HAS_RESUME } from '../components/ResumeLink.jsx';
 
 // HOME-1: the intro line under the profile photo, shown as static text (TypeLine.jsx is kept but unused).
-const INTRO = "I'm building ARC, the C++ firmware for the ARSENAL, a custom ESP32-S3 sensor board for the CBU1 VEX U team. In a November 2026 bench test, the V5 Brain recorded 59 replies from ARC and 0 bad packets.";
+const INTRO = "I'm a computer science student at California Baptist University and Vice President of CBU Robotics. Right now I'm working on ARC, the C++ firmware for the ARSENAL, a custom ESP32-S3 sensor board for the CBU1 VEX U team.";
 
 // Subset of the Technical skills section below.
 const KEYWORDS = ['C/C++', 'FreeRTOS', 'ESP-IDF', 'I²C', 'RS-485', 'Python', 'TensorFlow', 'Linux'];
