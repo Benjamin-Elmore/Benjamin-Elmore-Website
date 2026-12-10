@@ -583,11 +583,13 @@ main {
   padding: 0.15em 0.65em;
   white-space: nowrap; /* "S-function", "RS-485" never split at the hyphen */
   color: var(--color-muted);
-  background: var(--color-code-bg);
+  background: transparent;
   border: 1px solid var(--color-border);
-  border-radius: 999px;
+  border-radius: 0;
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   line-height: 1.4;
 }
 
