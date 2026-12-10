@@ -2251,3 +2251,29 @@ figcaption.figure__caption:has(.fig-tag)::before { content: none; }
 #main .section--num .section__title::after { content: none; }
 #main .role-section > h3,
 #main .case-study__block > h3 { border-top: 0; }
+
+/* Titles without bold (Ben, 2026-12-09): regular weight; size, tight tracking and space carry the hierarchy. */
+#main .page-header h1 {
+  font-weight: 400;
+  font-size: clamp(2.75rem, 8vw, 4.75rem);
+  letter-spacing: -0.02em;
+}
+#main .section__title {
+  font-weight: 400;
+  font-size: clamp(2rem, 5vw, 3rem);
+  letter-spacing: -0.01em;
+  margin-bottom: var(--space-4);
+}
+#main .featured__name {
+  font-weight: 400;
+  letter-spacing: -0.03em;
+}
+#main .work-row__name {
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+#main .exp-row__role {
+  font-weight: 400;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  letter-spacing: -0.02em;
+}
