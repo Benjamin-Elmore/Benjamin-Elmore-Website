@@ -356,7 +356,8 @@ main {
 
 .section {
   grid-column: 1 / -1;
-  padding-block: var(--space-6);
+  /* Half of the 4rem-8rem gap goes on each side, since neighbouring sections add together. */
+  padding-block: clamp(2rem, 5vw, 4rem);
   border-top: 1px solid var(--color-border);
 }
 
