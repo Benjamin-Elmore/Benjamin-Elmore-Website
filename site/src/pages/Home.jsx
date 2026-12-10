@@ -6,7 +6,7 @@ import ResumeLink, { HAS_RESUME } from '../components/ResumeLink.jsx';
 // HOME-1: the intro line under the profile photo, shown as static text (TypeLine.jsx is kept but unused).
 const INTRO = "I'm a computer science student at California Baptist University and Vice President of CBU Robotics. Right now I'm working on ARC, the C++ firmware for the ARSENAL, a custom ESP32-S3 sensor board for the CBU1 VEX U team.";
 
-// Subset of the Technical skills section below.
+// Core technologies shown under the intro.
 const KEYWORDS = ['C/C++', 'FreeRTOS', 'ESP-IDF', 'I²C', 'RS-485', 'Python', 'TensorFlow', 'Linux'];
 
 // Hover backgrounds on the Selected work and Experience rows (pointer devices only, see "Hover backgrounds" in
@@ -16,7 +16,6 @@ const KEYWORDS = ['C/C++', 'FreeRTOS', 'ESP-IDF', 'I²C', 'RS-485', 'Python', 'T
 const ARC_PREVIEW = { src: 'assets/photos/arc-sensor-example-code.jpg', label: 'ARC TMP117 sensor example · CPPDev b24ce84', veil: 0.45, blur: '4px' };
 const MT_PREVIEW = { src: 'assets/photos/markettesting-lstm.jpg', label: 'MarketTesting LSTM layers · stock_model.py · main 79f6e12', veil: 0.3 };
 const CODE_PREVIEW = { src: 'assets/photos/arc-lockguard-code.jpg', label: 'ARC lib/LockGuard.h · CPPDev 49d54a0', veil: 0.1 };
-const FULL_TEAM_PREVIEW = { src: 'assets/photos/cbu-club-2026.jpg', label: 'CBU Robotics full team · November 2026', veil: 0.49, pos: 'center 20%' };
 const TEAM_PREVIEW = { src: 'assets/photos/cbu-members-sign.jpg', label: 'CBU Robotics leads · November 2026', veil: 0.59, pos: 'center 22%' };
 // pos = object-position of the blurred image, so a row can show a chosen band of the photo (faces on the team photos).
 const Preview = ({ src, label, veil, blur, pos }) => <span className="hover-preview" data-label={label} style={blur ? { '--veil': veil, '--blur': blur } : { '--veil': veil }} aria-hidden="true"><img src={BASE + src} alt="" loading="lazy" decoding="async" style={pos ? { objectPosition: pos } : undefined} /></span>;
@@ -107,60 +106,9 @@ export default function Home() {
           <li><Link className="work-row" to="/MarketTesting/"><span className="work-row__name">MarketTesting</span> <span className="work-row__description">Independent Python project: a data pipeline and LSTM training loop, packaged as an installable package with lint checks in CI.</span> <span className="work-row__facts"><img className="work-row__thumb" src={BASE + 'assets/photos/markettesting-table.jpg'} width="96" height="54" alt="" loading="lazy" decoding="async" /><span className="work-row__stats"><span>100-day windows</span> <span>12-stock run, November 8, 2026</span></span></span> <span className="work-row__arrow" aria-hidden="true">→</span> <Preview {...MT_PREVIEW} /></Link></li>
         </SlideList>
       </section>
-      <section id="teams" className="section section--teams" aria-labelledby="teams-title">
-        <h2 id="teams-title" className="section__title"><span aria-hidden="true">04 / </span>Teams</h2>
-        <SlideList className="exp-list">
-          <li><Link className="exp-row__link" to="/CBU-Robotics/"><span className="exp-row__role">CBU Robotics</span> <span className="exp-row__arrow" aria-hidden="true">→</span> <span className="exp-row__org">CBU1 VEX U team, California Baptist University</span> <span className="exp-row__dates">Since <time dateTime="2025-09">September 2025</time></span> <Preview {...FULL_TEAM_PREVIEW} /></Link></li>
-        </SlideList>
-      </section>
-      <section id="skills" className="section section--skills" aria-labelledby="skills-title">
-        <h2 id="skills-title" className="section__title"><span aria-hidden="true">05 / </span>Technical skills</h2>
-        <div className="skill-groups">
-          <div className="skill-group">
-            <h3 id="skills-embedded" className="skill-group__title">Embedded</h3>
-            <ul className="tag-list">
-              <li className="tag">C/C++</li>
-              <li className="tag">ESP-IDF</li>
-              <li className="tag">FreeRTOS</li>
-              <li className="tag">ESP32-S3</li>
-              <li className="tag">PlatformIO</li>
-              <li className="tag">I²C</li>
-              <li className="tag">UART</li>
-              <li className="tag">RS-485</li>
-              <li className="tag">VEX V5/PROS</li>
-            </ul>
-          </div>
-          <div className="skill-group">
-            <h3 id="skills-software" className="skill-group__title">Software</h3>
-            <ul className="tag-list">
-              <li className="tag">Python</li>
-              <li className="tag">Java</li>
-              <li className="tag">TensorFlow</li>
-              <li className="tag">pandas/NumPy</li>
-              <li className="tag">MATLAB</li>
-            </ul>
-          </div>
-          <div className="skill-group">
-            <h3 id="skills-tools" className="skill-group__title">Tools</h3>
-            <ul className="tag-list">
-              <li className="tag">Git/GitHub</li>
-              <li className="tag">GitHub Actions (CI)</li>
-              <li className="tag">Linux (Ubuntu/Debian)</li>
-              <li className="tag">Jira</li>
-              <li className="tag">Arduino</li>
-            </ul>
-          </div>
-        </div>
-      </section>
-      <section id="about" className="section section--num" aria-labelledby="about-title">
-        <h2 id="about-title" className="section__title"><span aria-hidden="true">06 / </span>About</h2>
-        <p className="section__lede">The focus is embedded systems and software that interfaces directly with physical hardware.</p>
-        <p className="about__link"><Link to="/About/">Read the full bio and education →</Link></p>
-      </section>
       <section id="contact" className="section section--num" aria-labelledby="contact-title">
-        <h2 id="contact-title" className="section__title"><span aria-hidden="true">07 / </span>Contact</h2>
-        <p className="section__lede contact__seeking">The current search is for a Summer 2027 internship in embedded, autonomy or flight software, especially in defense and aerospace. Status: U.S. citizen.</p>
-        <p className="section__lede">Reach out by email or on LinkedIn.</p>
+        <h2 id="contact-title" className="section__title"><span aria-hidden="true">04 / </span>Contact</h2>
+        <p className="section__lede contact__seeking">The current search is for a Summer 2027 internship in embedded, autonomy or flight software, especially in defense and aerospace.</p>
         <p className="contact__email">Email: <a href="mailto:benelmore6@gmail.com" data-umami-event="email-click">benelmore6@gmail.com</a></p>
         <ul className="link-list contact__links">
           <li><a href="https://www.linkedin.com/in/benjamin-n-elmore/" rel="noopener" data-umami-event="linkedin-click">LinkedIn</a></li>
