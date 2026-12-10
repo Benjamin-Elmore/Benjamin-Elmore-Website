@@ -238,7 +238,9 @@ time {
 
 .meta {
   color: var(--color-muted);
-  font-size: 0.875rem;
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
 .visually-hidden {
@@ -293,8 +295,17 @@ main,
   align-items: center;
   gap: 0 var(--space-4);
   padding-block: var(--space-2);
-  border-bottom: 2px solid var(--color-text);
+  border-bottom: 1px solid var(--color-border);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgb(0 0 0 / 0.85);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
 }
+
+/* In-page anchors clear the sticky header. */
+[id] { scroll-margin-top: 7rem; }
 
 .site-header__name {
   display: inline-flex;
@@ -332,7 +343,8 @@ main,
   min-height: var(--tap);
   color: var(--color-text);
   font-family: var(--font-mono);
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
   text-decoration: none;
   text-transform: uppercase;
 }
@@ -346,7 +358,8 @@ main {
 
 .section {
   grid-column: 1 / -1;
-  padding-block: var(--space-6);
+  /* Half of the 4rem-8rem gap goes on each side, since neighbouring sections add together. */
+  padding-block: clamp(2rem, 5vw, 4rem);
   border-top: 1px solid var(--color-border);
 }
 
@@ -583,11 +596,13 @@ main {
   padding: 0.15em 0.65em;
   white-space: nowrap; /* "S-function", "RS-485" never split at the hyphen */
   color: var(--color-muted);
-  background: var(--color-code-bg);
+  background: transparent;
   border: 1px solid var(--color-border);
-  border-radius: 999px;
+  border-radius: 0;
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   line-height: 1.4;
 }
 
@@ -867,14 +882,16 @@ main {
 .exp-row__org,
 .exp-row__dates {
   font-family: var(--font-mono);
-  font-size: 0.875rem;
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   color: var(--color-muted);
 }
 
 .exp-row__dates,
 .exp-row__dates time {
   font-family: var(--font-num);
-  font-size: 0.8125rem;
+  font-size: 0.6875rem;
 }
 
 .exp-row__org {
@@ -1199,6 +1216,13 @@ main {
     width: 100%;
   }
 
+  .site-header {
+    position: static;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
   main {
     display: block;
   }
@@ -1270,7 +1294,9 @@ main {
 .page-header__meta {
   margin-top: var(--space-3);
   color: var(--color-muted);
-  font-size: 0.9375rem;
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
 .page-header .page-header__summary {
@@ -1578,9 +1604,10 @@ time {
 #main .section__title > span[aria-hidden="true"] {
   color: var(--color-muted);
   font-family: var(--font-mono);
-  font-size: 0.62em;
+  font-size: 0.6875rem;
   font-weight: 400;
-  letter-spacing: 0;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
 #main h3 {
@@ -1894,6 +1921,12 @@ figcaption.figure__caption::before {
     linear-gradient(var(--color-border), var(--color-border)) left top / 1px 6px no-repeat,
     linear-gradient(var(--color-border), var(--color-border)) right top / 1px 6px no-repeat;
 }
+.site-footer .site-footer__stamp {
+  color: var(--color-muted);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
 .site-footer__stamp code {
   padding: 0;
   background: none;
@@ -2073,7 +2106,7 @@ figcaption.figure__caption:has(.fig-tag)::before { content: none; }
 /* Nav on phones: all six items on one row, no minimum-width boxes, underline matches the word. */
 @media (max-width: 44.99em) {
   .site-nav__list { gap: 0 var(--space-2); }
-  .site-nav__list a { min-width: 0; font-size: 0.6875rem; letter-spacing: 0; }
+  .site-nav__list a { min-width: 0; font-size: 0.6875rem; letter-spacing: 0.04em; }
 }
 
 /* ---------- Tap targets ---------- */
@@ -2260,7 +2293,8 @@ figcaption.figure__caption:has(.fig-tag)::before { content: none; }
 }
 #main .section__title {
   font-weight: 400;
-  font-size: clamp(2rem, 5vw, 3rem);
+  font-size: clamp(2.25rem, 6vw, 4rem);
+  line-height: 1;
   letter-spacing: -0.01em;
   margin-bottom: var(--space-4);
 }
