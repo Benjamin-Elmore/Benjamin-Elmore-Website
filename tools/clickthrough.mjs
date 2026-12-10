@@ -57,17 +57,24 @@ async function startServer(dir = root) {
 }
 
 async function startBrowser() {
-  const proc = spawn(browser, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run',
-    '--no-default-browser-check', '--disable-gpu', '--window-size=1280,900', 'about:blank'], { stdio: 'ignore' });
+  // GitHub's Ubuntu 24.04 runners block the unprivileged user namespaces Chrome's sandbox needs, so CI runs without it.
+  const sandbox = process.env.CI ? ['--no-sandbox'] : [];
+  const proc = spawn(browser, ['--headless=new', ...sandbox, '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run',
+    '--no-default-browser-check', '--disable-gpu', '--window-size=1280,900', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
   children.push(proc);
-  for (let i = 0; i < 100; i++) {
+  let stderr = '';
+  let exited = null;
+  proc.stderr.on('data', (d) => { stderr += d; });
+  proc.on('exit', (c) => { exited = c; });
+  for (let i = 0; i < 300; i++) {
+    if (exited !== null) throw new Error(`browser exited ${exited}: ${stderr.trim().slice(-500)}`);
     try {
       const [port] = (await readFile(join(profile, 'DevToolsActivePort'), 'utf8')).split('\n');
       if (port) return Number(port);
     } catch {}
     await sleep(100);
   }
-  throw new Error('browser did not start');
+  throw new Error('browser did not start: ' + stderr.trim().slice(-500));
 }
 
 class Tab {
@@ -190,7 +197,8 @@ async function main() {
     await tab.until("location.hash==='#main'", '#main');
     await sleep(300);
     const top = await tab.eval("document.getElementById('main').getBoundingClientRect().top");
-    check(top >= 0 && top <= 80, 'main.top ' + top);
+    const mainMargin = await tab.eval("parseFloat(getComputedStyle(document.getElementById('main')).scrollMarginTop)||0");
+    check(top >= 0 && top <= mainMargin + 80, 'main.top ' + top);
     await tab.eval('history.back()');
     await tab.until("location.hash===''", 'back to ARC');
     const arcY = await tab.eval(FRAME_Y);
@@ -212,7 +220,9 @@ async function main() {
       await tab.until(q.inView(id), `#${id} in view`);
       await sleep(1200);
       const top = await tab.eval(`document.getElementById(${JSON.stringify(id)}).getBoundingClientRect().top`);
-      check(top >= 0 && top < 80, `#${id} top ${top}px, expected 0 to 80`);
+      // [id] targets carry a scroll-margin-top so the sticky header does not cover them
+      const margin = await tab.eval(`parseFloat(getComputedStyle(document.getElementById(${JSON.stringify(id)})).scrollMarginTop)||0`);
+      check(top >= 0 && top < margin + 80, `#${id} top ${top}px, expected 0 to ${margin + 80}`);
       check(await tab.eval('window.__marker') === 1, 'page reloaded');
       await tab.eval('history.back()');
       await tab.until(`location.pathname===${JSON.stringify(BASE)}`, 'back');
@@ -375,7 +385,7 @@ async function main() {
   // K14 ARC Technical detail: a hash target inside the closed <details> opens it and lands on the target,
   // on client navigation from a Gallery link, on a fresh load and on a same-page hash change.
   const detailsOpen = "document.getElementById('arc-technical').open===true";
-  const landedAt = (id) => `(()=>{const e=document.getElementById(${JSON.stringify(id)});if(!e)return false;const t=e.getBoundingClientRect().top;return t>=-2&&t<120})()`;
+  const landedAt = (id) => `(()=>{const e=document.getElementById(${JSON.stringify(id)});if(!e)return false;const t=e.getBoundingClientRect().top;return t>=-2&&t<(parseFloat(getComputedStyle(e).scrollMarginTop)||0)+80})()`;
   await step('K14 Gallery link /ARC/#arc-lockguard opens Technical detail and lands on LockGuard', async () => {
     await tab.goto(url('Gallery/'), SETTLE);
     await tab.until(`(()=>{const a=document.querySelector('main a[href="${BASE}ARC/#arc-lockguard"]');return !!a&&Object.keys(a).some(k=>k.startsWith('__reactProps'))})()`, 'hydrated');
