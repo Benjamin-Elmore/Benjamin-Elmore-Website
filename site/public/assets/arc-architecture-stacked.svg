@@ -29,4 +29,4 @@
 <text x="164" y="376" font-size="14">I²C</text>
 <text x="164" y="561" font-size="14">RS-485 half-duplex</text>
 <text x="180" y="716" font-size="12" text-anchor="middle" fill="#bdb9b1">Design intent • Solid line: communication path</text>
-<text x="180" y="734" font-size="12" text-anchor="middle" fill="#bdb9b1">Bench-verified Nov 10, 2026</text></g></svg>
+</g></svg>
