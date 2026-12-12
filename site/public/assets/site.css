@@ -295,7 +295,16 @@ main,
   align-items: center;
   gap: 0 var(--space-4);
   padding-block: var(--space-2);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgb(0 0 0 / 0.85);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
 }
+
+/* In-page anchors clear the sticky header. */
+[id] { scroll-margin-top: 7rem; }
 
 .site-header__name {
   display: inline-flex;
@@ -2027,6 +2036,27 @@ figcaption.figure__caption:has(.fig-tag)::before { content: none; }
   margin-top: var(--space-4);
   line-height: 1.55;
 }
+.featured__test {
+  margin-top: var(--space-4);
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+}
+.featured__metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-5);
+  margin-top: var(--space-3);
+}
+.featured__metrics dt {
+  color: var(--color-muted);
+  font-size: 0.75rem;
+}
+.featured__metrics dd {
+  margin: var(--space-1) 0 0;
+  font-family: var(--font-mono);
+  font-size: 1rem;
+}
+.featured__context { margin-top: var(--space-3); font-size: 0.8125rem; }
 .featured__cta {
   display: inline-flex;
   align-items: center;

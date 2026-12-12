@@ -48,6 +48,13 @@ export default function Home() {
             <p className="featured__kicker">Embedded firmware · Sole author · CBU1 VEX U</p>
             <h3 className="featured__name">ARC</h3>
             <p className="featured__summary">ARC is C++ firmware for the ARSENAL, a custom ESP32-S3 sensor board. It lets the CBU1 VEX U team connect non-VEX I²C sensors to the V5 Brain over RS-485.</p>
+            <p className="featured__test">V5 Brain bench test · <time dateTime="2026-11-10">November 10, 2026</time></p>
+            <dl className="featured__metrics">
+              <div><dt>RS-485 baud rate</dt><dd><data value="115200">115,200</data> baud</dd></div>
+              <div><dt>Replies</dt><dd><data value="59">59</data></dd></div>
+              <div><dt>Bad packets</dt><dd><data value="0">0</data></dd></div>
+            </dl>
+            <Link className="featured__context" to="/ARC/#arc-results">Bench test details</Link>
             <Link className="featured__cta" to="/ARC/">View the ARC project <span aria-hidden="true">→</span></Link>
           </div>
           <figure className="featured__media">
