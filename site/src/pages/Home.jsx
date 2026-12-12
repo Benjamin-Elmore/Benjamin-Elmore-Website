@@ -51,7 +51,7 @@ export default function Home() {
             <Link className="featured__cta" to="/ARC/">View the ARC project <span aria-hidden="true">→</span></Link>
           </div>
           <figure className="featured__media">
-            <picture><source media="(max-width: 44.99875em)" srcSet={BASE + 'assets/arc-data-path-feature-mobile.svg'} width="600" height="600" /><img src={BASE + 'assets/arc-data-path-feature.svg'} width="1200" height="600" alt="Optical sensors connect through multiplexed I²C to ARC firmware on the ARSENAL, which communicates with the V5 Brain over RS-485." loading="lazy" decoding="async" /></picture>
+            <a className="featured__zoom" href={BASE + 'assets/arc-runtime.svg'} target="_blank" rel="noopener" data-umami-event="arc-diagram-open"><img src={BASE + 'assets/arc-runtime.svg'} width="996" height="764" alt="ARC architecture diagram: sensor tasks read through the shared I²C bus, and the RS-485 task sends their readings to the V5 Brain." loading="lazy" decoding="async" /><span className="featured__zoom-hint">Open full size ↗</span></a>
           </figure>
         </article>
       </section>
