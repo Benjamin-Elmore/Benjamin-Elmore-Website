@@ -1,17 +1,22 @@
 import { Link } from 'react-router';
 import { BASE } from '../routes.js';
 import FigTag from '../components/FigTag.jsx';
+import BgVideo from '../components/BgVideo.jsx';
 
 // ARC page rebuilt from approved copy only (2026-12-12). Every line added needs Ben's approval first.
 export default function Arc() {
   return (
     <>
-      <div className="page-header">
-        <p><Link className="back-link" to="/#work">← All work</Link></p>
-        <p className="eyebrow">Project 01</p>
-        <h1>ARC: Firmware for the ARSENAL</h1>
-        <p className="page-header__meta">CBU1 VEX U Robotics · C++ · ESP32-S3 · ESP-IDF · FreeRTOS</p>
-        <p className="page-header__summary">ARC (ARSENAL Runtime Code) is the C++ firmware for the ARSENAL, a custom sensor board built for the CBU1 VEX U team. It reads I²C sensors and sends their readings to the VEX V5 Brain over RS-485. ARC is built to be mutable: the team can add new sensors and change how each one behaves without rewriting the low-level firmware.</p>
+      <div className="page-header hero">
+        <BgVideo className="hero__video" src={BASE + 'assets/videos/arc-dual-otos-plugin-and-sensor-moves-web.mp4'} poster={BASE + 'assets/videos/arc-dual-otos-plugin-and-sensor-moves-poster.jpg'} buttonClassName="hero__toggle" />
+        <div className="hero__veil" aria-hidden="true" />
+        <div className="hero__inner">
+          <p><Link className="back-link" to="/#work">← All work</Link></p>
+          <p className="eyebrow">Project 01</p>
+          <h1>ARC: Firmware for the ARSENAL</h1>
+          <p className="page-header__meta">CBU1 VEX U Robotics · C++ · ESP32-S3 · ESP-IDF · FreeRTOS</p>
+          <p className="page-header__summary">ARC (ARSENAL Runtime Code) is the C++ firmware for the ARSENAL, a custom sensor board built for the CBU1 VEX U team. It reads I²C sensors and sends their readings to the VEX V5 Brain over RS-485. ARC is built to be mutable: the team can add new sensors and change how each one behaves without rewriting the low-level firmware.</p>
+        </div>
       </div>
       <section className="section case-study" aria-labelledby="arc-title">
         <h2 id="arc-title" className="section__title"><span aria-hidden="true">01 / </span>Overview</h2>
