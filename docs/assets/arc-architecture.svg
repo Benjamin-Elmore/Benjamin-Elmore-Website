@@ -33,4 +33,4 @@
 <text x="465" y="188" font-size="15" text-anchor="middle">I²C</text>
 <text x="755" y="188" font-size="15" text-anchor="middle">RS-485</text>
 <text x="755" y="224" font-size="15" text-anchor="middle">half-duplex</text>
-<text x="500" y="340" font-size="14" text-anchor="middle" fill="#bdb9b1">Solid line: communication path • Read path verified on the bench, Nov 10, 2026</text></g></svg>
+<text x="500" y="340" font-size="14" text-anchor="middle" fill="#bdb9b1">Solid line: communication path • Read path verified on the bench</text></g></svg>

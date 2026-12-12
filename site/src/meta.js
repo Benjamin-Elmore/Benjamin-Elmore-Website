@@ -6,7 +6,7 @@ export const META = {
   },
   arc: {
     title: 'ARC: Firmware for the ARSENAL | Benjamin Elmore',
-    description: 'ARC is C++ firmware for the ARSENAL, a custom ESP32-S3 sensor board built for CBU1 VEX U. ARC reads I²C sensors and serves the readings to the VEX V5 Brain over RS-485; the page covers the design, the bench results and the code.',
+    description: 'ARC (ARSENAL Runtime Code) is the C++ firmware for the ARSENAL, a custom sensor board built for the CBU1 VEX U team. It reads I²C sensors and sends their readings to the VEX V5 Brain over RS-485.',
   },
   marketTesting: {
     title: 'MarketTesting | Benjamin Elmore',

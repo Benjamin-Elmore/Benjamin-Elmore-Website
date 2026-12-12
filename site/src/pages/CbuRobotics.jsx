@@ -12,7 +12,6 @@ export default function CbuRobotics() {
         <h1>VEX U Robotics</h1>
         <p className="page-header__meta">California Baptist University</p>
         <p className="page-header__meta page-header__roles">Vice President, CBU Robotics{'\u00a0'}· Software Engineer, CBU1</p>
-        <p className="page-header__summary">This page covers two roles at CBU Robotics: Vice President since October 2026 and Software Engineer on CBU1, the VEX U team, since September 2025. The software work moved from drivetrain and navigation in fall 2025 to ARC sensor firmware in August 2026.</p>
       </div>
       <section className="section case-study section--page" aria-labelledby="role-title">
         <figure className="photo-slot photo-slot--21x9" id="cbu-team">
