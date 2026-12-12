@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigationType } from 'react-router';
 import { hydration } from '../hydration.js';
-import CodeWindow from '../components/CodeWindow.jsx';
-import { SERIAL_CAPTURE } from '../codeSamples.js';
 import { BASE } from '../routes.js';
+import CodeWindow from '../components/CodeWindow.jsx';
+import { SENSOR_EXAMPLE_CODE } from '../codeSamples.js';
 
-const ARC_COMMIT = <>ARC <code>CPPDev</code> 49d54a0</>;
 const MT_COMMIT = <>MarketTesting <code>main</code> 79f6e12</>;
 
 // Sets and subsets. Adding a set (for example work experience or school) is just another entry here:
@@ -16,31 +15,19 @@ const SETS = [
       { id: 'arc', title: 'ARC', prefix: 'ARC', items: [
           { id: 'ARC-01', src: 'arc-architecture.svg', w: 1000, h: 370, title: 'ARC data path',
             alt: 'Data path: I²C sensors to an I²C multiplexer to the ESP32-S3 running ARC firmware, then half-duplex RS-485 to the V5 Brain.',
-            ref: <>The designed data path follows the sources at {ARC_COMMIT}. The read direction was verified on the bench on November 10, 2026.</>,
+            ref: <>The designed data path for ARC.</>,
             used: [['/ARC/#arc-data-path', 'ARC']] },
-          { id: 'ARC-02', src: 'photos/arc-rs485-bench.jpg', w: 1600, h: 1200, title: 'The ARSENAL-3 cabled to the V5 Brain over RS-485',
-            alt: 'The ARSENAL-3 board on pink anti-static foam, cabled to a VEX V5 Brain labeled CBU 3 that shows the ARC three-temperature bus test.',
-            ref: <>Bench test, November 10, 2026: three temperature sensors on the ARSENAL-3, read by ARC and sent over RS-485 to the V5 Brain. Photo levels were adjusted.</>,
-            used: [['/ARC/#arc-board', 'ARC']] },
-          { id: 'ARC-03', src: 'photos/arc-rs485-v5-screen.jpg', w: 1600, h: 1200, title: 'V5 Brain: ARC three-temperature bus test',
-            alt: 'V5 Brain screen showing the ARC three-temperature bus test: 510 sent, 59 received, 0 bad, reply OK with markers and checksum, 49-byte reply, sensors 2, 3 and 4 at about 26 to 28 degrees C, and a hex dump of the reply.',
-            ref: <>This photo shows the V5 Brain side of the same bench test: 510 requests sent, 59 replies received and 0 bad packets. The early requests went out before ARC had finished starting. Each reply in this test, with three sensors, is a 49-byte packet. Photo levels were adjusted.</>,
-            used: [['/ARC/#arc-rs485-test', 'ARC']] },
           { id: 'ARC-04', src: 'arc-software-cppdev.svg', w: 2000, h: 1250, title: 'ARC system architecture',
             alt: 'ARC system architecture in three packages: sensor hardware, the ESP32-S3 controller firmware classes and the RS-485 robot interface to the V5 Brain.',
-            ref: <>The diagram is redrawn from the original PlantUML layout and updated to {ARC_COMMIT}. The read direction was verified on the bench on November 10, 2026.</>,
+            ref: <>A diagram of the ARC software architecture.</>,
             used: [['/ARC/#arc-software', 'ARC'], ['/', 'Home thumbnail']] },
-          { id: 'ARC-05', src: 'photos/arc-sensor-example-code.jpg', w: 1280, h: 560, title: 'TMP117 sensor example: readTemperature()',
-            alt: 'Code window of the readTemperature function for the TMP117 sensor: it reads the temperature register under the held bus lock, checks the status, combines the two bytes and calls setReadings.',
-            ref: <>Lines 8 to 23 of <code>lib/Sensor/SensorOffsetConfig.h</code> at ARC <code>CPPDev</code> b24ce84, blank lines omitted. The longer example, with excerpts from <code>src/main.cpp</code>, <code>ARC_Sensor.h</code> and <code>SensorOffsetConfig.h</code>, is on the ARC page.</>,
-            used: [['/ARC/#arc-sensor-example', 'ARC'], ['/', 'Home hover background']] },
+          { id: 'ARC-05', code: true, title: 'Optical sensor setup',
+            ref: <>Condensed from the current optical slot setup and type configuration.</>,
+            used: [['/ARC/#arc-sensor-example', 'ARC']] },
           { id: 'ARC-06', src: 'photos/arc-lockguard-code.jpg', w: 1280, h: 560, title: 'LockGuard, condensed',
             alt: 'Code window of the LockGuard RAII class that holds the shared I²C bus mutex.',
-            ref: <>Condensed from <a href="https://github.com/Benjamin-Elmore/ARC/blob/49d54a0584fecc4dd5a5edd4ad0cba9e79eb81d6/lib/LockGuard.h" rel="noopener">lib/LockGuard.h</a> at {ARC_COMMIT}.</>,
+            ref: <>Condensed from <a href="https://github.com/Benjamin-Elmore/ARC" rel="noopener">lib/LockGuard.h</a> in ARC.</>,
             used: [['/ARC/#arc-lockguard', 'ARC'], ['/', 'Home hover background']] },
-          { id: 'ARC-07', code: 'serial', w: 0, h: 0, title: 'ARC serial monitor output', language: 'Serial output', codeTitle: 'ESP32-S3 serial monitor, October 28, 2026',
-            ref: <>Bench serial output from ARC on October 28, 2026, with the RS-485 link tested on its own on the ARSENAL-2.5. A read request from the V5 Brain was received and parsed without error. Duplicate buffer output and all-zero rows are omitted.</>,
-            used: [['/ARC/#arc-serial', 'ARC']] },
       ] },
       { id: 'markettesting', title: 'MarketTesting', prefix: 'MT', items: [
           { id: 'MT-01', src: 'markettesting-pipeline.svg', w: 360, h: 664, title: 'MarketTesting pipeline', narrow: true,
@@ -86,7 +73,6 @@ const SETS = [
   },
 ];
 
-const CODE = { serial: SERIAL_CAPTURE };
 
 const filterOf = (search) => {
   const v = new URLSearchParams(search).get('set');
@@ -154,7 +140,6 @@ export default function Gallery() {
   return (
     <>
       <div className="page-header">
-        <p className="eyebrow">Gallery</p>
         <h1>Gallery</h1>
         <p className="page-header__summary">This page collects selected project diagrams, bench results, code excerpts and team photos, with source notes and links to the related pages.</p>
         <div className="gallery-filter" role="group" aria-label="Filter the Gallery by set" style={{ visibility: ready ? 'visible' : 'hidden' }}>
@@ -163,9 +148,9 @@ export default function Gallery() {
           ))}
         </div>
       </div>
-      {SETS.map((set, si) => (
+      {SETS.map((set) => (
         <section key={set.id} id={`gallery-${set.id}`} className="section case-study" aria-labelledby={`gallery-${set.id}-title`} hidden={filter !== 'all' && filter !== set.id}>
-          <h2 id={`gallery-${set.id}-title`} className="section__title"><span aria-hidden="true">{String(si + 1).padStart(2, '0')} / </span>{set.title}</h2>
+          <h2 id={`gallery-${set.id}-title`} className="section__title">{set.title}</h2>
           {set.subsets.map((sub) => (
             <div key={sub.id} className="gallery-subset">
               <h3 className="gallery-subset__title">{sub.title}</h3>
@@ -173,9 +158,7 @@ export default function Gallery() {
                 {sub.items.map((it) => (
                   <li key={it.id} id={it.id} className={'gallery__item' + (targetId === it.id ? ' is-target' : '')}>
                     <figure className={'figure gallery__figure' + (it.narrow ? ' gallery__figure--narrow' : '') + (it.code ? ' gallery__figure--code' : '')}>
-                      {it.code
-                        ? <CodeWindow title={it.codeTitle} language={it.language}>{CODE[it.code]}</CodeWindow>
-                        : <img src={BASE + 'assets/' + it.src} width={it.w} height={it.h} alt={it.alt} loading="lazy" decoding="async" />}
+                      {it.code ? <CodeWindow title="Optical sensor setup (condensed)" language="C++">{SENSOR_EXAMPLE_CODE}</CodeWindow> : <img src={BASE + 'assets/' + it.src} width={it.w} height={it.h} alt={it.alt} loading="lazy" decoding="async" />}
                       <figcaption className="gallery__caption">
                         <span className="gallery__num">{it.id}</span>
                         <strong className="gallery__title">{it.title}</strong>

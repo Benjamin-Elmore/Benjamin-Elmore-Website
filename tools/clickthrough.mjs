@@ -351,7 +351,7 @@ async function main() {
 
   // K13 figure tags: one tag per content page goes to its Gallery item without a reload, and the item is highlighted
   const landed = (id) => `location.pathname===${JSON.stringify(BASE + 'Gallery/')} && location.hash==='#${id}' && document.getElementById(${JSON.stringify(id)})?.classList.contains('is-target')`;
-  for (const [p, id] of [['ARC/', 'ARC-03'], ['MarketTesting/', 'MT-03'], ['CBU-Robotics/', 'CBU1-04']]) {
+  for (const [p, id] of [['ARC/', 'ARC-01'], ['MarketTesting/', 'MT-03'], ['CBU-Robotics/', 'CBU1-04']]) {
     await step(`K13 ${p} tag ${id} -> Gallery item`, async () => {
       await tab.goto(url(p), SETTLE);
       // wait for hydration (React attaches props to the tag element) so the click is client-side
@@ -416,17 +416,17 @@ async function main() {
     await sleep(1200);
     check(await tab.eval(landedAt('arc-lockguard')), 'LockGuard top ' + await tab.eval("document.getElementById('arc-lockguard').getBoundingClientRect().top"));
   });
-  await step('K14 hash change on ARC to #arc-serial reopens a closed Technical detail', async () => {
+  await step('K14 hash change on ARC to #arc-sensor-example reopens a closed Technical detail', async () => {
     await tab.goto('about:blank', "location.href==='about:blank'");
     await tab.goto(url('ARC/'), SETTLE);
     await sleep(300);
     check(await tab.eval("document.getElementById('arc-technical').open===false"), 'details open without a hash');
     check(await tab.eval("document.querySelector('#arc-technical > summary').textContent==='Technical detail'"), 'summary text');
-    await tab.eval("location.hash='#arc-serial'");
+    await tab.eval("location.hash='#arc-sensor-example'");
     await tab.until(detailsOpen, 'details open');
     // A same-page hash change scrolls smoothly (html{scroll-behavior:smooth}), so wait for it to arrive.
-    await tab.until(landedAt('arc-serial'), '#arc-serial scrolled into place', 4000)
-      .catch(async () => { throw new Error('serial top ' + await tab.eval("document.getElementById('arc-serial').getBoundingClientRect().top")); });
+    await tab.until(landedAt('arc-sensor-example'), '#arc-sensor-example scrolled into place', 4000)
+      .catch(async () => { throw new Error('sensor example top ' + await tab.eval("document.getElementById('arc-sensor-example').getBoundingClientRect().top")); });
     await tab.eval("document.querySelector('#arc-technical > summary').click()");
     check(await tab.eval("document.getElementById('arc-technical').open===false"), 'summary click did not close it');
   });

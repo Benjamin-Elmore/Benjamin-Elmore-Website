@@ -2,13 +2,8 @@ import { useLayoutEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router';
 import { BASE } from '../routes.js';
 import CodeWindow from '../components/CodeWindow.jsx';
-import { SERIAL_CAPTURE, LOCKGUARD_CODE, SENSOR_EXAMPLE_CODE } from '../codeSamples.js';
+import { LOCKGUARD_CODE, SENSOR_EXAMPLE_CODE } from '../codeSamples.js';
 import FigTag from '../components/FigTag.jsx';
-
-// Full URLs written out, so every URL in the bundle is one the page links to.
-const BENCH_COMMIT = 'https://github.com/Benjamin-Elmore/ARC/tree/b24ce841a3a69272ea8067226672b592abb3ae8f';
-const DESCRIBED_COMMIT = 'https://github.com/Benjamin-Elmore/ARC/tree/49d54a0584fecc4dd5a5edd4ad0cba9e79eb81d6';
-const Commit = ({ href }) => <a className="commit-link" href={href} rel="noopener"><code>{href.slice(-40, -33)}</code></a>;
 
 // Open state of the Technical detail section per history entry, so Back to ARC (a fresh mount) reopens it
 // before RouteEffects puts back the saved scroll position.
@@ -30,10 +25,10 @@ export default function Arc() {
     <>
       <div className="page-header">
         <p><Link className="back-link" to="/#work">← All work</Link></p>
-        <p className="eyebrow">Project 01</p>
+        <p className="eyebrow">Project</p>
         <h1>ARC: Firmware for the ARSENAL</h1>
         <p className="page-header__meta">CBU1 VEX U Robotics · C++ · ESP32-S3 · ESP-IDF</p>
-        <p className="page-header__summary">ARC (ARSENAL Runtime Code) is C++ firmware for the ARSENAL, a custom CBU1 sensor board built around a Seeed XIAO ESP32-S3. It reads I²C sensors and sends their data to the VEX V5 Brain over RS-485, and is meant to be reused from season to season. In a bench test on November 10, 2026, the V5 display recorded 59 replies and 0 bad packets.</p>
+        <p className="page-header__summary">I built ARC (ARSENAL Runtime Code), C++ firmware for the ARSENAL, a custom CBU1 sensor board built around an ESP32-S3. It reads I²C sensors and sends their data to the VEX V5 Brain over RS-485. I am now integrating optical sensors and continuing hardware validation.</p>
       </div>
       <section className="section case-study" aria-labelledby="arc-title">
         <figure className="figure figure--diagram" id="arc-data-path">
@@ -43,15 +38,15 @@ export default function Arc() {
           </picture>
           <figcaption className="figure__caption"><FigTag id="ARC-01" />Designed data path: sensors, I²C multiplexer, ESP32-S3, then RS-485 to the V5 Brain.</figcaption>
         </figure>
-        <h2 id="arc-title" className="section__title"><span aria-hidden="true">01 / </span>Overview</h2>
+        <h2 id="arc-title" className="section__title">Overview</h2>
         <div className="case-study__block" id="arc-what">
           <h3>Operation</h3>
           <ul>
             <li>ARSENAL sensors sit on an I²C bus, either directly or behind I²C multiplexers.</li>
-            <li>Some sensors, such as the three TMP117 temperature sensors on the ARSENAL-3, are soldered onto the board. Additional sensors connect through RJ9 ports.</li>
+            <li>The current firmware registers two optical sensor slots with the same I²C address on separate multiplexer channels. Both start without a sensor type.</li>
             <li>ARC runs each sensor in its own FreeRTOS task. Each task selects the multiplexer channel for its sensor, reads the sensor registers and stores the latest reading.</li>
             <li>A separate RS-485 task listens for requests from the V5 Brain. It answers each read request with one packet that carries readings from the requested sensors.</li>
-            <li>Configuration packets from the Brain set the type and register offsets for each sensor.</li>
+            <li>A ResetStart packet from the Brain selects each sensor type at runtime. When the type changes to optical after base setup, the type setup includes OTOS calibration under the bus lock; subsequent reset packets carry offsets.</li>
             <li>A reboot request restores the default offset values for the requested sensors and clears their stored readings.</li>
           </ul>
           <h3>Role</h3>
@@ -82,31 +77,12 @@ export default function Arc() {
             <li>The RS-485 protocol is custom. A finite state machine parses each packet one byte at a time.</li>
             <li>Each packet type has its own response: configuration packets set up the requested sensors, read packets return their latest readings and reboot packets restore their defaults.</li>
           </ul>
-          <h4>Testing</h4>
-          <ul>
-            <li>ARC was tested against the V5 Brain software and handled each failure case correctly: damaged packets, faulty sensors and sensors that fail setup.</li>
-          </ul>
         </div>
         <div className="case-study__block" id="arc-results">
           <h3>Verification</h3>
-          <ul>
-            <li>On November 10, 2026, the ARSENAL-3 ran ARC on the bench with its three on-board TMP117 temperature sensors while the V5 Brain polled the board over RS-485.</li>
-            <li>The V5 Brain sent 510 requests and received 59 replies. The early requests went out before ARC had finished starting, so no listener was running yet.</li>
-            <li>The V5 display, photographed during the test, counted 0 bad packets; every reply had valid frame markers and a valid mod-256 checksum.</li>
-            <li>The V5 display also reported a 17 µs turnaround.</li>
-            <li>A failed or missing read is reported as 0xFFFF in the reading for that sensor.</li>
-          </ul>
-          <figure className="photo-slot" id="arc-board">
-            {/* Photo "arc-board": Ben's iPhone photo 20261111_045206199_iOS.jpg (November 10, 2026, 8:52 PM PST), resized to 1600x1200, levels and gamma lifted, metadata stripped; original in the private notes folder. */}
-            <img src={BASE + 'assets/photos/arc-rs485-bench.jpg'} width="1600" height="1200" loading="lazy" decoding="async" alt="The ARSENAL-3 board, a black circuit board on pink anti-static foam with its status LEDs lit, cabled to a VEX V5 Brain labeled CBU 3. The Brain screen shows the ARC three-temperature bus test." />
-            <figcaption className="figure__caption"><FigTag id="ARC-02" />The ARSENAL-3 on the bench, cabled to the V5 Brain over RS-485, November 10, 2026.</figcaption>
-          </figure>
-          <figure className="photo-slot" id="arc-rs485-test">
-            {/* Photo "arc-rs485-test": Ben's iPhone photo 20261111_044950481_iOS.jpg (November 10, 2026, 8:49 PM PST), resized to 1600x1200, levels and gamma lifted, metadata stripped; original in the private notes folder. */}
-            <img src={BASE + 'assets/photos/arc-rs485-v5-screen.jpg'} width="1600" height="1200" loading="lazy" decoding="async" alt="V5 Brain screen titled V5PacketSender, ARC three-temperature bus test: port 21 at 115200 baud, 510 sent, 59 received, 0 bad; reply OK with markers and checksum; header 82, 34-byte body, 49 bytes total; sensor IDs 2, 3 and 4 reading 27.40, 28.02 and 26.30 degrees C; and a hex dump of the reply ending in DE AD BE EF." />
-            <figcaption className="figure__caption"><FigTag id="ARC-03" />The V5 Brain display during the same test, with readings from sensors 2, 3 and 4.</figcaption>
-          </figure>
-          <p>In October 2026, an earlier ARC version passed a test of the RS-485 link alone on the ARSENAL-2.5. The serial capture is under Technical detail.</p>
+          <p>In a bench demonstration, I moved two optical sensors by hand and watched their position and heading readings change on the V5 Brain over the ARC RS-485 link. Both sensors used I²C address <code>0x70</code>, on multiplexer channels 0 and 7, with sensor IDs 1 and 5.</p>
+          <p>During the recorded run, the Brain displayed approximately 110 reads per second and showed reply markers and checksum checks. One snapshot showed one bad packet and zero timeouts; this is an observation from the bench test, not a long-term reliability measurement.</p>
+          <p>I also updated disconnected-sensor handling so the remaining sensors can continue; that behavior still needs hardware validation.</p>
         </div>
         <div className="case-study__block" id="arc-decisions">
           <h3>Engineering decisions</h3>
@@ -117,32 +93,30 @@ export default function Arc() {
           </ul>
         </div>
         <div className="case-study__repo" id="arc-source">
-          <p>ARC was bench-tested at <code>CPPDev</code> <Commit href={BENCH_COMMIT} />, which is also the source of the TMP117 example. The class structure and the LockGuard excerpt come from <code>CPPDev</code> <Commit href={DESCRIBED_COMMIT} /> (November 9, 2026). The failure replies described under Packets and configuration were added later, on November 12, 2026.</p>
-          <p><a href="https://github.com/Benjamin-Elmore/ARC/tree/CPPDev" rel="noopener" data-umami-event="repo-arc">Benjamin-Elmore/ARC on GitHub</a></p>
+          <p><a href="https://github.com/Benjamin-Elmore/ARC" rel="noopener" data-umami-event="repo-arc">View ARC on GitHub</a></p>
         </div>
         <details className="arc-technical" id="arc-technical" ref={technical}>
           <summary>Technical detail</summary>
           <div className="case-study__block" id="arc-architecture">
             <h3>Software architecture</h3>
             <figure className="photo-slot photo-slot--diagram" id="arc-software">
-              {/* Diagram "arc-software": hand-drawn SVG of Ben's PlantUML layout, updated to CPPDev 49d54a0 with a black background. */}
-              <div className="diagram-frame"><img src={BASE + 'assets/arc-software-cppdev.svg'} width="2000" height="1250" loading="lazy" decoding="async" alt="ARC system architecture at the CPPDev branch, in three packages. 01 Sensor hardware: I²C sensors, reached directly or through optional I²C multiplexers. 02 ARC controller, a Seeed XIAO ESP32-S3 running ESP-IDF and FreeRTOS firmware: I2CBus provides I²C access to Sensor, which runs one task per sensor, holds sensor types and offsets that can be added per sensor, and implements the RS485InterfaceSensor interface. LockGuard guards the bus mutex and is passed to register reads and writes. RS485Comm hands packets to RS485PacketComp, which dispatches read, three-stage configuration and reboot packets to RS485CommParser. An SD logger is optional and off by default. 03 Robot interface: an RS-485 transceiver links over half-duplex RS-485 to the V5 Brain, which sends read, configuration and reboot requests and receives sensor data. The read direction of the sensor-to-Brain chain was verified on the bench on November 10, 2026." /></div>
+              <div className="diagram-frame"><img src={BASE + 'assets/arc-software-cppdev.svg'} width="2000" height="1250" loading="lazy" decoding="async" alt="ARC system architecture at the CPPDev branch, in three packages. 01 Sensor hardware: I²C sensors, reached directly or through optional I²C multiplexers. 02 ARC controller, a Seeed XIAO ESP32-S3 running ESP-IDF and FreeRTOS firmware: I2CBus provides I²C access to Sensor, which runs one task per sensor, holds sensor types and offsets that can be added per sensor, and implements the RS485InterfaceSensor interface. LockGuard guards the bus mutex and is passed to register reads and writes. RS485Comm hands packets to RS485PacketComp, which dispatches read, three-stage configuration and reboot packets to RS485CommParser. An SD logger exists separately but is not connected to the active firmware. 03 Robot interface: an RS-485 transceiver links over half-duplex RS-485 to the V5 Brain, which sends read, configuration and reboot requests and receives sensor data." /></div>
               <p className="photo-slot__link"><a href={BASE + 'assets/arc-software-cppdev.svg'}>Open full-size diagram</a></p>
               <figcaption className="figure__caption"><FigTag id="ARC-04" />ARC software architecture in three packages: the sensor hardware, the ARC controller classes and the RS-485 robot interface.</figcaption>
             </figure>
           </div>
           <div className="case-study__block" id="sensor-instances">
             <h3>Adding a sensor</h3>
-            <p>Adding a sensor requires no new class. A <code>{'Sensor<N>'}</code>, where <code>N</code> is the number of multiplexers on its bus, is configured and given one read function, either directly or through its sensor type. Each sensor task runs at a configurable priority and reports a status code on failure. Offsets, setup callbacks and loop callbacks can be added per sensor instead of being hard-coded.</p>
+            <p>The current setup uses the shared <code>{'Sensor<N>'}</code> template for both optical slots. They share an I²C address but use different multiplexer channels and start with type <code>NONE</code>.</p>
             <ol>
-              <li>Unless the sensor type already supplies one, implement a read function that receives the sensor and the held bus lock, reads the sensor registers through that lock and calls <code>setReadings</code> with three 16-bit values.</li>
-              <li>Construct the <code>{'Sensor<N>'}</code> with its name, bus, I²C address and ID (1 to 15). Optional arguments follow in this order: a flag to print readings (the <code>false</code> in the example below), sensor type, multiplexer channel, task priority (default 2), setup and loop callbacks, methods, variables, offsets, a read function and an offset register.</li>
-              <li>Assign a sensor type, in the constructor or with <code>SensorOffsetConfig::addOffsets</code>, to attach its offset registers. At <code>b24ce84</code>, the temperature type also attaches its read function and offset register, so the example below passes no read function.</li>
-              <li>Call <code>setup()</code> before starting RS-485. This adds the sensor to the bus, runs its initialization steps, registers it with the RS-485 link and starts its task. The RS-485 sensor registry is closed to changes once the RS-485 task starts.</li>
+              <li>Construct each sensor with its name, bus, I²C address and ID, followed by the print flag, initial type and multiplexer channel. Optional task priority, callbacks, methods, variables, offsets and read function follow in that order.</li>
+              <li>Call <code>setup()</code> on each sensor, then start RS-485. Setup registers the sensor with the communications layer, adds it to the bus and starts its task.</li>
+              <li>The V5 Brain sends <code>ResetStart</code> to select the type at runtime. When the type changes, <code>setSensorType()</code> clears the previous type data and calls <code>SensorTypeConfig::addTypeData()</code> to attach the optical offsets, setup and read functions. After base setup, the optical setup runs under the bus lock and includes OTOS calibration. <code>setSensorTypeWoOffset()</code> only changes the stored type; it does not install the reader or offsets.</li>
+              <li>Later reset packets carry offset values. The temperature and optical type implementations live in <code>SensorTypes/Temperature.h</code> and <code>SensorTypes/Optical.h</code>.</li>
             </ol>
             <figure className="photo-slot photo-slot--text" id="arc-sensor-example">
-              <CodeWindow title="Example: TMP117 temperature sensor (condensed)" language="C++">{SENSOR_EXAMPLE_CODE}</CodeWindow>
-              <figcaption className="figure__caption"><FigTag id="ARC-05" />Excerpts that follow one sensor: its construction and setup in <code>src/main.cpp</code>; the temperature type attaching the read function and offset register in <code>lib/Sensor/ARC_Sensor.h</code>; the read function and offsets in <code>lib/Sensor/SensorOffsetConfig.h</code>. Omitted lines are marked <code>// ...</code>.</figcaption>
+              <CodeWindow title="Optical sensor setup (condensed)" language="C++">{SENSOR_EXAMPLE_CODE}</CodeWindow>
+              <figcaption className="figure__caption"><FigTag id="ARC-05" />The current optical slots in <code>src/main.cpp</code> and the optical type configuration in <code>SensorTypes/SensorTypeConfig.h</code>. Unrelated lines are omitted.</figcaption>
             </figure>
           </div>
           <div className="case-study__block" id="arc-lock">
@@ -154,7 +128,7 @@ export default function Arc() {
             </figure>
             <ul>
               <li>The guard releases the lock automatically when it leaves scope, and only if it acquired the lock, so a failed acquisition never releases a lock held by another task.</li>
-              <li>A register read or write without a held lock is refused, and each bus error is logged with the operation that produced it.</li>
+              <li>A register read or write without a held lock is refused, so sensor tasks cannot access the bus without acquiring it.</li>
               <li>After each read, the sensor task releases the lock, runs any loop callbacks and waits 10 ms before the next cycle.</li>
             </ul>
           </div>
@@ -165,32 +139,22 @@ export default function Arc() {
               <li>A read reply is a single packet containing two timestamps, up to 15 sensor IDs and six bytes of data per sensor, with DE AD BE EF frame markers around the checksum.</li>
               <li>Configuration runs in stages: the first packet sets each sensor type, the following packets carry up to three offset vectors per sensor and the final packet writes those offsets to the sensor registers.</li>
               <li>A reboot request restores the default offset values for each requested sensor and clears its readings.</li>
-              <li>Since November 12, 2026, ARC replies to every request it receives. A damaged or failed read request returns a read reply with 0xFFFF in every sensor slot. A failed configuration or reboot request, or an unrecognized header, receives a failure packet.</li>
+              <li>ARC replies to every request it receives. A damaged or failed read request returns a read reply with 0xFFFF in every sensor slot. A failed configuration or reboot request, or an unrecognized header, receives a failure packet.</li>
             </ul>
           </div>
           <div className="case-study__block" id="arc-numbers">
             <h3>Specifications</h3>
             <table className="status-table">
-              <caption>Values from the code at <code>CPPDev 49d54a0</code></caption>
+              <caption>Interface specifications</caption>
               <tbody>
                 <tr><th scope="row">RS-485 UART</th><td>115200 baud, 8 data bits, no parity, 1 stop bit (8N1)</td></tr>
                 <tr><th scope="row">Sensor IDs</th><td>1 to 15</td></tr>
                 <tr><th scope="row">Packet types</th><td>6</td></tr>
                 <tr><th scope="row">Packet buffer</th><td>128 bytes</td></tr>
                 <tr><th scope="row">Sensor task delay</th><td>10 ms between cycles</td></tr>
-                <tr><th scope="row">Read request, October capture (one sensor)</th><td>37 bytes</td></tr>
               </tbody>
             </table>
-            <p>An optional logger records uptime and heap usage to an SD card; it is disabled by default.</p>
-          </div>
-          <div className="case-study__block" id="arc-serial-block">
-            <h3>Serial capture, October 2026</h3>
-            <figure className="photo-slot photo-slot--text" id="arc-serial">
-              {/* Real capture: Ben's ESP32 monitor output, vault chat "2026-10-28 Create PROS RS485 packet sender" (the UART received: 37 block). Only the identical _lastReadBytes copy and all-zero rows 048-112 are cut. */}
-              <CodeWindow title="ESP32-S3 serial monitor, October 28, 2026" language="Serial output" label="ARC serial monitor output">{SERIAL_CAPTURE}</CodeWindow>
-              <figcaption className="figure__caption"><FigTag id="ARC-07" />Serial output from an earlier ARC version on the ARSENAL-2.5, October 28, 2026, with the RS-485 link tested on its own. Duplicate buffer output and all-zero rows are omitted.</figcaption>
-            </figure>
-            <p>The capture shows a read request from the V5 Brain received and parsed without error: READ header, 22-byte body, sensor ID 1, valid checksum and both DE AD BE EF frame markers. <code>_validPacket</code> reads false because the receive loop clears the flag as it sends the reply, before the status block prints. The capture predates the configuration packets.</p>
+            <p>An SD logger is implemented separately, but the active firmware does not start it.</p>
           </div>
         </details>
         <p className="next-project"><Link to="/MarketTesting/">Next project: MarketTesting →</Link></p>

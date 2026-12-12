@@ -287,12 +287,12 @@ def check_gallery_tags(errors, raw):
                     errors.append(f"{p}: tag {text} has no Gallery item")
 
 
-ARC_TAGS = [f"ARC-{i:02d}" for i in range(1, 8)]
-ARC_IN_DETAILS = {"ARC-04", "ARC-05", "ARC-06", "ARC-07"}
+ARC_TAGS = ["ARC-01", "ARC-04", "ARC-05", "ARC-06"]
+ARC_IN_DETAILS = {"ARC-04", "ARC-05", "ARC-06"}
 
 
 def check_arc(errors, raw):
-    """ARC: the data path (ARC-01) is the first figure; the tags run ARC-01 to ARC-07 in page order; the
+    """ARC: the data path (ARC-01) is the first figure; the retained figure tags stay in page order; the
     technical items sit in one native <details id="arc-technical"> that is in the prerendered HTML and
     closed by default; the locked headings are there; the Gallery lists the ARC items in the same order."""
     html = raw.get("ARC/index.html", "")
@@ -320,7 +320,7 @@ def check_arc(errors, raw):
         inside = {t for _, t in TAG_RE.findall(body)}
         if inside != ARC_IN_DETAILS:
             errors.append(f"ARC: tags inside #arc-technical are {sorted(inside)}, expected {sorted(ARC_IN_DETAILS)}")
-        for need in ('id="arc-lockguard"', 'id="arc-serial"', 'id="arc-sensor-example"', 'id="arc-software"', 'class="status-table"'):
+        for need in ('id="arc-lockguard"', 'id="arc-sensor-example"', 'id="arc-software"', 'class="status-table"'):
             if need not in body:
                 errors.append(f"ARC: {need} must be inside #arc-technical")
         if not re.search(r'</details>\s*<p class="next-project">', m):
