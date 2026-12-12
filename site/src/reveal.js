@@ -3,14 +3,19 @@
 // are not yet in view with data-rv="hide", then "in" once shown (site.css styles that, only for screen + motion allowed). Without
 // IntersectionObserver, or with reduced motion, nothing is ever hidden. Browser-only: call from an effect.
 const UNITS = '.figure, .work-row, .exp-row, .case-study__block, .role-section';
+// Once shown, the marker is dropped so the 600 ms transition does not linger on elements with their own hover styles.
+const done = (el) => el.removeAttribute('data-rv');
 const show = (el, instant) => {
   if (el.getAttribute('data-rv') !== 'hide') return;
   if (instant) {
     el.style.transition = 'none';
-    el.setAttribute('data-rv', 'in');
+    done(el);
     void el.offsetHeight;
     el.style.transition = '';
-  } else el.setAttribute('data-rv', 'in'); // the CSS transition on [data-rv] animates hide -> in
+  } else {
+    el.setAttribute('data-rv', 'in'); // the CSS transition on [data-rv] animates hide -> in
+    setTimeout(() => done(el), 700);
+  }
 };
 
 export function setupReveal() {
