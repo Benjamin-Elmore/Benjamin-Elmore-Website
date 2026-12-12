@@ -43,10 +43,10 @@ export default function Arc() {
           <h3>Operation</h3>
           <ul>
             <li>ARSENAL sensors sit on an I²C bus, either directly or behind I²C multiplexers.</li>
-            <li>Some sensors, such as the three TMP117 temperature sensors on the ARSENAL-3, are soldered onto the board. Additional sensors connect through RJ9 ports.</li>
+            <li>The current firmware registers two optical sensor slots with the same I²C address on separate multiplexer channels. Both start without a sensor type.</li>
             <li>ARC runs each sensor in its own FreeRTOS task. Each task selects the multiplexer channel for its sensor, reads the sensor registers and stores the latest reading.</li>
             <li>A separate RS-485 task listens for requests from the V5 Brain. It answers each read request with one packet that carries readings from the requested sensors.</li>
-            <li>Configuration packets from the Brain set the type and register offsets for each sensor.</li>
+            <li>A ResetStart packet from the Brain selects each sensor type at runtime. When the type changes to optical after base setup, the type setup includes OTOS calibration under the bus lock; subsequent reset packets carry offsets.</li>
             <li>A reboot request restores the default offset values for the requested sensors and clears their stored readings.</li>
           </ul>
           <h3>Role</h3>
@@ -80,7 +80,7 @@ export default function Arc() {
         </div>
         <div className="case-study__block" id="arc-results">
           <h3>Verification</h3>
-          <p>On the bench, I moved an optical sensor by hand and saw its position and heading readings change on the V5 Brain. I also updated disconnected-sensor handling so the remaining sensors can continue; that behavior still needs hardware validation.</p>
+          <p>On the bench, I moved an optical sensor by hand and saw its position and heading readings change on the V5 Brain over the ARC RS-485 link. I also updated disconnected-sensor handling so the remaining sensors can continue; that behavior still needs hardware validation.</p>
         </div>
         <div className="case-study__block" id="arc-decisions">
           <h3>Engineering decisions</h3>
@@ -98,23 +98,23 @@ export default function Arc() {
           <div className="case-study__block" id="arc-architecture">
             <h3>Software architecture</h3>
             <figure className="photo-slot photo-slot--diagram" id="arc-software">
-              <div className="diagram-frame"><img src={BASE + 'assets/arc-software-cppdev.svg'} width="2000" height="1250" loading="lazy" decoding="async" alt="ARC system architecture at the CPPDev branch, in three packages. 01 Sensor hardware: I²C sensors, reached directly or through optional I²C multiplexers. 02 ARC controller, a Seeed XIAO ESP32-S3 running ESP-IDF and FreeRTOS firmware: I2CBus provides I²C access to Sensor, which runs one task per sensor, holds sensor types and offsets that can be added per sensor, and implements the RS485InterfaceSensor interface. LockGuard guards the bus mutex and is passed to register reads and writes. RS485Comm hands packets to RS485PacketComp, which dispatches read, three-stage configuration and reboot packets to RS485CommParser. An SD logger is optional and off by default. 03 Robot interface: an RS-485 transceiver links over half-duplex RS-485 to the V5 Brain, which sends read, configuration and reboot requests and receives sensor data." /></div>
+              <div className="diagram-frame"><img src={BASE + 'assets/arc-software-cppdev.svg'} width="2000" height="1250" loading="lazy" decoding="async" alt="ARC system architecture at the CPPDev branch, in three packages. 01 Sensor hardware: I²C sensors, reached directly or through optional I²C multiplexers. 02 ARC controller, a Seeed XIAO ESP32-S3 running ESP-IDF and FreeRTOS firmware: I2CBus provides I²C access to Sensor, which runs one task per sensor, holds sensor types and offsets that can be added per sensor, and implements the RS485InterfaceSensor interface. LockGuard guards the bus mutex and is passed to register reads and writes. RS485Comm hands packets to RS485PacketComp, which dispatches read, three-stage configuration and reboot packets to RS485CommParser. An SD logger exists separately but is not connected to the active firmware. 03 Robot interface: an RS-485 transceiver links over half-duplex RS-485 to the V5 Brain, which sends read, configuration and reboot requests and receives sensor data." /></div>
               <p className="photo-slot__link"><a href={BASE + 'assets/arc-software-cppdev.svg'}>Open full-size diagram</a></p>
               <figcaption className="figure__caption"><FigTag id="ARC-04" />ARC software architecture in three packages: the sensor hardware, the ARC controller classes and the RS-485 robot interface.</figcaption>
             </figure>
           </div>
           <div className="case-study__block" id="sensor-instances">
             <h3>Adding a sensor</h3>
-            <p>Adding a sensor requires no new class. A <code>{'Sensor<N>'}</code>, where <code>N</code> is the number of multiplexers on its bus, is configured and given one read function, either directly or through its sensor type. Each sensor task runs at a configurable priority and reports a status code on failure. Offsets, setup callbacks and loop callbacks can be added per sensor instead of being hard-coded.</p>
+            <p>The current setup uses the shared <code>{'Sensor<N>'}</code> template for both optical slots. They share an I²C address but use different multiplexer channels and start with type <code>NONE</code>.</p>
             <ol>
-              <li>Unless the sensor type already supplies one, implement a read function that receives the sensor and the held bus lock, reads the sensor registers through that lock and calls <code>setReadings</code> with three 16-bit values.</li>
-              <li>Construct the <code>{'Sensor<N>'}</code> with its name, bus, I²C address and ID (1 to 15). Optional arguments follow in this order: a flag to print readings (the <code>false</code> in the example below), sensor type, multiplexer channel, task priority (default 2), setup and loop callbacks, methods, variables, offsets, a read function and an offset register.</li>
-              <li>Assign a sensor type, in the constructor or with <code>SensorOffsetConfig::addOffsets</code>, to attach its offset registers. The temperature type also attaches its read function and offset register, so the example below passes no read function.</li>
-              <li>Call <code>setup()</code> before starting RS-485. This adds the sensor to the bus, runs its initialization steps, registers it with the RS-485 link and starts its task. The RS-485 sensor registry is closed to changes once the RS-485 task starts.</li>
+              <li>Construct each sensor with its name, bus, I²C address and ID, followed by the print flag, initial type and multiplexer channel. Optional task priority, callbacks, methods, variables, offsets and read function follow in that order.</li>
+              <li>Call <code>setup()</code> on each sensor, then start RS-485. Setup registers the sensor with the communications layer, adds it to the bus and starts its task.</li>
+              <li>The V5 Brain sends <code>ResetStart</code> to select the type at runtime. When the type changes, <code>setSensorType()</code> clears the previous type data and calls <code>SensorTypeConfig::addTypeData()</code> to attach the optical offsets, setup and read functions. After base setup, the optical setup runs under the bus lock and includes OTOS calibration.</li>
+              <li>Later reset packets carry offset values. The temperature and optical type implementations live in <code>SensorTypes/Temperature.h</code> and <code>SensorTypes/Optical.h</code>.</li>
             </ol>
             <figure className="photo-slot photo-slot--text" id="arc-sensor-example">
-              <CodeWindow title="Example: TMP117 temperature sensor (condensed)" language="C++">{SENSOR_EXAMPLE_CODE}</CodeWindow>
-              <figcaption className="figure__caption"><FigTag id="ARC-05" />Excerpts that follow one sensor: its construction and setup in <code>src/main.cpp</code>; the temperature type attaching the read function and offset register in <code>lib/Sensor/ARC_Sensor.h</code>; the read function and offsets in <code>lib/Sensor/SensorOffsetConfig.h</code>. Omitted lines are marked <code>// ...</code>.</figcaption>
+              <CodeWindow title="Optical sensor setup (condensed)" language="C++">{SENSOR_EXAMPLE_CODE}</CodeWindow>
+              <figcaption className="figure__caption"><FigTag id="ARC-05" />The current optical slots in <code>src/main.cpp</code> and the optical type configuration in <code>SensorTypes/SensorTypeConfig.h</code>. Unrelated lines are omitted.</figcaption>
             </figure>
           </div>
           <div className="case-study__block" id="arc-lock">
@@ -152,7 +152,7 @@ export default function Arc() {
                 <tr><th scope="row">Sensor task delay</th><td>10 ms between cycles</td></tr>
               </tbody>
             </table>
-            <p>An optional logger records uptime and heap usage to an SD card; it is disabled by default.</p>
+            <p>An SD logger is implemented separately, but the active firmware does not start it.</p>
           </div>
         </details>
         <p className="next-project"><Link to="/MarketTesting/">Next project: MarketTesting →</Link></p>

@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigationType } from 'react-router';
 import { hydration } from '../hydration.js';
 import { BASE } from '../routes.js';
+import CodeWindow from '../components/CodeWindow.jsx';
+import { SENSOR_EXAMPLE_CODE } from '../codeSamples.js';
 
 const MT_COMMIT = <>MarketTesting <code>main</code> 79f6e12</>;
 
@@ -19,10 +21,9 @@ const SETS = [
             alt: 'ARC system architecture in three packages: sensor hardware, the ESP32-S3 controller firmware classes and the RS-485 robot interface to the V5 Brain.',
             ref: <>A diagram of the ARC software architecture.</>,
             used: [['/ARC/#arc-software', 'ARC'], ['/', 'Home thumbnail']] },
-          { id: 'ARC-05', src: 'photos/arc-sensor-example-code.jpg', w: 1280, h: 560, title: 'TMP117 sensor example: readTemperature()',
-            alt: 'Code window of the readTemperature function for the TMP117 sensor: it reads the temperature register under the held bus lock, checks the status, combines the two bytes and calls setReadings.',
-            ref: <>A condensed temperature sensor example.</>,
-            used: [['/ARC/#arc-sensor-example', 'ARC'], ['/', 'Home hover background']] },
+          { id: 'ARC-05', code: true, title: 'Optical sensor setup',
+            ref: <>Condensed from the current optical slot setup and type configuration.</>,
+            used: [['/ARC/#arc-sensor-example', 'ARC']] },
           { id: 'ARC-06', src: 'photos/arc-lockguard-code.jpg', w: 1280, h: 560, title: 'LockGuard, condensed',
             alt: 'Code window of the LockGuard RAII class that holds the shared I²C bus mutex.',
             ref: <>Condensed from <a href="https://github.com/Benjamin-Elmore/ARC" rel="noopener">lib/LockGuard.h</a> in ARC.</>,
@@ -156,8 +157,8 @@ export default function Gallery() {
               <ul className="gallery">
                 {sub.items.map((it) => (
                   <li key={it.id} id={it.id} className={'gallery__item' + (targetId === it.id ? ' is-target' : '')}>
-                    <figure className={'figure gallery__figure' + (it.narrow ? ' gallery__figure--narrow' : '')}>
-                      <img src={BASE + 'assets/' + it.src} width={it.w} height={it.h} alt={it.alt} loading="lazy" decoding="async" />
+                    <figure className={'figure gallery__figure' + (it.narrow ? ' gallery__figure--narrow' : '') + (it.code ? ' gallery__figure--code' : '')}>
+                      {it.code ? <CodeWindow title="Optical sensor setup (condensed)" language="C++">{SENSOR_EXAMPLE_CODE}</CodeWindow> : <img src={BASE + 'assets/' + it.src} width={it.w} height={it.h} alt={it.alt} loading="lazy" decoding="async" />}
                       <figcaption className="gallery__caption">
                         <span className="gallery__num">{it.id}</span>
                         <strong className="gallery__title">{it.title}</strong>
