@@ -14,7 +14,7 @@ const show = (el, instant) => {
     el.style.transition = '';
   } else {
     el.setAttribute('data-rv', 'in'); // the CSS transition on [data-rv] animates hide -> in
-    setTimeout(() => done(el), 700);
+    el.addEventListener('transitionend', () => done(el), { once: true });
   }
 };
 
@@ -27,13 +27,11 @@ export function setupReveal() {
 
   const vh = window.innerHeight || document.documentElement.clientHeight;
   const sections = Array.from(main.querySelectorAll('.section'));
-  const first = sections[0];
   const all = new Set([...main.querySelectorAll(UNITS), ...sections.filter((s) => !s.querySelector(UNITS))]);
-  // Outermost units only (no nested fades), never inside the first section, never already in view or above it.
+  // Outermost units only (no nested fades), never already in view or above it.
   const targets = Array.from(all).filter((el) => {
-    if (first && first.contains(el)) return false;
     for (let p = el.parentElement; p && p !== main; p = p.parentElement) if (all.has(p)) return false;
-    return el.getBoundingClientRect().top >= vh * 0.92;
+    return el.getBoundingClientRect().top >= vh;
   });
   if (!targets.length) return () => {};
 
@@ -67,10 +65,15 @@ export function setupReveal() {
     if (a) setTimeout(land, 0);
   };
   document.addEventListener('click', onClick);
+  const onFocus = (ev) => {
+    targets.forEach((el) => { if (el.contains(ev.target)) { show(el, true); io.unobserve(el); } });
+  };
+  main.addEventListener('focusin', onFocus);
   return () => {
     io.disconnect();
     window.removeEventListener('hashchange', land);
     document.removeEventListener('click', onClick);
+    main.removeEventListener('focusin', onFocus);
     main.querySelectorAll('[data-rv]').forEach((el) => el.removeAttribute('data-rv'));
   };
 }
