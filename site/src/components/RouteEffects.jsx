@@ -3,6 +3,7 @@ import { useLocation, useNavigationType } from 'react-router';
 import { routeFor } from '../routes.js';
 import { applyHead } from '../head.js';
 import { hydration } from '../hydration.js';
+import { setupReveal } from '../reveal.js';
 
 // site.css sets html{scroll-behavior:smooth}; route changes must land instantly, as a page load does.
 const instant = (fn) => {
@@ -100,6 +101,9 @@ export default function RouteEffects() {
       instant(() => window.scrollTo(0, 0));
     }
   }, [location]);
+
+  // After the route's scroll position is settled (layout effect above), arm the scroll reveal for this page.
+  useEffect(() => setupReveal(), [location.pathname]);
 
   return null;
 }
