@@ -7,7 +7,7 @@ export default function MarketTesting() {
     <>
       <div className="page-header">
         <p><Link className="back-link" to="/#work">← All work</Link></p>
-        <p className="eyebrow">Project</p>
+        <p className="eyebrow">Project 02</p>
         <h1>MarketTesting</h1>
         <p className="page-header__meta">Developed November 2025 to April 2026 · Demonstration run November 2026</p>
         <p className="page-header__summary">MarketTesting is an independent machine learning project that covers the workflow from data to predictions: acquiring historical equity data, cleaning and scaling it, training an LSTM and recording its predictions in a structured table.</p>
@@ -18,7 +18,7 @@ export default function MarketTesting() {
           <figcaption className="figure__caption"><FigTag id="MT-02" />AAPL prediction table, 90-day forecast, from the November 8, 2026 training run. Model output only; not a validated trading result.*</figcaption>
         </figure>
         <p className="figure__caption figure__note" id="markettesting-table-note"><small>* Run conditions: a 12-stock subset, run through a local wrapper script on November 8, 2026, with code at <code>main</code> 79f6e12. The 90-day forecast uses a sliding window, with each prediction fed back as input.</small></p>
-        <h2 id="mt-title" className="section__title">Project</h2>
+        <h2 id="mt-title" className="section__title"><span aria-hidden="true">01 / </span>Project</h2>
         <div className="case-study__block" id="mt-what">
           <h3>Overview</h3>
           <p>MarketTesting downloads daily price history for NASDAQ stocks with yfinance or reads it from a CSV, segments it into 100-day windows and trains a two-layer LSTM in TensorFlow to predict the open, high, low, close and volume for the next day. As a learning project, it makes no claims of predictive accuracy.</p>

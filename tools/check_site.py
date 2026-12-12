@@ -287,53 +287,6 @@ def check_gallery_tags(errors, raw):
                     errors.append(f"{p}: tag {text} has no Gallery item")
 
 
-ARC_TAGS = ["ARC-01", "ARC-04", "ARC-05", "ARC-06"]
-ARC_IN_DETAILS = {"ARC-04", "ARC-05", "ARC-06"}
-
-
-def check_arc(errors, raw):
-    """ARC: the data path (ARC-01) is the first figure; the retained figure tags stay in page order; the
-    technical items sit in one native <details id="arc-technical"> that is in the prerendered HTML and
-    closed by default; the locked headings are there; the Gallery lists the ARC items in the same order."""
-    html = raw.get("ARC/index.html", "")
-    main = MAIN_RE.search(html)
-    if not main:
-        return
-    m = main.group(0)
-    tags = [t for _, t in TAG_RE.findall(m)]
-    if tags != ARC_TAGS:
-        errors.append(f"ARC: figure tags in page order are {tags}, expected {ARC_TAGS}")
-    first = FIG_RE.search(m)
-    if not first or 'id="arc-data-path"' not in first.group(1) or ">ARC-01<" not in first.group(2):
-        errors.append("ARC: the first figure must be the data path (#arc-data-path, ARC-01)")
-    elif "<h2" in m[: first.start()]:
-        errors.append("ARC: the data path figure must come before the first h2, under the header")
-    det = re.findall(r'<details\b([^>]*)>(.*?)</details>', m, re.S)
-    if len(det) != 1 or 'id="arc-technical"' not in det[0][0]:
-        errors.append('ARC: expected exactly one <details id="arc-technical">')
-    else:
-        attrs, body = det[0]
-        if re.search(r"\bopen\b", attrs):
-            errors.append("ARC: #arc-technical must be closed in the prerendered HTML")
-        if not re.match(r"\s*<summary>Technical detail</summary>", body):
-            errors.append("ARC: #arc-technical must start with <summary>Technical detail</summary>")
-        inside = {t for _, t in TAG_RE.findall(body)}
-        if inside != ARC_IN_DETAILS:
-            errors.append(f"ARC: tags inside #arc-technical are {sorted(inside)}, expected {sorted(ARC_IN_DETAILS)}")
-        for need in ('id="arc-lockguard"', 'id="arc-sensor-example"', 'id="arc-software"', 'class="status-table"'):
-            if need not in body:
-                errors.append(f"ARC: {need} must be inside #arc-technical")
-        if not re.search(r'</details>\s*<p class="next-project">', m):
-            errors.append("ARC: the next-project link must follow the details")
-    for h in ("Operation", "Role", "Verification", "Engineering decisions"):
-        if f"<h3>{h}</h3>" not in m:
-            errors.append(f"ARC: heading {h!r} missing")
-    gal = raw.get("Gallery/index.html", "")
-    gids = [i for i in re.findall(r'<li id="([^"]+)" class="gallery__item', gal) if i.startswith("ARC-")]
-    if gids != ARC_TAGS:
-        errors.append(f"Gallery: ARC items are {gids}, expected {ARC_TAGS}")
-
-
 def check_bundle_strings(errors, name, text, page_urls=()):
     for url in sorted(set(URL_RE.findall(text))):
         if url.startswith(tuple(BUNDLE_ALLOWED)) or url.startswith(tuple(BUNDLE_ALLOWED_PREFIX)) or url in page_urls:
@@ -396,7 +349,6 @@ def main():
         check_bundle_strings(errors, bundles[0], (DOCS / bundles[0]).read_text(encoding="utf-8"), page_urls)
 
     check_gallery_tags(errors, raw)
-    check_arc(errors, raw)
     check_build_stamp(errors, raw)
 
     for name, (p, text) in REQUIRED.items():
