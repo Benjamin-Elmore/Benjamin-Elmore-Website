@@ -351,7 +351,7 @@ async function main() {
 
   // K13 figure tags: one tag per content page goes to its Gallery item without a reload, and the item is highlighted
   const landed = (id) => `location.pathname===${JSON.stringify(BASE + 'Gallery/')} && location.hash==='#${id}' && document.getElementById(${JSON.stringify(id)})?.classList.contains('is-target')`;
-  for (const [p, id] of [['MarketTesting/', 'MT-03'], ['CBU-Robotics/', 'CBU1-04']]) {
+  for (const [p, id] of [['ARC/', 'ARC-01'], ['MarketTesting/', 'MT-03'], ['CBU-Robotics/', 'CBU1-04']]) {
     await step(`K13 ${p} tag ${id} -> Gallery item`, async () => {
       await tab.goto(url(p), SETTLE);
       // wait for hydration (React attaches props to the tag element) so the click is client-side
