@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2000 1250" width="2000" height="1250" role="img" aria-labelledby="t"><title id="t">ARC system architecture (CPPDev 49d54a0)</title><rect width="2000" height="1250" fill="#000000"/><g font-family="'IBM Plex Sans', system-ui, sans-serif" fill="#ffffff"><text x="1000.0" y="58" font-size="46" font-weight="700" text-anchor="middle">ARC | System Architecture</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2000 1250" width="2000" height="1250" role="img" aria-labelledby="t"><title id="t">ARC system architecture</title><rect width="2000" height="1250" fill="#000000"/><g font-family="'IBM Plex Sans', system-ui, sans-serif" fill="#ffffff"><text x="1000.0" y="58" font-size="46" font-weight="700" text-anchor="middle">ARC | System Architecture</text>
 <text x="1000.0" y="98" font-size="27" font-weight="600" text-anchor="middle">Sensor acquisition and V5 communication</text>
 <path d="M14 175 V143 Q14 135 22 135 H340 L354 175" fill="none" stroke="#ffffff" stroke-width="2.6"/>
 <rect x="14" y="175" width="352" height="520" rx="8" fill="none" stroke="#ffffff" stroke-width="2.6"/>
@@ -123,4 +123,4 @@
 <text x="1812" y="552" font-size="26">half-duplex</text>
 <rect x="150" y="1148" width="1700" height="48" rx="8" fill="none" stroke="#ffffff" stroke-width="1.6"/>
 <text x="1000.0" y="1181" font-size="26" text-anchor="middle"><tspan font-weight="700">Connection key</tspan>      Solid line: communication path   •   Dashed arrow: software dependency   •   Hollow triangle: interface implementation</text>
-<text x="1000.0" y="1232" font-size="26" text-anchor="middle" fill="#bdb9b1">Based on ARC source @ CPPDev 49d54a0 • Read path bench-verified Nov 10, 2026</text></g></svg>
+</g></svg>
