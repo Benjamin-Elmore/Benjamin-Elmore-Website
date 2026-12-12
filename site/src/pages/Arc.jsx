@@ -109,7 +109,7 @@ export default function Arc() {
             <ol>
               <li>Construct each sensor with its name, bus, I²C address and ID, followed by the print flag, initial type and multiplexer channel. Optional task priority, callbacks, methods, variables, offsets and read function follow in that order.</li>
               <li>Call <code>setup()</code> on each sensor, then start RS-485. Setup registers the sensor with the communications layer, adds it to the bus and starts its task.</li>
-              <li>The V5 Brain sends <code>ResetStart</code> to select the type at runtime. When the type changes, <code>setSensorType()</code> clears the previous type data and calls <code>SensorTypeConfig::addTypeData()</code> to attach the optical offsets, setup and read functions. After base setup, the optical setup runs under the bus lock and includes OTOS calibration.</li>
+              <li>The V5 Brain sends <code>ResetStart</code> to select the type at runtime. When the type changes, <code>setSensorType()</code> clears the previous type data and calls <code>SensorTypeConfig::addTypeData()</code> to attach the optical offsets, setup and read functions. After base setup, the optical setup runs under the bus lock and includes OTOS calibration. <code>setSensorTypeWoOffset()</code> only changes the stored type; it does not install the reader or offsets.</li>
               <li>Later reset packets carry offset values. The temperature and optical type implementations live in <code>SensorTypes/Temperature.h</code> and <code>SensorTypes/Optical.h</code>.</li>
             </ol>
             <figure className="photo-slot photo-slot--text" id="arc-sensor-example">
