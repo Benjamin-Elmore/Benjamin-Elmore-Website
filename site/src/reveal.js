@@ -6,7 +6,7 @@ const UNITS = '.figure, .work-row, .exp-row, .case-study__block, .role-section';
 // Once shown, the marker is dropped so the 600 ms transition does not linger on elements with their own hover styles.
 const done = (el) => el.removeAttribute('data-rv');
 const show = (el, instant) => {
-  if (el.getAttribute('data-rv') !== 'hide') return;
+  if (!el.hasAttribute('data-rv')) return;
   if (instant) {
     el.style.transition = 'none';
     done(el);
@@ -42,11 +42,11 @@ export function setupReveal() {
       let go = false;
       if (e.isIntersecting) {
         const seen = r.height * e.intersectionRatio;
-        go = e.intersectionRatio >= 0.1 || seen >= vh * 0.12; // tall blocks need not be 10% visible
+        go = e.intersectionRatio >= 0.1 || seen >= vh * 0.06; // tall blocks need not be 10% visible
       } else go = r.bottom <= 0; // scrolled or jumped past
       if (go) { show(el, !e.isIntersecting); io.unobserve(el); }
     });
-  }, { threshold: Array.from({ length: 21 }, (_, i) => i / 20), rootMargin: '0px 0px -8% 0px' });
+  }, { threshold: Array.from({ length: 21 }, (_, i) => i / 20), rootMargin: '0px' });
 
   targets.forEach((el) => { el.setAttribute('data-rv', 'hide'); io.observe(el); });
 
