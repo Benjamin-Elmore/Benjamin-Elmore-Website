@@ -401,16 +401,6 @@ main {
   border-top: 0;
 }
 
-.section--intro::before {
-  position: absolute;
-  inset: var(--space-6) auto auto 0;
-  width: 1rem;
-  height: 1rem;
-  border-top: 1px solid;
-  border-left: 1px solid;
-  content: "";
-}
-
 .intro__name {
   max-width: 13ch;
   margin-top: var(--space-4);
@@ -1514,17 +1504,12 @@ time {
    Helvetica (display): page titles (h1) and section titles (h2), uppercase.
    Helvetica (body): sub-headings (h3) and running text.
    Red Hat Mono (technical, slashed zero): numbers, labels, h4, dates and meta.
-   Section numbers come from the page: h2 "01 /", then h3 "1.1", h4 "1.1.1". */
+   Section numbers come from the page: h2 "01 /". Sub-headings carry no numbers. */
 
 :root {
   /* Helvetica Display cuts are used if installed; a paid web license would let us self-host one. */
   --font-display: "Helvetica Now Display", "Neue Haas Grotesk Display Pro", "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
-
-#main { counter-reset: h2; }
-#main .section__title { counter-increment: h2; counter-reset: h3; }
-#main h3 { counter-increment: h3; counter-reset: h4; }
-#main h4 { counter-increment: h4; }
 
 .eyebrow {
   margin-top: var(--space-4);
@@ -1620,20 +1605,6 @@ time {
   text-transform: none;
 }
 
-#main h3::before {
-  display: inline-block;
-  min-width: 2.6em;
-  margin-right: 0.5em;
-  color: var(--color-muted);
-  font-family: var(--font-mono);
-  font-size: 0.68em;
-  font-weight: 400;
-  letter-spacing: 0;
-  vertical-align: 0.12em;
-  content: counter(h2) "." counter(h3);
-  content: counter(h2) "." counter(h3) / "";
-}
-
 #main .role-section > h3,
 #main .case-study__block > h3 {
   padding-top: var(--space-3);
@@ -1648,14 +1619,6 @@ time {
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-}
-
-#main h4::before {
-  margin-right: 0.75em;
-  color: var(--color-muted);
-  font-weight: 400;
-  content: counter(h2) "." counter(h3) "." counter(h4);
-  content: counter(h2) "." counter(h3) "." counter(h4) / "";
 }
 
 /* Typed intro caret: solid while typing, blinks while paused. */
@@ -1778,38 +1741,12 @@ time {
 
 
 /* ---------- Markings ----------
-   Small, decorative marks in the border/muted grays (no layout shift, nothing announced by screen readers).
-   Generated text uses `content: "x" / ""` (empty alt) after a plain fallback line. Every label is a real fact:
-   figure order, list order, the code's own line count, the build's own commit. */
+   Few, quiet marks in the border/muted grays (no layout shift, nothing announced by screen readers): figure
+   numbers, registration corners on diagrams, row serials, the source strip, code gutters, the footer build stamp.
+   Generated text uses `content: "x" / ""` (empty alt) after a plain fallback line. Every label is a real fact. */
 
-/* M1. Intro crop frame: a bottom-right bracket closing the existing top-left one. */
-.section--intro::before { border-color: var(--color-border); }
-.section--intro::after {
-  position: absolute;
-  right: 0;
-  bottom: var(--space-5);
-  width: 1rem;
-  height: 1rem;
-  border-right: 1px solid var(--color-border);
-  border-bottom: 1px solid var(--color-border);
-  content: "";
-  pointer-events: none;
-}
-
-/* M2. Scale-bar ticks hanging under the Home section-title hairlines (5px tall, inside the title's line box). */
-#main .section--work .section__title::after,
-#main .section--experience .section__title::after,
-#main .section--skills .section__title::after,
-#main .section--num .section__title::after {
-  align-self: center;
-  height: 5px;
-  background:
-    linear-gradient(var(--color-border), var(--color-border)) right top / 1px 5px no-repeat,
-    repeating-linear-gradient(90deg, var(--color-border) 0 1px, transparent 1px 4rem) left top / 100% 3px no-repeat;
-}
-
-/* M3. Figure numbers: each page numbers its own captions, FIG. 01, FIG. 02 ... (not the footnote paragraphs). */
-#main { counter-reset: h2 fig; }
+/* M1. Figure numbers: each page numbers its own captions, FIG. 01, FIG. 02 ... (not the footnote paragraphs). */
+#main { counter-reset: fig; }
 figcaption.figure__caption::before {
   display: inline-block;
   margin-right: 0.75em;
@@ -1825,16 +1762,14 @@ figcaption.figure__caption::before {
   content: "FIG. " counter(fig, decimal-leading-zero) / "";
 }
 
-/* M4. Registration corners: four 8px ticks just outside the profile photo and the ARC data-path diagram.
+/* M2. Registration corners: four 8px ticks just outside the ARC data-path diagram.
    The 6px overhang stays inside the 16px page gutter. */
-.intro__photo { position: relative; }
 .figure--diagram > picture {
   position: relative;
   max-width: 26rem; /* same cap as the img below 45em, so the corners hug the image */
   margin-inline: auto;
 }
 @media (min-width: 45em) { .figure--diagram > picture { max-width: none; } }
-.intro__photo::after,
 .figure--diagram > picture::after,
 .diagram-frame::after {
   --t: 8px;
@@ -1855,7 +1790,7 @@ figcaption.figure__caption::before {
   background-repeat: no-repeat;
 }
 
-/* M5. Row serials on Selected work: 03.01, 03.02 (section 03, item n), in the row's existing top padding. */
+/* M3. Row serials on Selected work: 03.01, 03.02 (section 03, item n), in the row's existing top padding. */
 .work-list { counter-reset: work; }
 .work-row { position: relative; counter-increment: work; }
 .work-row::before {
@@ -1873,7 +1808,7 @@ figcaption.figure__caption::before {
 }
 @media (min-width: 45em) { .work-row::before { left: var(--space-5); } }
 
-/* M6. Source line as a ruled revision strip (repo, branch, commit and date are already in the text). */
+/* M4. Source line as a ruled revision strip (repo, branch, commit and date are already in the text). */
 .case-study__repo {
   padding: var(--space-3) 0 0;
   background: none;
@@ -1895,7 +1830,7 @@ figcaption.figure__caption::before {
 }
 .case-study__repo code { background: none; padding: 0; color: var(--color-text); }
 
-/* M7. Code windows: a hairline between line numbers and code (total gutter width unchanged), and the line count. */
+/* M5. Code windows: a hairline between line numbers and code (total gutter width unchanged), and the line count. */
 .code-line__no {
   margin-right: var(--space-3);
   padding-right: var(--space-3);
@@ -1909,18 +1844,7 @@ figcaption.figure__caption::before {
 }
 @media (max-width: 30em) { .code-window__count { display: none; } }
 
-/* M8. Footer: short end-caps under each end of the top rule, and the build stamp. */
-.site-footer { position: relative; }
-.site-footer::before {
-  position: absolute;
-  inset: -1px 0 auto 0;
-  height: 6px;
-  content: "";
-  pointer-events: none;
-  background:
-    linear-gradient(var(--color-border), var(--color-border)) left top / 1px 6px no-repeat,
-    linear-gradient(var(--color-border), var(--color-border)) right top / 1px 6px no-repeat;
-}
+/* M6. Footer build stamp. */
 .site-footer .site-footer__stamp {
   color: var(--color-muted);
   font-size: 0.6875rem;
@@ -2367,4 +2291,16 @@ body { overflow-x: clip; }
 @media (prefers-reduced-motion: no-preference) {
   @keyframes hero-in { from { opacity: 0; transform: translateY(0.75rem); } to { opacity: 1; transform: none; } }
   .hero__inner { animation: hero-in 0.9s ease-out both; }
+
+/* ---------- Scroll reveal ----------
+   site/src/reveal.js marks blocks below the first screen with data-rv="hide" after hydration; they rise 16px and
+   fade in once as they enter view. Only for screens with motion allowed: print and reduced motion always show all. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-rv] {
+    transition: opacity 600ms ease-out, transform 600ms ease-out;
+  }
+  [data-rv="hide"] {
+    opacity: 0;
+    transform: translateY(16px);
+  }
 }
