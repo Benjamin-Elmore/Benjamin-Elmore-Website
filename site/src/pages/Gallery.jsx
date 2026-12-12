@@ -154,7 +154,6 @@ export default function Gallery() {
   return (
     <>
       <div className="page-header">
-        <p className="eyebrow">Gallery</p>
         <h1>Gallery</h1>
         <p className="page-header__summary">This page collects selected project diagrams, bench results, code excerpts and team photos, with source notes and links to the related pages.</p>
         <div className="gallery-filter" role="group" aria-label="Filter the Gallery by set" style={{ visibility: ready ? 'visible' : 'hidden' }}>
@@ -163,9 +162,9 @@ export default function Gallery() {
           ))}
         </div>
       </div>
-      {SETS.map((set, si) => (
+      {SETS.map((set) => (
         <section key={set.id} id={`gallery-${set.id}`} className="section case-study" aria-labelledby={`gallery-${set.id}-title`} hidden={filter !== 'all' && filter !== set.id}>
-          <h2 id={`gallery-${set.id}-title`} className="section__title"><span aria-hidden="true">{String(si + 1).padStart(2, '0')} / </span>{set.title}</h2>
+          <h2 id={`gallery-${set.id}-title`} className="section__title">{set.title}</h2>
           {set.subsets.map((sub) => (
             <div key={sub.id} className="gallery-subset">
               <h3 className="gallery-subset__title">{sub.title}</h3>

@@ -295,17 +295,7 @@ main,
   align-items: center;
   gap: 0 var(--space-4);
   padding-block: var(--space-2);
-  border-bottom: 1px solid var(--color-border);
-  position: sticky;
-  top: 0;
-  z-index: 50;
-  background: rgb(0 0 0 / 0.85);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
 }
-
-/* In-page anchors clear the sticky header. */
-[id] { scroll-margin-top: 7rem; }
 
 .site-header__name {
   display: inline-flex;
@@ -360,7 +350,6 @@ main {
   grid-column: 1 / -1;
   /* Half of the 4rem-8rem gap goes on each side, since neighbouring sections add together. */
   padding-block: clamp(2rem, 5vw, 4rem);
-  border-top: 1px solid var(--color-border);
 }
 
 .section__title {
@@ -396,19 +385,7 @@ main {
 /* ---------- Intro ---------- */
 
 .section--intro {
-  position: relative;
-  padding: var(--space-7) 0 var(--space-6) var(--space-3);
-  border-top: 0;
-}
-
-.section--intro::before {
-  position: absolute;
-  inset: var(--space-6) auto auto 0;
-  width: 1rem;
-  height: 1rem;
-  border-top: 1px solid;
-  border-left: 1px solid;
-  content: "";
+  padding-top: var(--space-7);
 }
 
 .intro__name {
@@ -421,12 +398,8 @@ main {
   text-wrap: wrap;
 }
 
-.intro__role,
-.intro__lede {
-  font-family: var(--font-mono);
-}
-
 .intro__role {
+  font-family: var(--font-mono);
   font-size: 0.75rem;
   text-transform: uppercase;
 }
@@ -435,22 +408,7 @@ main {
   margin-inline: 0.25em;
 }
 
-.intro__lede {
-  max-width: 58ch;
-  margin-top: var(--space-5);
-  font-size: clamp(0.9375rem, 2vw, 1.1875rem);
-  line-height: 1.5;
-  text-wrap: pretty;
-}
-
 /* ---------- Selected work ---------- */
-
-.section--work,
-.section--experience,
-.section--skills,
-.section--num {
-  border-top: 0;
-}
 
 .section--work .section__title,
 .section--experience .section__title,
@@ -466,35 +424,17 @@ main {
   text-transform: uppercase;
 }
 
-/* "0X /" index: technical text (Red Hat Mono); the title beside it is display text (Helvetica). */
-.section__title > span[aria-hidden="true"] {
-  font-family: var(--font-mono);
-  font-weight: 400;
-  letter-spacing: 0;
-}
-
-.section--work .section__title::after,
-.section--experience .section__title::after,
-.section--skills .section__title::after,
-.section--num .section__title::after {
-  flex: 1;
-  margin-left: var(--space-2);
-  border-top: 1px solid;
-  content: "";
-}
-
 .section--work .section__title {
   margin-bottom: var(--space-2);
 }
 
 .work-list {
-  border-bottom: 1px solid var(--color-text);
   list-style: none;
   padding: 0;
 }
 
 .work-list li + li {
-  border-top: 1px solid var(--color-text);
+  border-top: 1px solid var(--color-border);
 }
 
 .work-row {
@@ -845,13 +785,12 @@ main {
 /* ---------- Experience rows ---------- */
 
 .exp-list {
-  border-bottom: 1px solid var(--color-text);
   list-style: none;
   padding: 0;
 }
 
 .exp-list > li + li {
-  border-top: 1px solid var(--color-text);
+  border-top: 1px solid var(--color-border);
 }
 
 .exp-row__link {
@@ -1129,10 +1068,6 @@ main {
     gap: clamp(1rem, 3.5vw, 3.25rem);
   }
 
-  .section--intro {
-    padding-left: var(--space-5);
-  }
-
   .work-row {
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr) auto;
     gap: var(--space-5);
@@ -1142,7 +1077,6 @@ main {
   .work-row__description {
     grid-row: auto;
     padding-left: var(--space-5);
-    border-left: 1px solid var(--color-text);
   }
 
   .work-row__arrow {
@@ -1513,18 +1447,12 @@ time {
    Three typefaces, one job each:
    Helvetica (display): page titles (h1) and section titles (h2), uppercase.
    Helvetica (body): sub-headings (h3) and running text.
-   Red Hat Mono (technical, slashed zero): numbers, labels, h4, dates and meta.
-   Section numbers come from the page: h2 "01 /", then h3 "1.1", h4 "1.1.1". */
+   Red Hat Mono (technical, slashed zero): numbers, labels, h4, dates and meta. */
 
 :root {
   /* Helvetica Display cuts are used if installed; a paid web license would let us self-host one. */
   --font-display: "Helvetica Now Display", "Neue Haas Grotesk Display Pro", "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
-
-#main { counter-reset: h2; }
-#main .section__title { counter-increment: h2; counter-reset: h3; }
-#main h3 { counter-increment: h3; counter-reset: h4; }
-#main h4 { counter-increment: h4; }
 
 .eyebrow {
   margin-top: var(--space-4);
@@ -1534,16 +1462,6 @@ time {
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-}
-
-.eyebrow::before {
-  display: inline-block;
-  width: 0.5em;
-  height: 0.5em;
-  margin-right: 0.6em;
-  vertical-align: 0.08em;
-  background: var(--color-text);
-  content: "";
 }
 
 /* CBU1 logo on Home, under the typed intro: a link to the CBU Robotics page, image only (no underline). */
@@ -1582,31 +1500,11 @@ time {
 }
 
 #main .section__title {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-2);
   font-family: var(--font-display);
   font-size: clamp(1.5rem, 3.4vw, 2rem);
   font-weight: 600;
   line-height: 1.1;
   letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-#main .section__title::after {
-  flex: 1;
-  align-self: center;
-  margin-left: var(--space-2);
-  border-top: 1px solid;
-  content: "";
-}
-
-#main .section__title > span[aria-hidden="true"] {
-  color: var(--color-muted);
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  font-weight: 400;
-  letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
@@ -1620,24 +1518,9 @@ time {
   text-transform: none;
 }
 
-#main h3::before {
-  display: inline-block;
-  min-width: 2.6em;
-  margin-right: 0.5em;
-  color: var(--color-muted);
-  font-family: var(--font-mono);
-  font-size: 0.68em;
-  font-weight: 400;
-  letter-spacing: 0;
-  vertical-align: 0.12em;
-  content: counter(h2) "." counter(h3);
-  content: counter(h2) "." counter(h3) / "";
-}
-
 #main .role-section > h3,
 #main .case-study__block > h3 {
   padding-top: var(--space-3);
-  border-top: 1px solid var(--color-border);
 }
 
 #main h4 {
@@ -1650,19 +1533,11 @@ time {
   text-transform: uppercase;
 }
 
-#main h4::before {
-  margin-right: 0.75em;
-  color: var(--color-muted);
-  font-weight: 400;
-  content: counter(h2) "." counter(h3) "." counter(h4);
-  content: counter(h2) "." counter(h3) "." counter(h4) / "";
-}
-
 /* Typed intro caret: solid while typing, blinks while paused. */
 .typeline__caret.is-idle { animation: caret-blink 1s steps(1) infinite; }
 @keyframes caret-blink { 50% { opacity: 0; } }
 
-/* The first block under a section title already has the title's rule beside it. */
+/* The section heading already supplies space above the first block. */
 #main .section__title + .role-section > h3,
 #main .section__title + .case-study__block > h3 {
   padding-top: 0;
@@ -1782,34 +1657,8 @@ time {
    Generated text uses `content: "x" / ""` (empty alt) after a plain fallback line. Every label is a real fact:
    figure order, list order, the code's own line count, the build's own commit. */
 
-/* M1. Intro crop frame: a bottom-right bracket closing the existing top-left one. */
-.section--intro::before { border-color: var(--color-border); }
-.section--intro::after {
-  position: absolute;
-  right: 0;
-  bottom: var(--space-5);
-  width: 1rem;
-  height: 1rem;
-  border-right: 1px solid var(--color-border);
-  border-bottom: 1px solid var(--color-border);
-  content: "";
-  pointer-events: none;
-}
-
-/* M2. Scale-bar ticks hanging under the Home section-title hairlines (5px tall, inside the title's line box). */
-#main .section--work .section__title::after,
-#main .section--experience .section__title::after,
-#main .section--skills .section__title::after,
-#main .section--num .section__title::after {
-  align-self: center;
-  height: 5px;
-  background:
-    linear-gradient(var(--color-border), var(--color-border)) right top / 1px 5px no-repeat,
-    repeating-linear-gradient(90deg, var(--color-border) 0 1px, transparent 1px 4rem) left top / 100% 3px no-repeat;
-}
-
-/* M3. Figure numbers: each page numbers its own captions, FIG. 01, FIG. 02 ... (not the footnote paragraphs). */
-#main { counter-reset: h2 fig; }
+/* Number figure captions that have no Gallery tag. */
+#main { counter-reset: fig; }
 figcaption.figure__caption::before {
   display: inline-block;
   margin-right: 0.75em;
@@ -1825,53 +1674,11 @@ figcaption.figure__caption::before {
   content: "FIG. " counter(fig, decimal-leading-zero) / "";
 }
 
-/* M4. Registration corners: four 8px ticks just outside the profile photo and the ARC data-path diagram.
-   The 6px overhang stays inside the 16px page gutter. */
-.intro__photo { position: relative; }
 .figure--diagram > picture {
-  position: relative;
-  max-width: 26rem; /* same cap as the img below 45em, so the corners hug the image */
+  max-width: 26rem;
   margin-inline: auto;
 }
 @media (min-width: 45em) { .figure--diagram > picture { max-width: none; } }
-.intro__photo::after,
-.figure--diagram > picture::after,
-.diagram-frame::after {
-  --t: 8px;
-  --c: var(--color-border);
-  position: absolute;
-  inset: -6px;
-  content: "";
-  pointer-events: none;
-  background:
-    linear-gradient(var(--c), var(--c)) left top / var(--t) 1px,
-    linear-gradient(var(--c), var(--c)) left top / 1px var(--t),
-    linear-gradient(var(--c), var(--c)) right top / var(--t) 1px,
-    linear-gradient(var(--c), var(--c)) right top / 1px var(--t),
-    linear-gradient(var(--c), var(--c)) left bottom / var(--t) 1px,
-    linear-gradient(var(--c), var(--c)) left bottom / 1px var(--t),
-    linear-gradient(var(--c), var(--c)) right bottom / var(--t) 1px,
-    linear-gradient(var(--c), var(--c)) right bottom / 1px var(--t);
-  background-repeat: no-repeat;
-}
-
-/* M5. Row serials on Selected work: 03.01, 03.02 (section 03, item n), in the row's existing top padding. */
-.work-list { counter-reset: work; }
-.work-row { position: relative; counter-increment: work; }
-.work-row::before {
-  position: absolute;
-  top: 0.3rem;
-  left: var(--space-3);
-  color: var(--color-border);
-  font-family: var(--font-mono);
-  font-size: 0.625rem;
-  line-height: 1;
-  letter-spacing: 0.08em;
-  pointer-events: none;
-  content: "03." counter(work, decimal-leading-zero);
-  content: "03." counter(work, decimal-leading-zero) / "";
-}
-@media (min-width: 45em) { .work-row::before { left: var(--space-5); } }
 
 /* M6. Source line as a ruled revision strip (repo, branch, commit and date are already in the text). */
 .case-study__repo {
@@ -1909,18 +1716,6 @@ figcaption.figure__caption::before {
 }
 @media (max-width: 30em) { .code-window__count { display: none; } }
 
-/* M8. Footer: short end-caps under each end of the top rule, and the build stamp. */
-.site-footer { position: relative; }
-.site-footer::before {
-  position: absolute;
-  inset: -1px 0 auto 0;
-  height: 6px;
-  content: "";
-  pointer-events: none;
-  background:
-    linear-gradient(var(--color-border), var(--color-border)) left top / 1px 6px no-repeat,
-    linear-gradient(var(--color-border), var(--color-border)) right top / 1px 6px no-repeat;
-}
 .site-footer .site-footer__stamp {
   color: var(--color-muted);
   font-size: 0.6875rem;
@@ -2003,7 +1798,14 @@ figcaption.figure__caption::before {
 
 /* Keyword strip under the Home intro. */
 .keyword-strip { margin-top: var(--space-4); max-width: 58ch; }
-.keyword-strip .tag { font-size: 0.6875rem; }
+.keyword-strip .tag {
+  padding: 0;
+  border: 0;
+  font-size: 0.6875rem;
+}
+.keyword-strip__separator {
+  margin-right: var(--space-2);
+}
 
 /* Next-project link at the bottom of each case study. */
 .next-project {
@@ -2052,9 +1854,9 @@ figcaption.figure__caption::before {
 .case-study > .gallery-subset { max-width: none; }
 @media (min-width: 45em) { .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 64em) { .gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.gallery__item { margin: 0; padding-top: var(--space-4); border-top: 1px solid var(--color-border); }
+.gallery__item { margin: 0; }
 .gallery__figure { margin: 0; }
-.gallery__figure img { display: block; width: 100%; height: auto; border: 1px solid var(--color-border); background: #000; }
+.gallery__figure img { display: block; width: 100%; height: auto; background: #000; }
 .gallery__figure--narrow img { width: auto; max-width: 100%; max-height: 28rem; margin-inline: auto; }
 .gallery__caption { display: grid; gap: var(--space-1); margin-top: var(--space-3); font-size: 0.875rem; }
 .gallery__num { color: var(--color-muted); font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.06em; }
@@ -2165,11 +1967,7 @@ figcaption.figure__caption:has(.fig-tag)::before { content: none; }
   margin-top: var(--space-1);
 }
 
-/* First at-a-glance fact (the VP role): one step larger and semibold, with a left rule hung into the gap so the text stays aligned with the other facts. */
 .intro__status-lead {
-  margin-left: calc(-1 * var(--space-2) - 2px);
-  padding-left: var(--space-2);
-  border-left: 2px solid var(--color-text);
   font-size: clamp(0.9375rem, 1.1vw, 1.0625rem);
   line-height: 1.35;
   font-weight: 600;
@@ -2181,49 +1979,32 @@ figcaption.figure__caption:has(.fig-tag)::before { content: none; }
   .intro__head .intro__photo { max-width: 11rem; }
 }
 
-/* ---------- Featured project (Home section 01): split card, bench photo left, summary right ---------- */
+/* ---------- Featured project ---------- */
 .featured {
   display: grid;
-  margin-top: var(--space-5);
-  border: 1px solid var(--color-border);
-  background-color: var(--color-surface);
-}
-@media (min-width: 45em) {
-  .featured { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
-}
-.featured__media {
-  display: flex;
   align-items: center;
-  justify-content: center;
-  margin: 0;
-  padding: var(--space-4);
-  background-color: var(--color-bg);
-  border-bottom: 1px solid var(--color-border);
+  gap: var(--space-5);
+  margin-top: var(--space-5);
 }
-@media (min-width: 45em) { .featured__media { border-bottom: 0; border-right: 1px solid var(--color-border); } }
+.featured__media { margin: 0; }
 .featured__media img {
   display: block;
   width: 100%;
   height: auto;
-  max-width: 40rem;
 }
-#main .featured__zoom { display: block; width: 100%; max-width: 40rem; color: var(--color-muted); text-decoration: none; border-bottom: 0; background-image: none; }
-.featured__zoom-hint {
-  display: block;
-  margin-top: var(--space-2);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  text-align: right;
-}
-.featured__zoom:hover .featured__zoom-hint,
-.featured__zoom:focus-visible .featured__zoom-hint { color: var(--color-text); text-decoration: underline; }
 .featured__body {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  padding: var(--space-5);
 }
-@media (min-width: 45em) { .featured__body { padding: var(--space-6); } }
+@media (min-width: 45em) {
+  .featured {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: clamp(2rem, 4vw, 4rem);
+  }
+  .featured__media { grid-area: 1 / 1; }
+  .featured__body { grid-area: 1 / 2; }
+}
 .featured__kicker {
   color: var(--color-muted);
   font-family: var(--font-mono);
@@ -2242,21 +2023,10 @@ figcaption.figure__caption:has(.fig-tag)::before { content: none; }
   line-height: 0.95;
   text-transform: uppercase;
 }
-#main .featured__name a { color: inherit; text-decoration: none; border-bottom: 0; background-image: none; }
-.featured__name a:hover, .featured__name a:focus-visible { text-decoration: underline; text-underline-offset: 0.12em; }
-#main .featured__name { counter-increment: none; }
-#main .featured__name::before { content: none; display: none; }
-.featured__tagline {
-  margin-top: var(--space-2);
-  color: var(--color-muted);
-  font-family: var(--font-mono);
-  font-size: 0.875rem;
-}
 .featured__summary {
   margin-top: var(--space-4);
   line-height: 1.55;
 }
-.featured__tags { margin-top: var(--space-4); }
 .featured__cta {
   display: inline-flex;
   align-items: center;
@@ -2275,15 +2045,6 @@ figcaption.figure__caption:has(.fig-tag)::before { content: none; }
   text-transform: uppercase;
 }
 .featured__cta:hover, .featured__cta:focus-visible { background-color: transparent; color: var(--color-text); }
-
-/* Fewer rules (Ben, 2026-12-09): no hairline after section titles, no rule above sub-headings. */
-#main .section__title::after,
-#main .section--work .section__title::after,
-#main .section--experience .section__title::after,
-#main .section--skills .section__title::after,
-#main .section--num .section__title::after { content: none; }
-#main .role-section > h3,
-#main .case-study__block > h3 { border-top: 0; }
 
 /* Titles without bold (Ben, 2026-12-09): regular weight; size, tight tracking and space carry the hierarchy. */
 #main .page-header h1 {

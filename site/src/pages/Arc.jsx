@@ -30,7 +30,7 @@ export default function Arc() {
     <>
       <div className="page-header">
         <p><Link className="back-link" to="/#work">← All work</Link></p>
-        <p className="eyebrow">Project 01</p>
+        <p className="eyebrow">Project</p>
         <h1>ARC: Firmware for the ARSENAL</h1>
         <p className="page-header__meta">CBU1 VEX U Robotics · C++ · ESP32-S3 · ESP-IDF</p>
         <p className="page-header__summary">ARC (ARSENAL Runtime Code) is C++ firmware for the ARSENAL, a custom CBU1 sensor board built around a Seeed XIAO ESP32-S3. It reads I²C sensors and sends their data to the VEX V5 Brain over RS-485, and is meant to be reused from season to season. In a bench test on November 10, 2026, the V5 display recorded 59 replies and 0 bad packets.</p>
@@ -43,7 +43,7 @@ export default function Arc() {
           </picture>
           <figcaption className="figure__caption"><FigTag id="ARC-01" />Designed data path: sensors, I²C multiplexer, ESP32-S3, then RS-485 to the V5 Brain.</figcaption>
         </figure>
-        <h2 id="arc-title" className="section__title"><span aria-hidden="true">01 / </span>Overview</h2>
+        <h2 id="arc-title" className="section__title">Overview</h2>
         <div className="case-study__block" id="arc-what">
           <h3>Operation</h3>
           <ul>
