@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 // and before hydration; playback starts in an effect, and not at all under prefers-reduced-motion.
 export default function BgVideo({ src, poster, className = '', buttonClassName = '' }) {
   const ref = useRef(null);
-  const [playing, setPlaying] = useState(true);
+  const [playing, setPlaying] = useState(false);
   const [ready, setReady] = useState(false);
   const userPaused = useRef(false);
 
