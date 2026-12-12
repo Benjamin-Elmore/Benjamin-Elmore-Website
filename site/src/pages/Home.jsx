@@ -49,9 +49,9 @@ export default function Home() {
       <section id="featured" className="section section--featured" aria-labelledby="featured-title">
         <h2 id="featured-title" className="section__title"><span aria-hidden="true">01 / </span>Featured project</h2>
         <article className="featured">
-          <figure className="featured__media">
+          <div className="featured__media">
             <BgVideo className="featured__video" src={BASE + 'assets/videos/arc-dual-otos-screen-closeup-web.mp4'} poster={BASE + 'assets/videos/arc-dual-otos-screen-closeup-poster.jpg'} buttonClassName="featured__toggle" />
-          </figure>
+          </div>
           <div className="featured__body">
             <p className="featured__kicker">Embedded firmware · Sole author · CBU1 VEX U</p>
             <h3 className="featured__name"><Link to="/ARC/">ARC</Link></h3>
