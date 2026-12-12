@@ -80,7 +80,9 @@ export default function Arc() {
         </div>
         <div className="case-study__block" id="arc-results">
           <h3>Verification</h3>
-          <p>On the bench, I moved an optical sensor by hand and saw its position and heading readings change on the V5 Brain over the ARC RS-485 link. I also updated disconnected-sensor handling so the remaining sensors can continue; that behavior still needs hardware validation.</p>
+          <p>In a bench demonstration, I moved two optical sensors by hand and watched their position and heading readings change on the V5 Brain over the ARC RS-485 link. Both sensors used I²C address <code>0x70</code>, on multiplexer channels 0 and 7, with sensor IDs 1 and 5.</p>
+          <p>During the recorded run, the Brain displayed approximately 110 reads per second and showed reply markers and checksum checks. One snapshot showed one bad packet and zero timeouts; this is an observation from the bench test, not a long-term reliability measurement.</p>
+          <p>I also updated disconnected-sensor handling so the remaining sensors can continue; that behavior still needs hardware validation.</p>
         </div>
         <div className="case-study__block" id="arc-decisions">
           <h3>Engineering decisions</h3>
