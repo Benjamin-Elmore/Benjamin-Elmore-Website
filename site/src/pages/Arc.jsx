@@ -80,7 +80,7 @@ export default function Arc() {
         </div>
         <div className="case-study__block" id="arc-results">
           <h3>Verification</h3>
-          <p>I have brought sensor data through to the V5 Brain and am now working on optical sensor integration. The firmware reads optical position and heading through the multiplexer; further hardware validation is still needed. I also updated disconnected-sensor handling so the remaining sensors can continue, with that behavior still to be validated on hardware.</p>
+          <p>On the bench, I moved an optical sensor by hand and saw its position and heading readings change on the V5 Brain. I also updated disconnected-sensor handling so the remaining sensors can continue; that behavior still needs hardware validation.</p>
         </div>
         <div className="case-study__block" id="arc-decisions">
           <h3>Engineering decisions</h3>
