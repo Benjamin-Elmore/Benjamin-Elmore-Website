@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { BASE } from '../routes.js';
 import FigTag from '../components/FigTag.jsx';
+import ArcDiagram from '../components/ArcDiagram.jsx';
 import BgVideo from '../components/BgVideo.jsx';
 import ResumeLink, { HAS_RESUME } from '../components/ResumeLink.jsx';
 
@@ -70,7 +71,7 @@ export default function Arc() {
             <li>The V5 Brain sets each sensor's type and offsets at runtime, so the robot software can reconfigure sensors without reflashing the firmware.</li>
           </ul>
           <figure className="photo-slot photo-slot--diagram" id="arc-software">
-            <div className="diagram-frame"><img src={BASE + 'assets/arc-software-cppdev.svg'} width="2000" height="1250" loading="lazy" decoding="async" alt="ARC system architecture on the CPPDev branch. Sensor hardware: I²C sensors, reached directly or through optional I²C multiplexers. ARC controller, a Seeed XIAO ESP32-S3 running ESP-IDF and FreeRTOS firmware: I2CBus provides I²C access to Sensor, which runs one task per sensor, holds its sensor type and offsets through SensorTypeConfig, and implements the RS485InterfaceSensor interface. LockGuard guards the bus mutex and is passed to register reads and writes. RS485Comm hands packets to RS485PacketComp, which dispatches read, staged configuration and reboot packets to RS485CommParser. A separate SD logger is not wired into the app. Robot interface: an RS-485 transceiver links over half-duplex RS-485 to the V5 Brain, which sends read, configuration and reboot requests and receives sensor data." /></div>
+            <div className="diagram-frame"><ArcDiagram /></div>
             <p className="photo-slot__link"><a href={BASE + 'assets/arc-software-cppdev.svg'}>Open full-size diagram</a></p>
             <figcaption className="figure__caption"><FigTag id="ARC-02" />ARC software architecture: the sensor hardware, the ARC controller classes and the RS-485 robot interface.</figcaption>
           </figure>
