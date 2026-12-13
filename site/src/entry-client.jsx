@@ -1,8 +1,9 @@
 import { hydrateRoot, createRoot } from 'react-dom/client';
-import { BrowserRouter } from 'react-router';
+import { unstable_HistoryRouter as HistoryRouter } from 'react-router';
 import App from './App.jsx';
 import { BASE } from './routes.js';
 import { hydration } from './hydration.js';
+import { createTransitionHistory } from './viewTransitions.js';
 
 if (/\/index\.html$/.test(location.pathname)) {
   history.replaceState(null, '', location.pathname.replace(/index\.html$/, '') + location.search + location.hash);
@@ -15,9 +16,9 @@ if (!history.state || !history.state.key) {
 
 const root = document.getElementById('root');
 const tree = (
-  <BrowserRouter basename={BASE}>
+  <HistoryRouter history={createTransitionHistory()} basename={BASE} useTransitions={false}>
     <App />
-  </BrowserRouter>
+  </HistoryRouter>
 );
 hydration.active = !!root.querySelector('main');
 if (hydration.active) hydrateRoot(root, tree);
