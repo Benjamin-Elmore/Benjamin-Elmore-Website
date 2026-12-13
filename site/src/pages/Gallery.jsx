@@ -20,6 +20,10 @@ const SETS = [
             alt: 'ARC system architecture: sensor hardware, the ESP32-S3 controller firmware classes and the RS-485 robot interface to the V5 Brain.',
             ref: <>Redrawn from the original PlantUML layout and updated to the ARC <code>CPPDev</code> branch.</>,
             used: [['/ARC/#arc-software', 'ARC'], ['/', 'Home thumbnail']] },
+          { id: 'ARC-03', src: 'videos/arc-dual-otos-screen-closeup-board.jpg', w: 1280, h: 720, title: 'ARC bench test, two optical sensors',
+            alt: 'VEX V5 Brain screen running the V5PacketSender test program: two optical sensors read through ARC on multiplexer channels 0 and 7, about 110 reads per second, replies passing the marker and checksum checks.',
+            ref: <>Still from the bench video on the ARC page.</>,
+            used: [['/ARC/#arc-bench-video', 'ARC'], ['/', 'Home featured video']] },
       ] },
       { id: 'markettesting', title: 'MarketTesting', prefix: 'MT', items: [
           { id: 'MT-01', src: 'markettesting-pipeline.svg', w: 360, h: 664, title: 'MarketTesting pipeline', narrow: true,

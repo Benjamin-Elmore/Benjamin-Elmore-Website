@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { BASE } from '../routes.js';
 import FigTag from '../components/FigTag.jsx';
 import BgVideo from '../components/BgVideo.jsx';
+import ResumeLink, { HAS_RESUME } from '../components/ResumeLink.jsx';
 
 // ARC page rebuilt from approved copy only (2026-12-12). Every line added needs Ben's approval first.
 export default function Arc() {
@@ -16,6 +17,7 @@ export default function Arc() {
           <h1>ARC: Firmware for the ARSENAL</h1>
           <p className="page-header__meta">CBU1 VEX U Robotics · C++ · ESP32-S3 · ESP-IDF · FreeRTOS</p>
           <p className="page-header__summary">ARC (ARSENAL Runtime Code) is the C++ firmware for the ARSENAL, a custom sensor board built for the CBU1 VEX U team. It reads I²C sensors and sends their readings to the VEX V5 Brain over RS-485. ARC is built to be mutable: the team can add new sensors and change how each one behaves without rewriting the low-level firmware.</p>
+          <p className="hero__jump"><a href="#arc-bench-video">See it running on the bench <span aria-hidden="true">↓</span></a></p>
         </div>
       </div>
       <section className="section case-study" aria-labelledby="arc-title">
@@ -112,12 +114,27 @@ export default function Arc() {
             <li>ARC ran on the ARSENAL with its on-board TMP117 temperature sensors. It returned correct readings, and the V5 Brain parsed every reply.</li>
             <li>After that test, failure replies were added for every packet type, so ARC answers every request it receives.</li>
           </ul>
+          <figure className="figure figure--video" id="arc-bench-video">
+            <div className="figure-video">
+              <BgVideo className="figure-video__video" src={BASE + 'assets/videos/arc-dual-otos-screen-closeup-web.mp4'} poster={BASE + 'assets/videos/arc-dual-otos-screen-closeup-board.jpg'} buttonClassName="figure-video__toggle" />
+            </div>
+            <figcaption className="figure__caption"><FigTag id="ARC-03" />The V5 Brain test program reading two optical sensors through ARC, on multiplexer channels 0 and 7, at about 110 reads per second. Each reply is checked for its start and end markers and its checksum.</figcaption>
+          </figure>
           <h3>Optical sensor pipeline</h3>
           <ul>
             <li>The SparkFun Optical Tracking Odometry Sensor (OTOS) runs an IMU calibration during setup and checks its product ID first, waiting if the sensor powers up after the ESP32-S3.</li>
             <li>The optical readings reach the V5 Brain.</li>
           </ul>
         </div>
+      </section>
+      <section className="section case-study" aria-labelledby="arc-contact-title">
+        <h2 id="arc-contact-title" className="section__title"><span aria-hidden="true">04 / </span>Contact</h2>
+        <p className="contact__email">Email: <a href="mailto:benelmore6@gmail.com" data-umami-event="email-click">benelmore6@gmail.com</a></p>
+        <ul className="link-list contact__links">
+          <li><a href="https://www.linkedin.com/in/benjamin-n-elmore/" rel="noopener" data-umami-event="linkedin-click">LinkedIn</a></li>
+          <li><a href="https://github.com/Benjamin-Elmore" rel="noopener" data-umami-event="github-click">GitHub</a></li>
+          {HAS_RESUME && <li><ResumeLink>Résumé (PDF)</ResumeLink></li>}
+        </ul>
         <p className="next-project"><Link to="/MarketTesting/">Next project: MarketTesting →</Link></p>
       </section>
     </>

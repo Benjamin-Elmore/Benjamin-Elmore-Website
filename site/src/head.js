@@ -14,10 +14,10 @@ function tagsFor(route) {
     { el: 'meta', key: 'property', id: 'og:description', value: m.ogDescription || m.description },
     { el: 'meta', key: 'property', id: 'og:type', value: 'website' },
     { el: 'meta', key: 'property', id: 'og:url', value: url },
-    { el: 'meta', key: 'property', id: 'og:image', value: SITE_URL + 'assets/og-card.png' },
+    { el: 'meta', key: 'property', id: 'og:image', value: SITE_URL + (m.ogImage || 'assets/og-card.png') },
     { el: 'meta', key: 'property', id: 'og:image:width', value: '1200' },
     { el: 'meta', key: 'property', id: 'og:image:height', value: '630' },
-    { el: 'meta', key: 'property', id: 'og:image:alt', value: 'Benjamin Elmore: embedded C++ for robots' },
+    { el: 'meta', key: 'property', id: 'og:image:alt', value: m.ogImageAlt || 'Benjamin Elmore: software engineer and Vice President of CBU Robotics, building ARC firmware' },
     { el: 'meta', key: 'name', id: 'twitter:card', value: 'summary_large_image' },
     { el: 'link', key: 'rel', id: 'canonical', value: url },
   ];
