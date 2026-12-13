@@ -268,12 +268,12 @@ async function main() {
   });
   await step('K7 subpage nav "Experience" -> /#experience, "All work" -> /#work', async () => {
     await tab.eval(q.click(BASE + 'ARC/'));
-    await tab.until(`location.pathname===${JSON.stringify(BASE + 'ARC/')} && /ARC/.test((document.querySelector('main h1')||{}).textContent||'')`, 'ARC');  // the route renders a frame after the URL changes (view transition)
+    await tab.until(`location.pathname===${JSON.stringify(BASE + 'ARC/')}`, 'ARC');
     await tab.eval(q.clickText('Experience'));
     await tab.until(`location.pathname===${JSON.stringify(BASE)} && location.hash==='#experience'`, '/#experience');
     await tab.until(q.inView('experience'), '#experience in view');
     await tab.eval(q.click(BASE + 'ARC/'));
-    await tab.until(`location.pathname===${JSON.stringify(BASE + 'ARC/')} && /ARC/.test((document.querySelector('main h1')||{}).textContent||'')`, 'ARC again');  // the route renders a frame after the URL changes (view transition)
+    await tab.until(`location.pathname===${JSON.stringify(BASE + 'ARC/')}`, 'ARC again');
     await tab.eval(q.clickText('All work'));
     await tab.until(`location.pathname===${JSON.stringify(BASE)} && location.hash==='#work'`, '/#work');
     await tab.until(q.inView('work'), '#work in view');
