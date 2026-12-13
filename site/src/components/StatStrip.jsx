@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 // values, so the no-JS page and hydration agree. After mount, numbers that are still below the first screen
 // are set to 0 and count up once (about 900 ms, ease-out) when they scroll into view. Reduced motion: no count.
 const DURATION = 900;
-const fmt = (v, d) => v.toFixed(d);
+const fmt = (v, d) => v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 
 export default function StatStrip({ stats }) {
   const root = useRef(null);
