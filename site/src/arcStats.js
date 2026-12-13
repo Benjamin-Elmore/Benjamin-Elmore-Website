@@ -6,4 +6,7 @@
 //   label:    small mono caption under the number (for example "Reads per second")
 //   decimals: digits after the decimal point (0 for a whole number)
 // Example shape only, do not paste: { value: 110, unit: '/s', label: 'Reads per second', decimals: 0 }
-export const arcStats = [];
+export const arcStats = [
+  { value: 110, unit: '/s', label: 'Reads per second', decimals: 0 },
+  { value: 0, unit: '', label: 'Timeouts', decimals: 0 },
+];
