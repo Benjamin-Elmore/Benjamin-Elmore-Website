@@ -3,6 +3,8 @@ import { BASE } from '../routes.js';
 import FigTag from '../components/FigTag.jsx';
 import BgVideo from '../components/BgVideo.jsx';
 import ArcReadingAids from '../components/ArcReadingAids.jsx';
+import StatStrip from '../components/StatStrip.jsx';
+import { arcStats } from '../arcStats.js';
 import ResumeLink, { HAS_RESUME } from '../components/ResumeLink.jsx';
 
 // ARC page rebuilt from approved copy only (2026-12-12). Every line added needs Ben's approval first.
@@ -116,6 +118,7 @@ export default function Arc() {
             <li>ARC ran on the ARSENAL with its on-board TMP117 temperature sensors. It returned correct readings, and the V5 Brain parsed every reply.</li>
             <li>After that test, failure replies were added for every packet type, so ARC answers every request it receives.</li>
           </ul>
+          <StatStrip stats={arcStats} />
           <figure className="figure figure--video" id="arc-bench-video">
             <div className="figure-video">
               <BgVideo className="figure-video__video" src={BASE + 'assets/videos/arc-dual-otos-screen-closeup-web.mp4'} poster={BASE + 'assets/videos/arc-dual-otos-screen-closeup-board.jpg'} buttonClassName="figure-video__toggle" />

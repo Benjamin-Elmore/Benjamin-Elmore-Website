@@ -2414,3 +2414,48 @@ body { overflow-x: clip; }
   .arc-index a { transition: color 0.2s ease, opacity 0.2s ease; }
   .arc-index a::before { transition: transform 0.25s ease-out; }
 }
+
+/* ---------- ARC stat strip ----------
+   Big tabular numbers over small mono labels (site/src/components/StatStrip.jsx, data in site/src/arcStats.js).
+   The count-up runs in JS; the markup always holds the final values. */
+.stat-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--space-5) var(--space-4);
+  margin: var(--space-5) 0 0;
+  padding: var(--space-4) 0;
+  border-block: 1px solid var(--color-border);
+  list-style: none;
+}
+.stat-strip__item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+}
+.stat-strip__item::before { content: none; }
+.stat-strip__value {
+  font-family: var(--font-num);
+  font-size: clamp(2.25rem, 6vw, 3.5rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+.stat-strip__unit {
+  margin-left: 0.15em;
+  color: var(--color-muted);
+  font-size: 0.4em;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.stat-strip__label {
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
