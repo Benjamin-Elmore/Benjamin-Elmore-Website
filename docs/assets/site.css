@@ -2291,6 +2291,7 @@ body { overflow-x: clip; }
 @media (prefers-reduced-motion: no-preference) {
   @keyframes hero-in { from { opacity: 0; transform: translateY(0.75rem); } to { opacity: 1; transform: none; } }
   .hero__inner { animation: hero-in 0.9s ease-out both; }
+}
 
 /* ---------- Scroll reveal ----------
    site/src/reveal.js marks blocks below the first screen with data-rv="hide" after hydration; they rise 16px and
@@ -2304,3 +2305,19 @@ body { overflow-x: clip; }
     transform: translateY(16px);
   }
 }
+
+/* Long one-word page titles (MarketTesting) fit a phone without breaking mid-word. ARC keeps its own hero size below. */
+#main .page-header:not(.hero) h1 { font-size: clamp(1.75rem, 8.5vw, 4.75rem); overflow-wrap: normal; hyphens: none; }
+
+/* ARC hero: jump link to the bench video. */
+#main .hero .hero__jump { margin-top: var(--space-3); font-family: var(--font-mono); font-size: 0.8125rem; letter-spacing: 0.08em; text-transform: uppercase; }
+#main .hero .hero__jump a { display: inline-flex; align-items: center; gap: 0.5em; min-height: var(--tap); color: #fff; text-decoration: underline; text-underline-offset: 0.25em; background-image: none; }
+#main .hero .hero__jump a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+/* ARC bench video figure: 16:9, poster first, same pause button as the hero. */
+.figure-video { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #000; border: 1px solid var(--color-border); }
+.figure-video__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.figure-video__video::-webkit-media-controls,
+.figure-video__video::-webkit-media-controls-enclosure { display: none !important; }
+.figure-video__video::-moz-media-controls { display: none; }
+.figure--video { margin-top: var(--space-4); }
