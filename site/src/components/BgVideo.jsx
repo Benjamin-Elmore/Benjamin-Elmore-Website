@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 
 // Decorative looping video with a pause/play button (WCAG 2.2.2). Renders only the poster on the server
 // and before hydration; playback starts in an effect, and not at all under prefers-reduced-motion.
-export default function BgVideo({ src, poster, className = '', buttonClassName = '' }) {
+// sources: optional [{ src, type }] in order of preference (for example a WebM loop with the MP4 as fallback);
+// when given, src is ignored.
+export default function BgVideo({ src, sources, poster, className = '', buttonClassName = '' }) {
   const ref = useRef(null);
   const [playing, setPlaying] = useState(false);
   const [ready, setReady] = useState(false);
@@ -56,7 +58,9 @@ export default function BgVideo({ src, poster, className = '', buttonClassName =
   const label = playing ? 'Pause background video' : 'Play background video';
   return (
     <>
-      <video ref={ref} className={className} src={src} poster={poster} muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1} />
+      <video ref={ref} className={className} src={sources ? undefined : src} poster={poster} muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1}>
+        {sources && sources.map((s) => <source key={s.src} src={s.src} type={s.type} />)}
+      </video>
       <button type="button" hidden={!ready} className={'bgvideo-toggle ' + buttonClassName} onClick={toggle} aria-label={label} title={label}>
         <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
           {playing

@@ -21,7 +21,12 @@ export default function Arc() {
     <>
       <ReadingAids sections={SECTIONS} />
       <div className="page-header hero">
-        <BgVideo className="hero__video" src={BASE + 'assets/videos/arc-dual-otos-plugin-and-sensor-moves-web.mp4'} poster={BASE + 'assets/videos/arc-dual-otos-plugin-and-sensor-moves-poster.jpg'} buttonClassName="hero__toggle" />
+        {/* Hero loop: 15.0-18.9 s of arc-dual-otos-plugin-and-sensor-moves.mp4 (whole V5 Brain in frame, no hands),
+            stabilized, end crossfaded into the start; WebM (VP9). Browsers without VP9 get the full MP4. */}
+        <BgVideo className="hero__video" sources={[
+          { src: BASE + 'assets/videos/arc-hero-loop.webm', type: 'video/webm' },
+          { src: BASE + 'assets/videos/arc-dual-otos-plugin-and-sensor-moves-web.mp4', type: 'video/mp4' },
+        ]} poster={BASE + 'assets/videos/arc-hero-loop-poster.jpg'} buttonClassName="hero__toggle" />
         <div className="hero__veil" aria-hidden="true" />
         <div className="hero__inner">
           <p><Link className="back-link" to="/#work">← All work</Link></p>
