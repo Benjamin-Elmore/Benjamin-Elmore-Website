@@ -2321,3 +2321,96 @@ body { overflow-x: clip; }
 .figure-video__video::-webkit-media-controls-enclosure { display: none !important; }
 .figure-video__video::-moz-media-controls { display: none; }
 .figure--video { margin-top: var(--space-4); }
+
+/* ---------- ARC reading aids: scroll progress bar ----------
+   2px white bar fixed directly under the sticky header (top is set from the header height by ArcReadingAids).
+   Grows with the page scroll through a scroll-driven animation; browsers without one get a JS fallback.
+   Hidden under reduced motion and in print. */
+.arc-progress {
+  display: none;
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .arc-progress {
+    display: block;
+    position: fixed;
+    top: 4.5rem;
+    left: 0;
+    z-index: 49;
+    width: 100%;
+    height: 2px;
+    background: var(--color-text);
+    transform: scaleX(0);
+    transform-origin: left;
+    pointer-events: none;
+  }
+  @supports (animation-timeline: scroll()) {
+    @keyframes arc-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    .arc-progress {
+      animation: arc-progress linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+
+/* ---------- ARC reading aids: section index ----------
+   Wide screens only. Fixed in the left margin. The widest ARC figure (the ARC-02 diagram) is 60rem wide and centered,
+   so the 11.5rem index plus a 1rem gap needs 12.5rem clear of it on each side: that first fits at 90em (1440px).
+   Between 75em and 90em the margin is too narrow, so the index stays hidden there. */
+.arc-index {
+  display: none;
+}
+@media screen and (min-width: 90em) {
+  .arc-index {
+    display: block;
+    position: fixed;
+    top: 9rem;
+    left: calc(50vw - 30rem - 12.5rem);
+    z-index: 5;
+    width: 11.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.14em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+  .arc-index ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .arc-index li + li {
+    margin-top: var(--space-1);
+  }
+  .arc-index a {
+    position: relative;
+    display: block;
+    padding: var(--space-2) 0 var(--space-2) 1.25rem;
+    color: var(--color-muted);
+    background: none;
+    text-decoration: none;
+    opacity: 0.8;
+  }
+  .arc-index a::before {
+    position: absolute;
+    top: 1.05em;
+    left: 0;
+    width: 0.75rem;
+    border-top: 1px solid currentColor;
+    content: "";
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  .arc-index a:hover,
+  .arc-index a:focus-visible,
+  .arc-index a[aria-current="true"] {
+    color: var(--color-text);
+    opacity: 1;
+  }
+  .arc-index a[aria-current="true"]::before {
+    transform: scaleX(1);
+  }
+}
+@media screen and (min-width: 90em) and (prefers-reduced-motion: no-preference) {
+  .arc-index a { transition: color 0.2s ease, opacity 0.2s ease; }
+  .arc-index a::before { transition: transform 0.25s ease-out; }
+}

@@ -2,12 +2,14 @@ import { Link } from 'react-router';
 import { BASE } from '../routes.js';
 import FigTag from '../components/FigTag.jsx';
 import BgVideo from '../components/BgVideo.jsx';
+import ArcReadingAids from '../components/ArcReadingAids.jsx';
 import ResumeLink, { HAS_RESUME } from '../components/ResumeLink.jsx';
 
 // ARC page rebuilt from approved copy only (2026-12-12). Every line added needs Ben's approval first.
 export default function Arc() {
   return (
     <>
+      <ArcReadingAids />
       <div className="page-header hero">
         <BgVideo className="hero__video" src={BASE + 'assets/videos/arc-dual-otos-plugin-and-sensor-moves-web.mp4'} poster={BASE + 'assets/videos/arc-dual-otos-plugin-and-sensor-moves-poster.jpg'} buttonClassName="hero__toggle" />
         <div className="hero__veil" aria-hidden="true" />
