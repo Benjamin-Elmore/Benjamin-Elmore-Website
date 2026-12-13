@@ -47,7 +47,10 @@ def make_handler(root, base):
                 self.send_header(k, v)
             self.end_headers()
             if not head:
-                self.wfile.write(body)
+                try:
+                    self.wfile.write(body)
+                except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+                    pass  # the browser dropped a media request it no longer needs (page left, video paused)
 
         def handle_any(self, head):
             parts = urlsplit(self.path)
