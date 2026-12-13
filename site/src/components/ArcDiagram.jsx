@@ -90,13 +90,25 @@ function linksOf(ids) {
   return out.map((it) => ({ key: it.id, id: it.id, via: it.via.join(', ') }));
 }
 
-// The viewBox for a view. Wide screens keep the 2000:1250 shape (the box grows around the group, clamped to the drawing);
-// phones use the tight box and the SVG takes its shape, so the group fills the width.
+// The viewBox for a view. Wide screens keep the 2000:1250 shape (the box grows around the group, clamped to the drawing).
+// Phones: the SVG takes the shape of the box. The scale aims at 14px block text, smaller only when the group is wider
+// than the screen (I²C: about 11px at 360px), and the drawing stays under 62% of the screen height. The box keeps the
+// height of the group and grows sideways around it (clamped to the drawing) to fill the width at that scale.
+// sizeW / sizeH: the SVG width and the screen height in px.
 const FULL = [0, 0, 2000, 1250];
-function boxFor(view, narrow) {
+const TEXT = 27; // block text size in diagram units
+const NARROW_BOX = { i2c: [410, 262, 803, 676] }; // I²C on phones: the four blocks and their focus rings, no margin
+function boxFor(view, narrow, sizeW, sizeH) {
   if (!view) return FULL;
   const [bx, by, bw, bh] = VIEWS[view].box;
-  if (narrow) return [bx - 8, by - 8, bw + 16, bh + 16];
+  if (narrow) {
+    const [nx, ny, nw, nh] = NARROW_BOX[view] || [bx - 8, by - 8, bw + 16, bh + 16];
+    if (!sizeW || !sizeH) return [nx, ny, nw, nh];
+    const s = Math.min(14 / TEXT, sizeW / nw, (0.62 * sizeH) / nh);
+    const w = Math.min(Math.max(nw, sizeW / s), 2000);
+    const x = Math.min(Math.max(nx + nw / 2 - w / 2, 0), 2000 - w);
+    return [x, ny, w, nh];
+  }
   const A = 2000 / 1250;
   const pad = VIEWS[view].pad ?? 20;
   let h = bh + 2 * pad;
@@ -200,34 +212,51 @@ export default function ArcDiagram() {
   const rootRef = useRef(null);
   const vbRef = useRef(FULL);
   const leaveTimer = useRef(0);
+  const revealTimer = useRef(0);
   const openers = useRef([]); // one element per open view level, focused again when that level closes
   const selOpener = useRef(null);
 
   // Phones: the media query is read only after hydration, so the server and first client render agree.
+  // The window width is tracked too (the phone zoom depends on it); height-only resizes (a phone address bar) are ignored.
+  const [winW, setWinW] = useState(0);
   useEffect(() => {
     if (!window.matchMedia) return undefined;
     const mq = window.matchMedia(NARROW_MQ);
     const sync = () => setNarrow(mq.matches);
+    const onResize = () => setWinW(window.innerWidth);
     sync();
+    onResize();
     mq.addEventListener('change', sync);
-    return () => { mq.removeEventListener('change', sync); clearTimeout(leaveTimer.current); };
+    window.addEventListener('resize', onResize);
+    return () => {
+      mq.removeEventListener('change', sync);
+      window.removeEventListener('resize', onResize);
+      clearTimeout(leaveTimer.current);
+      clearTimeout(revealTimer.current);
+    };
   }, []);
 
+  // On phones the whole controller is too wide to read, so its view shows the I²C part (a selected block there moves
+  // the view to its own part, see viewFor).
+  const shown = narrow && view === 'controller' ? 'i2c' : view;
+
   // Zoom: animate the viewBox (and on phones the SVG shape) to the open view. Instant under reduced motion.
+  const zoomEnd = useRef(0);
   useEffect(() => {
     const svg = svgRef.current;
     if (!svg) return undefined;
-    const target = boxFor(view, narrow);
+    const target = boxFor(shown, narrow, svg.parentElement.clientWidth, document.documentElement.clientHeight);
     const from = vbRef.current;
     const apply = (b) => {
       vbRef.current = b;
       svg.setAttribute('viewBox', b.map((v) => Math.round(v * 100) / 100).join(' '));
       svg.style.aspectRatio = narrow ? `${b[2]} / ${b[3]}` : '';
     };
-    const done = () => { apply(target); if (!view) svg.style.aspectRatio = ''; };
+    const done = () => { zoomEnd.current = 0; apply(target); if (!shown) svg.style.aspectRatio = ''; };
     if (reducedMotion() || from.every((v, i) => Math.abs(v - target[i]) < 0.01)) { done(); return undefined; }
     let raf = 0;
     const t0 = performance.now();
+    zoomEnd.current = t0 + 420;
     const step = (now) => {
       const t = Math.min(1, (now - t0) / 420);
       if (t >= 1) { done(); return; }
@@ -236,8 +265,34 @@ export default function ArcDiagram() {
       raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [view, narrow]);
+    return () => { cancelAnimationFrame(raf); zoomEnd.current = 0; };
+  }, [shown, narrow, winW]);
+
+  // A new selection: once the zoom has settled, scroll the page so the details card shows (on most screens the drawing
+  // fills the window and the panel starts below it), without scrolling the selected block out of sight.
+  const revealPending = useRef(false);
+  useEffect(() => {
+    if (!revealPending.current || !selected) return;
+    revealPending.current = false;
+    clearTimeout(revealTimer.current);
+    const id = selected;
+    revealTimer.current = setTimeout(() => {
+      const root = rootRef.current;
+      const card = root && root.querySelector('.arc-d__card');
+      const box = root && root.querySelector(`.arc-d__block[data-id="${id}"] .arc-d__box`);
+      if (!card || !box) return;
+      const vh = window.innerHeight;
+      const header = document.querySelector('.site-header');
+      const top = header ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
+      const c = card.getBoundingClientRect();
+      const b = box.getBoundingClientRect();
+      // Aim to show the whole card; at least its first 160px.
+      const want = Math.max(Math.min(vh - c.height - 16, vh - 160), top + 16);
+      // The block keeps at least min(its height, 64px) below the header.
+      const dy = Math.min(c.top - want, b.bottom - top - Math.min(b.height, 64));
+      if (dy > 1) window.scrollBy({ top: dy, behavior: reducedMotion() ? 'instant' : 'smooth' });
+    }, Math.max(0, zoomEnd.current - performance.now()) + 30);
+  }, [selected, shown]);
 
   // Focus moves wait for the next commit, so the target is the element on screen after React updates.
   const pendingFocus = useRef(null);
@@ -256,15 +311,18 @@ export default function ArcDiagram() {
   };
 
   // Selecting a block outside the open view moves the view to the group (or controller sub-view) that holds it.
+  // On phones the whole controller view is not shown (see shown), so a controller block goes to its own part.
   const viewFor = (id, cur) => {
-    if (!cur || VIEWS[cur].members.includes(id)) return cur;
+    const sub = () => (VIEWS.i2c.members.includes(id) ? 'i2c' : 'rs485');
+    if (!cur || VIEWS[cur].members.includes(id)) return narrow && cur === 'controller' ? sub() : cur;
     const top = byId[id].frame;
-    if (top === 'controller' && VIEWS[cur].parent === 'controller') return VIEWS.i2c.members.includes(id) ? 'i2c' : 'rs485';
+    if (top === 'controller' && (narrow || VIEWS[cur].parent === 'controller')) return sub();
     return top;
   };
   const select = (id, opener) => {
     if (selected === id) { setSelected(null); return; }
     selOpener.current = opener || null;
+    revealPending.current = true;
     setSelected(id);
     const next = viewFor(id, view);
     if (next !== view) {
@@ -272,6 +330,12 @@ export default function ArcDiagram() {
       if (topOf(next) !== topOf(view)) openers.current = openers.current.slice(0, 1);
       setView(next);
     }
+  };
+  // A "Connected to" link selects the block on its other end. The link itself goes away with the old card (or the
+  // group list), so focus moves to that block in the drawing instead of falling back to the page.
+  const followLink = (id) => {
+    select(id, null);
+    pendingFocus.current = () => rootRef.current && rootRef.current.querySelector(`.arc-d__block[data-id="${id}"]`);
   };
   const openView = (id, opener) => {
     setSelected(null);
@@ -457,7 +521,7 @@ export default function ArcDiagram() {
                 <p className="arc-d__panel-label">Connected to:</p>
                 <ul className="arc-d__links">
                   {viewLinks.map((it) => (
-                    <li key={it.key}><button type="button" className="arc-d__link" onClick={(e) => select(it.id, e.currentTarget)}>{nameOf(it.id)}</button>{it.via ? <span>{` (${it.via})`}</span> : null}</li>
+                    <li key={it.key}><button type="button" className="arc-d__link" onClick={() => followLink(it.id)}>{nameOf(it.id)}</button>{it.via ? <span>{` (${it.via})`}</span> : null}</li>
                   ))}
                 </ul>
               </>
@@ -471,7 +535,7 @@ export default function ArcDiagram() {
             <p className="arc-d__panel-label">Connected to:</p>
             <ul className="arc-d__links">
               {linksOf([sel.id]).map((it) => (
-                <li key={it.key}><button type="button" className="arc-d__link" onClick={(e) => select(it.id, e.currentTarget)}>{nameOf(it.id)}</button>{it.via ? <span>{` (${it.via})`}</span> : null}</li>
+                <li key={it.key}><button type="button" className="arc-d__link" onClick={() => followLink(it.id)}>{nameOf(it.id)}</button>{it.via ? <span>{` (${it.via})`}</span> : null}</li>
               ))}
             </ul>
             {notes[sel.id] ? <p className="arc-d__panel-note">{notes[sel.id]}</p> : null}
