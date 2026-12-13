@@ -108,7 +108,6 @@ export default function Home() {
       </section>
       <section id="contact" className="section section--num" aria-labelledby="contact-title">
         <h2 id="contact-title" className="section__title"><span aria-hidden="true">04 / </span>Contact</h2>
-        <p className="section__lede contact__seeking">The current search is for a Summer 2027 internship in embedded, autonomy or flight software, especially in defense and aerospace.</p>
         <p className="contact__email">Email: <a href="mailto:benelmore6@gmail.com" data-umami-event="email-click">benelmore6@gmail.com</a></p>
         <ul className="link-list contact__links">
           <li><a href="https://www.linkedin.com/in/benjamin-n-elmore/" rel="noopener" data-umami-event="linkedin-click">LinkedIn</a></li>
