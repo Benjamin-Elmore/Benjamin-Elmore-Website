@@ -77,7 +77,7 @@
 /* ---------- Interactive ARC system architecture diagram (components/ArcDiagram.jsx) ---------- */
 .arc-d { display: block; }
 .arc-d__svg { display: block; width: 100%; height: auto; background: #000; }
-.arc-d__svg text { user-select: none; }
+.arc-d__svg text { user-select: none; white-space: pre; }
 
 /* Hover or focus: the lit block, its edges and neighbours stay at full strength, the rest dims. */
 .arc-d__block,
@@ -90,7 +90,7 @@
 .arc-d__edge polygon { transition: stroke-width 200ms ease, fill 200ms ease; }
 .arc-d__box { fill: rgba(255, 255, 255, 0); }
 .arc-d__item { cursor: pointer; outline: none; }
-.arc-d__ring { opacity: 0; pointer-events: none; }
+.arc-d__ring { opacity: 0; pointer-events: none; vector-effect: non-scaling-stroke; stroke-width: 2.5px; }
 .arc-d__item:focus-visible .arc-d__ring { opacity: 1; }
 
 .arc-d__block.is-dim,

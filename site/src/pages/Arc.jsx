@@ -75,7 +75,7 @@ export default function Arc() {
             <li>The V5 Brain sets each sensor's type and offsets at runtime, so the robot software can reconfigure sensors without reflashing the firmware.</li>
           </ul>
           <figure className="photo-slot photo-slot--diagram" id="arc-software">
-            <div className="diagram-frame"><ArcDiagram /></div>
+            <ArcDiagram />
             <p className="photo-slot__link"><a href={BASE + 'assets/arc-software-cppdev.svg'}>Open full-size diagram</a></p>
             <figcaption className="figure__caption"><FigTag id="ARC-02" />ARC software architecture: the sensor hardware, the ARC controller classes and the RS-485 robot interface.</figcaption>
           </figure>

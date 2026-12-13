@@ -2,10 +2,11 @@ import { useId, useState } from 'react';
 import notes from '../arcDiagramNotes.js';
 
 // Interactive version of assets/arc-software-cppdev.svg (same coordinates and strokes, drawn as inline SVG).
+// Text uses system-ui, as the static SVG does when shown as an image (an image cannot load the site fonts), so the two look the same.
 // Hover or focus lights a block, its edges and its neighbours; click, Enter or Space selects it and fills the panel.
 // Server render and first client render: nothing active, nothing dimmed, only the hint in the panel.
 
-export const DIAGRAM_ALT = 'ARC system architecture on the CPPDev branch. Sensor hardware: I²C sensors, reached directly or through optional I²C multiplexers. ARC controller, a Seeed XIAO ESP32-S3 running ESP-IDF and FreeRTOS firmware: I2CBus provides I²C access to Sensor, which runs one task per sensor, holds its sensor type and offsets through SensorTypeConfig, and implements the RS485InterfaceSensor interface. LockGuard guards the bus mutex and is passed to register reads and writes. RS485Comm hands packets to RS485PacketComp, which dispatches read, staged configuration and reboot packets to RS485CommParser. A separate SD logger is not wired into the app. Robot interface: an RS-485 transceiver links over half-duplex RS-485 to the V5 Brain, which sends read, configuration and reboot requests and receives sensor data.';
+export const DIAGRAM_ALT = 'ARC system architecture on the CPPDev branch. Sensor hardware: I²C sensors, reached directly or through optional I²C multiplexers. ARC controller, a Seeed XIAO ESP32-S3 running ESP-IDF and FreeRTOS firmware: I2CBus provides I²C access to Sensor, which runs one task per sensor, holds its sensor type and offsets through SensorTypeConfig, and implements the RS485InterfaceSensor interface. LockGuard guards the bus mutex and is passed to register reads and writes. RS485Comm hands packets to RS485PacketComp, which dispatches read, staged configuration and reboot packets to RS485CommParser. Robot interface: an RS-485 transceiver links over half-duplex RS-485 to the V5 Brain, which sends read, configuration and reboot requests and receives sensor data.';
 
 const B = (id, name, x, y, w, h, lines, frame, dashed) => ({ id, name, x, y, w, h, lines, frame, dashed });
 const BLOCKS = [
@@ -15,7 +16,6 @@ const BLOCKS = [
   B('sensor', 'Sensor<N>', 870, 280, 335, 292, ['Task per sensor', 'Read func + callbacks', 'Cached readings', 'setSensorType()', 'appendOffset()', 'SensorTypeConfig'], 'controller'),
   B('rs485Comm', 'RS485Comm', 1265, 280, 327, 224, ['Sensor ID registry', 'Receive state machine', 'Header / checksum', 'Packet dispatch'], 'controller'),
   B('lockGuard', 'LockGuard + Bus Mutex', 418, 662, 354, 224, ['Guards mux selection', 'and sensor transfer', 'Lock passed to', 'register reads / writes'], 'controller'),
-  B('sdLogger', 'SdLogger (separate)', 418, 930, 354, 156, ['Not wired into app', 'No active logging'], 'controller', true),
   B('ifaceSensor', 'RS485InterfaceSensor', 870, 662, 335, 258, ['getID() / getName()', 'registerSensor()', 'getReadings()', 'setSensorType()', 'setOffsets() / reboot()'], 'controller'),
   B('packetComp', 'RS485PacketComp', 1265, 662, 327, 156, ['sendPkt()', 'compileReadData()'], 'controller'),
   B('parser', 'RS485CommParser', 1265, 880, 327, 224, ['parseRead()', 'parseResetStart /', '  Continue / End()', 'parseReboot()'], 'controller'),
@@ -39,9 +39,9 @@ const EDGES = [
   { id: 'access', from: 'i2cBus', to: 'sensor', label: 'I²C access', elements: [L('772,440 870,440'), T(821, 392, 'I²C', 'middle'), T(821, 424, 'access', 'middle')] },
   { id: 'sensor-comm', from: 'sensor', to: 'rs485Comm', label: '', elements: [L('1205,440 1265,440')] },
   { id: 'guards', from: 'lockGuard', to: 'i2cBus', label: 'guards', elements: [L('600,662 600,542', true), H('609,554 600,538 591,554'), T(588, 625, 'guards', 'end')] },
-  { id: 'acquires', from: 'sensor', to: 'lockGuard', label: 'acquires', elements: [L('915,572 763.46,659.99', true), H('769.32,646.18 760,662 778.36,661.75'), T(815, 602, 'acquires', 'end')] },
+  { id: 'acquires', from: 'sensor', to: 'lockGuard', label: 'acquires', elements: [L('915,572 763.4591557864403,659.991457930454', true), H('769.3174034892829,646.182731202325 760,662 778.35584280224,661.7489322413068'), T(815, 602, 'acquires', 'end')] },
   { id: 'implements', from: 'sensor', to: 'ifaceSensor', label: 'implements', elements: [L('1030,572 1030,642', true), { k: 'tri', pts: '1030,662 1018,642 1042,642' }, T(1042, 625, 'implements')] },
-  { id: 'uses', from: 'rs485Comm', to: 'ifaceSensor', label: 'uses', elements: [L('1310,504 1172.65,659.01', true), H('1173.87,644.06 1170,662 1187.35,655.99'), T(1258, 606, 'uses')] },
+  { id: 'uses', from: 'rs485Comm', to: 'ifaceSensor', label: 'uses', elements: [L('1310,504 1172.6527476851265,659.0061847553571', true), H('1173.87490644006,644.056056729894 1170,662 1187.3470750409524,655.9934213129634'), T(1258, 606, 'uses')] },
   { id: 'send', from: 'rs485Comm', to: 'packetComp', label: 'sendPkt()', elements: [L('1440,504 1440,658', true), H('1431,646 1440,662 1449,646'), T(1452, 625, 'sendPkt()')] },
   { id: 'dispatch', from: 'packetComp', to: 'parser', label: 'dispatch', elements: [L('1440,818 1440,876', true), H('1431,864 1440,880 1449,864'), T(1452, 858, 'dispatch')] },
   { id: 'uart', from: 'rs485Comm', to: 'transceiver', label: '', elements: [L('1592,400 1668,400')] },
@@ -192,11 +192,12 @@ export default function ArcDiagram() {
 
   return (
     <div className="arc-d" onKeyDown={(e) => { if (e.key === 'Escape') setSelected(null); }}>
-      <p id={descId} className="visually-hidden">{DIAGRAM_ALT}</p>
+      <p id={descId} hidden>{DIAGRAM_ALT}</p>
+      <div className="diagram-frame">
       <svg className="arc-d__svg" viewBox="0 0 2000 1250" width="2000" height="1250" role="group" aria-labelledby={titleId} aria-describedby={descId}>
         <title id={titleId}>ARC system architecture (CPPDev)</title>
         <rect width="2000" height="1250" fill="#000000" />
-        <g fontFamily="'IBM Plex Sans', system-ui, sans-serif" fill="#ffffff">
+        <g fontFamily="system-ui, sans-serif" fill="#ffffff" xmlSpace="preserve">
           <text x="1000" y="58" fontSize="46" fontWeight="700" textAnchor="middle">ARC | System Architecture</text>
           <text x="1000" y="98" fontSize="27" fontWeight="600" textAnchor="middle">Sensor acquisition and V5 communication</text>
 
@@ -235,10 +236,11 @@ export default function ArcDiagram() {
           {BLOCKS.map((b) => <Block key={b.id} b={b} cls={blockCls(b.id)} selected={selected === b.id} {...handlers} />)}
 
           <rect x="150" y="1148" width="1700" height="48" rx="8" fill="none" stroke="#ffffff" strokeWidth="1.6" />
-          <text x="1000" y="1181" fontSize="26" textAnchor="middle"><tspan fontWeight="700">Connection key</tspan>{'      Solid line: communication path   •   Dashed arrow: software dependency   •   Hollow triangle: interface implementation'}</text>
+          <text x="1000" y="1181" fontSize="26" textAnchor="middle"><tspan fontWeight="700">Connection key</tspan>{'    Solid line: communication path   •   Dashed arrow: software dependency   •   Hollow triangle: interface implementation'}</text>
           <text x="1000" y="1232" fontSize="26" textAnchor="middle" fill="#bdb9b1">Based on the ARC CPPDev branch • Read path bench-verified</text>
         </g>
       </svg>
+      </div>
 
       <ul className="arc-d__chips">
         {BLOCKS.map((b) => (
