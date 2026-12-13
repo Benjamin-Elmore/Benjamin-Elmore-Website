@@ -636,6 +636,7 @@ main {
 
 .case-study__block ul:not([class]),
 .case-study__block ol:not([class]),
+.wide-list,
 .open-work,
 .role__points {
   padding-left: 1.25rem;
@@ -654,6 +655,7 @@ main {
 
 .case-study__block ul:not([class]) li + li,
 .case-study__block ol:not([class]) li + li,
+.wide-list li + li,
 .open-work li + li,
 .role__points li + li {
   margin-top: var(--space-2);
@@ -2084,7 +2086,7 @@ figcaption.figure__caption:has(.fig-tag)::before { content: none; }
 
 /* CBU Robotics page: CBU1 wordmark at the top of the header, above the h1
    (about 18% smaller than the first version so the title and roles keep presence). */
-.page-header > .cbu-hero-logo {
+.cbu-hero-logo {
   margin-block: var(--space-4) var(--space-3);
 }
 .cbu-hero-logo img {
@@ -2330,19 +2332,19 @@ body { overflow-x: clip; }
 .figure-video__video::-moz-media-controls { display: none; }
 .figure--video { margin-top: var(--space-4); }
 
-/* ---------- ARC reading aids: scroll progress bar ----------
-   2px white bar fixed on the bottom rule of the sticky header: ArcReadingAids sets top to the header height minus
+/* ---------- Reading aids: scroll progress bar ----------
+   2px white bar fixed on the bottom rule of the sticky header: ReadingAids sets top to the header height minus
    2px, so the bar bottom sits on the rule bottom. The header and its rule span the full viewport, and so does the bar.
    Grows with the page scroll through a scroll-driven animation; browsers without one get a JS fallback.
    Hidden under reduced motion and in print. */
-.arc-progress {
+.page-progress {
   display: none;
 }
 @media screen and (prefers-reduced-motion: no-preference) {
-  .arc-progress {
+  .page-progress {
     display: block;
     position: fixed;
-    top: 103px; /* no-JS fallback: sticky header height on phones, minus 2px; ArcReadingAids sets the real value */
+    top: 103px; /* no-JS fallback: sticky header height on phones, minus 2px; ReadingAids sets the real value */
     left: 0;
     z-index: 51; /* above the header (z-index 50), so its background never covers the bar */
     width: 100%;
@@ -2352,26 +2354,26 @@ body { overflow-x: clip; }
     transform-origin: left;
     pointer-events: none;
   }
-  @media (min-width: 45em) { .arc-progress { top: 59px; } }
+  @media (min-width: 45em) { .page-progress { top: 59px; } }
   @supports (animation-timeline: scroll()) {
-    @keyframes arc-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-    .arc-progress {
-      animation: arc-progress linear both;
+    @keyframes page-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    .page-progress {
+      animation: page-progress linear both;
       animation-timeline: scroll(root block);
     }
   }
 }
 
-/* ---------- ARC reading aids: section index ----------
+/* ---------- Reading aids: section index ----------
    Wide screens only, fixed in the left margin, clear of the ARC page column (72rem, the same edges as the header)
    by 1.5rem. That margin first fits the 11.5rem index at 100em (1600px); narrower, the index stays hidden.
-   It is hidden until ArcReadingAids sets data-shown, which it does only while nothing on the page sits under it:
+   It is hidden until ReadingAids sets data-shown, which it does only while nothing on the page sits under it:
    never over the full-bleed hero, the footer or any block that reaches into the margin. No JS: never shown. */
-.arc-index {
+.page-index {
   display: none;
 }
 @media screen and (min-width: 100em) {
-  .arc-index {
+  .page-index {
     display: block;
     position: fixed;
     top: 9rem;
@@ -2386,19 +2388,19 @@ body { overflow-x: clip; }
     visibility: hidden;
     opacity: 0;
   }
-  .arc-index[data-shown] {
+  .page-index[data-shown] {
     visibility: visible;
     opacity: 1;
   }
-  .arc-index ol {
+  .page-index ol {
     margin: 0;
     padding: 0;
     list-style: none;
   }
-  .arc-index li + li {
+  .page-index li + li {
     margin-top: var(--space-1);
   }
-  .arc-index a {
+  .page-index a {
     position: relative;
     display: block;
     padding: var(--space-2) 0 var(--space-2) 1.25rem;
@@ -2407,7 +2409,7 @@ body { overflow-x: clip; }
     text-decoration: none;
     opacity: 0.8;
   }
-  .arc-index a::before {
+  .page-index a::before {
     position: absolute;
     top: 1.05em;
     left: 0;
@@ -2417,21 +2419,21 @@ body { overflow-x: clip; }
     transform: scaleX(0);
     transform-origin: left;
   }
-  .arc-index a:hover,
-  .arc-index a:focus-visible,
-  .arc-index a[aria-current="true"] {
+  .page-index a:hover,
+  .page-index a:focus-visible,
+  .page-index a[aria-current="true"] {
     color: var(--color-text);
     opacity: 1;
   }
-  .arc-index a[aria-current="true"]::before {
+  .page-index a[aria-current="true"]::before {
     transform: scaleX(1);
   }
 }
 @media screen and (min-width: 100em) and (prefers-reduced-motion: no-preference) {
-  .arc-index { transition: opacity 0.2s ease, visibility 0s linear 0.2s; }
-  .arc-index[data-shown] { transition: opacity 0.2s ease, visibility 0s; }
-  .arc-index a { transition: color 0.2s ease, opacity 0.2s ease; }
-  .arc-index a::before { transition: transform 0.25s ease-out; }
+  .page-index { transition: opacity 0.2s ease, visibility 0s linear 0.2s; }
+  .page-index[data-shown] { transition: opacity 0.2s ease, visibility 0s; }
+  .page-index a { transition: color 0.2s ease, opacity 0.2s ease; }
+  .page-index a::before { transition: transform 0.25s ease-out; }
 }
 
 /* ARC hero bottom rule: the hero is full-bleed, so its bottom rule runs edge to edge like the header rule, in place
@@ -2525,4 +2527,56 @@ body { overflow-x: clip; }
   .exp-row__link:hover .exp-row__arrow { transform: translateX(6px); }
   .work-row:hover::after,
   .exp-row__link:hover::after { transform: scaleX(1); }
+}
+
+/* ---------- Subpages in the ARC style (Ben, 2026-12-13) ----------
+   Every subpage opens with the full-bleed hero of the ARC page (title on the page column edge, edge-to-edge bottom
+   rule) and lays its sections on the full page column from 60em, like ARC. */
+
+/* Still hero: a photo or drawing behind the title in place of the ARC video, same veil. No pause button, so the
+   text keeps the full width. */
+#main .hero > .hero__media { position: absolute; inset: 0; z-index: -2; width: 100%; max-width: none; height: 100%; margin: 0; object-fit: cover; }
+#main .hero--still { min-height: min(62vh, 38rem); }
+#main .hero--still > .hero__inner { padding-right: 0; padding-bottom: 0; }
+/* Plain hero: no media; shorter, same type and rules. */
+#main .hero--plain { min-height: 0; padding-block: var(--space-7) var(--space-6); }
+/* One long word (MarketTesting) or a long name still fits a phone without a mid-word break. */
+#main .hero--fit h1 { font-size: clamp(1.75rem, 9vw, 5.5rem); max-width: 18ch; overflow-wrap: normal; hyphens: none; }
+/* Photo credit line at the foot of a still hero (the figure tag and caption the photo had in the page). */
+#main .hero .hero__credit { margin-top: var(--space-6); color: rgba(255, 255, 255, 0.8); font-size: 0.8125rem; }
+#main .hero .hero__credit a { color: #fff; }
+#main .hero .cbu-hero-logo { margin-block: var(--space-4) var(--space-3); }
+@media (max-width: 44.99875em) {
+  #main .hero--still { min-height: 26rem; }
+  #main .hero--plain { min-height: 0; padding-block: var(--space-6) var(--space-5); }
+}
+
+/* Wide subpages (60em and up): the sections use the full page column (72rem max), the same edges as the header,
+   the hero text and the footer. Running text keeps its 44rem measure on the left edge; parallel content sits in
+   two equal columns. Below 60em every page stays one 44rem column. */
+@media screen and (min-width: 60em) {
+  .page-wide { --wide-gap: var(--space-7); }
+  .page-wide > * { max-width: none; margin-inline: 0; }
+  .page-wide > p:not(.next-project),
+  .page-wide .case-study__block > p,
+  .page-wide .role-section > p { max-width: var(--measure); }
+
+  /* Lists of parallel points: two columns, read down then across. The bullet indent moves from the list to the
+     items, so the columns start on the same edges as the grids. */
+  .page-wide .wide-list { columns: 2; column-gap: var(--wide-gap); padding-left: 0; }
+  .page-wide .wide-list > li { margin-left: 1.25rem; break-inside: avoid; }
+
+  /* Sub-sections side by side, row by row. */
+  .wide-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--wide-gap);
+  }
+
+  /* Blocks in a grid start level with each other: the first item of each column loses its top margin, and the grid
+     takes the space instead. */
+  .wide-grid--blocks { align-items: start; margin-top: var(--space-6); }
+  .wide-grid--blocks > * > :first-child,
+  .wide-grid--blocks > .role-section + .role-section { margin-top: 0; }
+  .wide-grid--blocks + .wide-grid--blocks { margin-top: var(--space-7); }
 }

@@ -267,6 +267,11 @@ def check_gallery_tags(errors, raw):
         main = MAIN_RE.search(raw.get(p, ""))
         outside = FIG_RE.sub("", main.group(0)) if main else ""
         for img in IMG_RE.findall(outside):
+            # A still-hero background is tagged by the credit line in the same hero.
+            if 'class="hero__media"' in img:
+                if not re.search(r'class="hero__credit"><a class="fig-tag"', outside):
+                    errors.append(f"{p}: hero image without a tagged hero__credit line")
+                continue
             if not any(x in img for x in IMG_EXEMPT):
                 errors.append(f"{p}: image outside a tagged figure: {img[:90]}")
         if main and "markettesting-code.jpg" in main.group(0):

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigationType } from 'react-router';
 import { hydration } from '../hydration.js';
 import CodeWindow from '../components/CodeWindow.jsx';
+import ReadingAids from '../components/ReadingAids.jsx';
 import { BASE } from '../routes.js';
 
 const MT_COMMIT = <>MarketTesting <code>main</code> 79f6e12</>;
@@ -136,18 +137,21 @@ export default function Gallery() {
   const pick = (id) => { setFilter(id); writeFilter(id); };
   return (
     <>
-      <div className="page-header">
-        <p className="eyebrow">Gallery</p>
-        <h1>Gallery</h1>
-        <p className="page-header__summary">This page collects selected project diagrams, bench results, code excerpts and team photos, with source notes and links to the related pages.</p>
-        <div className="gallery-filter" role="group" aria-label="Filter the Gallery by set" style={{ visibility: ready ? 'visible' : 'hidden' }}>
-          {[{ id: 'all', title: 'All' }, ...SETS].map((s) => (
-            <button key={s.id} type="button" className="gallery-filter__btn" disabled={!ready} aria-pressed={filter === s.id} onClick={() => pick(s.id)}>{s.title}</button>
-          ))}
+      <ReadingAids />
+      <div className="page-header hero hero--plain hero--fit">
+        <div className="hero__inner">
+          <p className="eyebrow">Gallery</p>
+          <h1>Gallery</h1>
+          <p className="page-header__summary">This page collects selected project diagrams, bench results, code excerpts and team photos, with source notes and links to the related pages.</p>
+          <div className="gallery-filter" role="group" aria-label="Filter the Gallery by set" style={{ visibility: ready ? 'visible' : 'hidden' }}>
+            {[{ id: 'all', title: 'All' }, ...SETS].map((s) => (
+              <button key={s.id} type="button" className="gallery-filter__btn" disabled={!ready} aria-pressed={filter === s.id} onClick={() => pick(s.id)}>{s.title}</button>
+            ))}
+          </div>
         </div>
       </div>
       {SETS.map((set, si) => (
-        <section key={set.id} id={`gallery-${set.id}`} className="section case-study" aria-labelledby={`gallery-${set.id}-title`} hidden={filter !== 'all' && filter !== set.id}>
+        <section key={set.id} id={`gallery-${set.id}`} className="section case-study page-wide"aria-labelledby={`gallery-${set.id}-title`} hidden={filter !== 'all' && filter !== set.id}>
           <h2 id={`gallery-${set.id}-title`} className="section__title"><span aria-hidden="true">{String(si + 1).padStart(2, '0')} / </span>{set.title}</h2>
           {set.subsets.map((sub) => (
             <div key={sub.id} className="gallery-subset">

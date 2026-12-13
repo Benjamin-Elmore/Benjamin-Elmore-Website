@@ -3,16 +3,23 @@ import { BASE } from '../routes.js';
 import FigTag from '../components/FigTag.jsx';
 import ArcDiagram from '../components/ArcDiagram.jsx';
 import BgVideo from '../components/BgVideo.jsx';
-import ArcReadingAids from '../components/ArcReadingAids.jsx';
+import ReadingAids from '../components/ReadingAids.jsx';
 import StatStrip from '../components/StatStrip.jsx';
 import { arcStats } from '../arcStats.js';
-import ResumeLink, { HAS_RESUME } from '../components/ResumeLink.jsx';
+import ContactSection from '../components/ContactSection.jsx';
+
+const SECTIONS = [
+  { id: 'arc-title', num: '01', label: 'Overview' },
+  { id: 'arc-role-title', num: '02', label: 'Role' },
+  { id: 'arc-process-title', num: '03', label: 'Development process' },
+  { id: 'arc-contact-title', num: '04', label: 'Contact' },
+];
 
 // ARC page rebuilt from approved copy only (2026-12-12). Every line added needs Ben's approval first.
 export default function Arc() {
   return (
     <>
-      <ArcReadingAids />
+      <ReadingAids sections={SECTIONS} />
       <div className="page-header hero">
         <BgVideo className="hero__video" src={BASE + 'assets/videos/arc-dual-otos-plugin-and-sensor-moves-web.mp4'} poster={BASE + 'assets/videos/arc-dual-otos-plugin-and-sensor-moves-poster.jpg'} buttonClassName="hero__toggle" />
         <div className="hero__veil" aria-hidden="true" />
@@ -25,7 +32,7 @@ export default function Arc() {
           <p className="hero__jump"><a href="#arc-bench-video">See it running on the bench <span aria-hidden="true">↓</span></a></p>
         </div>
       </div>
-      <section className="section case-study arc-wide arc-wide--overview" aria-labelledby="arc-title">
+      <section className="section case-study page-wide arc-wide--overview" aria-labelledby="arc-title">
         <h2 id="arc-title" className="section__title"><span aria-hidden="true">01 / </span>Overview</h2>
         <figure className="figure figure--diagram" id="arc-data-path">
           <picture>
@@ -35,7 +42,7 @@ export default function Arc() {
           <figcaption className="figure__caption"><FigTag id="ARC-01" />Designed data path: sensors, I²C multiplexer, ESP32-S3, then RS-485 to the V5 Brain.</figcaption>
         </figure>
         <div className="case-study__block" id="arc-overview">
-          <ul>
+          <ul className="wide-list">
             <li>Each sensor on the ARSENAL is its own object with its own FreeRTOS task.</li>
             <li>Sensors share an I²C bus, either directly or behind I²C multiplexers.</li>
             <li>Each sensor task locks the bus, selects its multiplexer channel, reads the sensor and stores the latest reading.</li>
@@ -44,10 +51,10 @@ export default function Arc() {
           </ul>
         </div>
       </section>
-      <section className="section case-study arc-wide" aria-labelledby="arc-role-title">
+      <section className="section case-study page-wide" aria-labelledby="arc-role-title">
         <h2 id="arc-role-title" className="section__title"><span aria-hidden="true">02 / </span>Role</h2>
         <div className="case-study__block" id="arc-role">
-          <ul>
+          <ul className="wide-list">
             <li>Serving as the Responsible Engineer for the ARSENAL's firmware on CBU Robotics.</li>
             <li>Designed and implemented ARC, including the sensor framework, the I²C bus layer and the RS-485 communication link.</li>
             <li>Co-designed the RS-485 protocol with the teammate responsible for the V5 Brain software.</li>
@@ -57,12 +64,12 @@ export default function Arc() {
           </ul>
         </div>
       </section>
-      <section className="section case-study arc-wide" aria-labelledby="arc-process-title">
+      <section className="section case-study page-wide" aria-labelledby="arc-process-title">
         <h2 id="arc-process-title" className="section__title"><span aria-hidden="true">03 / </span>Development process</h2>
         <div className="case-study__block" id="arc-process">
           <div className="arc-sub arc-sub--plan">
             <h3>Plan</h3>
-            <ul>
+            <ul className="wide-list">
               <li>ARC was planned to hide the low-level firmware a team should not have to handle when writing robot software.</li>
               <li>It was also planned to be mutable, so the same firmware can be reused as the robot, its sensors and the team change from season to season.</li>
               <li>Each sensor is its own object. The I²C bus and the RS-485 link both work through that object instead of calling each other, so either side can change without rewriting the other.</li>
@@ -81,7 +88,7 @@ export default function Arc() {
             <p className="photo-slot__link"><a href={BASE + 'assets/arc-software-cppdev.svg'}>Open full-size diagram</a></p>
             <figcaption className="figure__caption"><FigTag id="ARC-02" />ARC software architecture: the sensor hardware, the ARC controller classes and the RS-485 robot interface.</figcaption>
           </figure>
-          <div className="arc-subs">
+          <div className="arc-subs wide-grid">
             <div className="arc-sub">
               <h3>Sensor class</h3>
               <ul>
@@ -155,16 +162,7 @@ export default function Arc() {
           </div>
         </div>
       </section>
-      <section className="section case-study arc-wide" aria-labelledby="arc-contact-title">
-        <h2 id="arc-contact-title" className="section__title"><span aria-hidden="true">04 / </span>Contact</h2>
-        <p className="contact__email">Email: <a href="mailto:benelmore6@gmail.com" data-umami-event="email-click">benelmore6@gmail.com</a></p>
-        <ul className="link-list contact__links">
-          <li><a href="https://www.linkedin.com/in/benjamin-n-elmore/" rel="noopener" data-umami-event="linkedin-click">LinkedIn</a></li>
-          <li><a href="https://github.com/Benjamin-Elmore" rel="noopener" data-umami-event="github-click">GitHub</a></li>
-          {HAS_RESUME && <li><ResumeLink>Résumé (PDF)</ResumeLink></li>}
-        </ul>
-        <p className="next-project"><Link to="/MarketTesting/">Next project: MarketTesting →</Link></p>
-      </section>
+      <ContactSection id="arc-contact-title" num="04" next={{ to: '/MarketTesting/', label: 'Next project: MarketTesting →' }} />
     </>
   );
 }
