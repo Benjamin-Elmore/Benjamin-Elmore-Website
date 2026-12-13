@@ -2360,19 +2360,19 @@ body { overflow-x: clip; }
 }
 
 /* ---------- ARC reading aids: section index ----------
-   Wide screens only, fixed in the left margin, clear of the widest ARC figure (the ARC-02 diagram frame, 60rem,
-   centered) by 1.5rem. That margin first fits the 11.5rem index at 90em (1440px); narrower, the index stays hidden.
+   Wide screens only, fixed in the left margin, clear of the ARC page column (72rem, the same edges as the header)
+   by 1.5rem. That margin first fits the 11.5rem index at 100em (1600px); narrower, the index stays hidden.
    It is hidden until ArcReadingAids sets data-shown, which it does only while nothing on the page sits under it:
    never over the full-bleed hero, the footer or any block that reaches into the margin. No JS: never shown. */
 .arc-index {
   display: none;
 }
-@media screen and (min-width: 90em) {
+@media screen and (min-width: 100em) {
   .arc-index {
     display: block;
     position: fixed;
     top: 9rem;
-    left: max(var(--space-3), calc(50% - 30rem - 1.5rem - 11.5rem));
+    left: max(var(--space-3), calc(50% - 36rem - 1.5rem - 11.5rem));
     z-index: 1;
     width: 11.5rem;
     font-family: var(--font-mono);
@@ -2424,7 +2424,7 @@ body { overflow-x: clip; }
     transform: scaleX(1);
   }
 }
-@media screen and (min-width: 90em) and (prefers-reduced-motion: no-preference) {
+@media screen and (min-width: 100em) and (prefers-reduced-motion: no-preference) {
   .arc-index { transition: opacity 0.2s ease, visibility 0s linear 0.2s; }
   .arc-index[data-shown] { transition: opacity 0.2s ease, visibility 0s; }
   .arc-index a { transition: color 0.2s ease, opacity 0.2s ease; }

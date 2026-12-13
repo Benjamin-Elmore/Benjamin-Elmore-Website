@@ -71,6 +71,73 @@
 .case-study__repo > p + p { margin-top: var(--space-1); }
 .case-study__repo .commit-link { display: inline; min-height: 0; background-position: 0 calc(100% - 0.02em), 0 calc(100% - 0.02em); }
 
+/* Development process sub-sections are wrapped (.arc-sub) so wide screens can set them in columns. On narrow screens
+   the wrappers add nothing: these rules repeat the spacing the headings had as direct children of the block. */
+.section .arc-sub > h3 { margin-top: var(--space-6); margin-bottom: var(--space-4); }
+.section .arc-sub--plan > h3 { margin-top: 0; }
+
+/* ---------- Wide screens (60em and up): the page column ----------
+   The sections use the full page column (72rem max), the same edges as the header, the hero text and the footer, and
+   parallel content sits in two equal columns with one gutter. Each column holds about 60-80 characters a line.
+   Below 60em the page stays one 44rem column. */
+@media screen and (min-width: 60em) {
+  .arc-wide { --arc-gap: var(--space-7); }
+  .arc-wide > * { max-width: none; margin-inline: 0; }
+
+  /* Lists of parallel points: two columns, read down then across. The bullet indent moves from the list to the items,
+     so the columns start on the same edges as the grids below. */
+  #arc-overview > ul,
+  #arc-role > ul,
+  #arc-process .arc-sub--plan > ul { columns: 2; column-gap: var(--arc-gap); padding-left: 0; }
+  #arc-overview li,
+  #arc-role li,
+  #arc-process .arc-sub--plan li { margin-left: 1.25rem; break-inside: avoid; }
+
+  /* The architecture diagram fills the column instead of breaking out of it. On a short window (a 1366 x 768 laptop)
+     it is capped so the whole 16:10 drawing fits on screen under the header and group buttons, centered. */
+  .arc-wide .photo-slot--diagram .diagram-frame {
+    left: auto;
+    width: 100%;
+    max-width: max(40rem, calc((100vh - 9rem) * 1.6));
+    margin-inline: auto;
+    transform: none;
+  }
+
+  /* Sub-sections: a two-column grid, row by row. */
+  .arc-subs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--arc-gap);
+  }
+
+  /* Bench validation and the optical pipeline on the left, the bench video beside them. */
+  .arc-bench {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto 1fr;
+    column-gap: var(--arc-gap);
+    align-items: start;
+  }
+  .arc-bench > .arc-sub:first-child { grid-column: 1; grid-row: 1; }
+  .arc-bench > .figure--video { grid-column: 2; grid-row: 1 / span 2; margin-top: var(--space-6); }
+  .arc-bench > .arc-sub:last-child { grid-column: 1; grid-row: 2; }
+}
+
+/* Overview, once the page column is wide enough for the data path diagram to keep its label size: the diagram on the
+   left (3/5) and the points beside it in one column. */
+@media screen and (min-width: 75em) {
+  .arc-wide--overview {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    column-gap: var(--arc-gap);
+    align-items: start;
+  }
+  .arc-wide--overview > .section__title { grid-column: 1 / -1; }
+  .arc-wide--overview > .figure,
+  .arc-wide--overview > .case-study__block { margin-top: var(--space-6); }
+  #arc-overview > ul { columns: auto; }
+}
+
 /* The data path figure sits directly above the first section title. */
 .case-study > .figure + .section__title { margin-top: var(--space-6); }
 
