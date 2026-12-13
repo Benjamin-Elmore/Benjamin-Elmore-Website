@@ -54,17 +54,29 @@ function SectionIndex() {
   const [current, setCurrent] = useState(null);
 
   useEffect(() => {
-    if (typeof IntersectionObserver === 'undefined') return;
-    const els = SECTIONS.map((s) => document.getElementById(s.id)).filter(Boolean).map((h) => h.closest('section') || h);
-    // A section is current while it crosses a line a third of the way down the viewport.
-    const live = new Set();
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((e) => { if (e.isIntersecting) live.add(e.target); else live.delete(e.target); });
-      const hit = els.filter((el) => live.has(el)).pop();
-      if (hit) setCurrent(SECTIONS[els.indexOf(hit)].id);
-    }, { rootMargin: '-33% 0px -66% 0px' });
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
+    const els = SECTIONS.map((s) => ({ id: s.id, el: document.getElementById(s.id) })).filter((s) => s.el)
+      .map((s) => ({ id: s.id, el: s.el.closest('section') || s.el }));
+    // The current section is the last one whose top has passed a line a third of the way down the viewport. The last
+    // section is too short to reach that line, so at the bottom of the page it is current.
+    let frame = 0;
+    const check = () => {
+      frame = 0;
+      const d = document.documentElement;
+      const line = window.innerHeight / 3;
+      let hit = null;
+      els.forEach((s) => { if (s.el.getBoundingClientRect().top <= line) hit = s.id; });
+      if (els.length && Math.ceil(window.scrollY + window.innerHeight) >= d.scrollHeight - 2) hit = els[els.length - 1].id;
+      setCurrent(hit);
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(check); };
+    check();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    return () => {
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      if (frame) cancelAnimationFrame(frame);
+    };
   }, []);
 
   // The index shows only while nothing on the page sits under it: hidden over the full-bleed hero, and hidden
