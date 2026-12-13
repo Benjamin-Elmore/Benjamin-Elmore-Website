@@ -2459,3 +2459,25 @@ body { overflow-x: clip; }
   line-height: 1.4;
   text-transform: uppercase;
 }
+
+/* ---------- Page transitions ----------
+   src/viewTransitions.js wraps client-side route changes in document.startViewTransition (never under reduced
+   motion, never for same-page hash links or the first load). The page cross-fades in 180 ms; the sticky header is
+   its own transition group, so it stays put instead of fading. */
+.site-header { view-transition-name: site-header; }
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+  animation-timing-function: ease-out;
+}
+::view-transition-old(site-header),
+::view-transition-new(site-header) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(site-header) { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation: none !important; }
+}
