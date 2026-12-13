@@ -73,3 +73,88 @@
 
 /* The data path figure sits directly above the first section title. */
 .case-study > .figure + .section__title { margin-top: var(--space-6); }
+
+/* ---------- Interactive ARC system architecture diagram (components/ArcDiagram.jsx) ---------- */
+.arc-d { display: block; }
+.arc-d__svg { display: block; width: 100%; height: auto; background: #000; }
+.arc-d__svg text { user-select: none; }
+
+/* Hover or focus: the lit block, its edges and neighbours stay at full strength, the rest dims. */
+.arc-d__block,
+.arc-d__fhead,
+.arc-d__frame,
+.arc-d__edge { transition: opacity 200ms ease; }
+.arc-d__box,
+.arc-d__fbox,
+.arc-d__edge polyline,
+.arc-d__edge polygon { transition: stroke-width 200ms ease, fill 200ms ease; }
+.arc-d__box { fill: rgba(255, 255, 255, 0); }
+.arc-d__item { cursor: pointer; outline: none; }
+.arc-d__ring { opacity: 0; pointer-events: none; }
+.arc-d__item:focus-visible .arc-d__ring { opacity: 1; }
+
+.arc-d__block.is-dim,
+.arc-d__frame.is-dim,
+.arc-d__fhead.is-dim,
+.arc-d__edge.is-dim { opacity: 0.3; }
+
+.arc-d__block.is-lit .arc-d__box { stroke-width: 2.4; }
+.arc-d__block.is-active .arc-d__box { stroke-width: 3.2; fill: rgba(255, 255, 255, 0.06); }
+.arc-d__edge.is-lit polyline,
+.arc-d__edge.is-lit polygon { stroke-width: 3.6; }
+.arc-d__fhead.is-active .arc-d__fbox,
+.arc-d__frame.is-active .arc-d__fbox { stroke-width: 4; }
+.arc-d__svg { --glow: drop-shadow(0 0 6px rgba(255, 255, 255, 0.35)); }
+.arc-d__block.is-active { filter: var(--glow); }
+
+@media (prefers-reduced-motion: reduce) {
+  .arc-d__block, .arc-d__fhead, .arc-d__frame, .arc-d__edge,
+  .arc-d__box, .arc-d__fbox, .arc-d__edge polyline, .arc-d__edge polygon { transition: none; }
+}
+
+/* Details panel */
+.arc-d__panel {
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  min-height: 3.5rem;
+  text-align: left;
+}
+.arc-d__panel p { margin: 0; }
+.arc-d__panel p + p { margin-top: var(--space-2); }
+.arc-d__panel-hint { color: var(--color-muted); font-size: 0.9375rem; }
+.arc-d__panel-name {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+.arc-d__panel-links, .arc-d__panel-note { font-size: 0.9375rem; line-height: 1.55; }
+
+/* Phones: block buttons under the diagram, same look as the site tags, 44px tall. */
+.arc-d__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  list-style: none;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+}
+.arc-d__chip {
+  min-height: var(--tap);
+  padding: 0.15em 0.65em;
+  color: var(--color-muted);
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: 0;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.arc-d__chip[aria-pressed="true"] { color: var(--color-text); border-color: var(--color-text); background: rgba(255, 255, 255, 0.06); }
+.arc-d__chip:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+@media (min-width: 45em) { .arc-d__chips { display: none; } }
