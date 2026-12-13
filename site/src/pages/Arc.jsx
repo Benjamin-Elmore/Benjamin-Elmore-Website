@@ -25,7 +25,7 @@ export default function Arc() {
           <p className="hero__jump"><a href="#arc-bench-video">See it running on the bench <span aria-hidden="true">↓</span></a></p>
         </div>
       </div>
-      <section className="section case-study" aria-labelledby="arc-title">
+      <section className="section case-study arc-wide arc-wide--overview" aria-labelledby="arc-title">
         <h2 id="arc-title" className="section__title"><span aria-hidden="true">01 / </span>Overview</h2>
         <figure className="figure figure--diagram" id="arc-data-path">
           <picture>
@@ -44,7 +44,7 @@ export default function Arc() {
           </ul>
         </div>
       </section>
-      <section className="section case-study" aria-labelledby="arc-role-title">
+      <section className="section case-study arc-wide" aria-labelledby="arc-role-title">
         <h2 id="arc-role-title" className="section__title"><span aria-hidden="true">02 / </span>Role</h2>
         <div className="case-study__block" id="arc-role">
           <ul>
@@ -57,83 +57,105 @@ export default function Arc() {
           </ul>
         </div>
       </section>
-      <section className="section case-study" aria-labelledby="arc-process-title">
+      <section className="section case-study arc-wide" aria-labelledby="arc-process-title">
         <h2 id="arc-process-title" className="section__title"><span aria-hidden="true">03 / </span>Development process</h2>
         <div className="case-study__block" id="arc-process">
-          <h3>Plan</h3>
-          <ul>
-            <li>ARC was planned to hide the low-level firmware a team should not have to handle when writing robot software.</li>
-            <li>It was also planned to be mutable, so the same firmware can be reused as the robot, its sensors and the team change from season to season.</li>
-            <li>Each sensor is its own object. The I²C bus and the RS-485 link both work through that object instead of calling each other, so either side can change without rewriting the other.</li>
-            <li>ARC supports more than one I²C bus. The ARSENAL runs a multiplexer bus and a direct bus, each with its own port, mutex and sensor registry, and each sensor is assigned to the bus it sits on.</li>
-            <li>The RS-485 link reaches sensors only through the <code>RS485InterfaceSensor</code> interface, so it is not tied to the <code>Sensor</code> class.</li>
-            <li>A sensor's behavior is built from parts that can be added without writing a new class: a read function, setup and loop functions, extra methods and variables, and offsets.</li>
-            <li>Each offset carries its own register address and byte layout, so a sensor with a different register map needs only new offset entries.</li>
-            <li><code>{'Sensor<N>'}</code> and <code>{'I2CBus<N>'}</code> are templates on the number of multiplexers on the bus, so the same code works on boards with more or fewer multiplexers.</li>
-            <li>Sensor types bundle those parts for one kind of sensor, so supporting a new kind of sensor means writing one type instead of changing ARC's core.</li>
-            <li>Every sensor type runs through the same <code>Sensor</code> class, I²C bus and RS-485 link, so each kind of sensor is supported the same way.</li>
-            <li>The V5 Brain sets each sensor's type and offsets at runtime, so the robot software can reconfigure sensors without reflashing the firmware.</li>
-          </ul>
+          <div className="arc-sub arc-sub--plan">
+            <h3>Plan</h3>
+            <ul>
+              <li>ARC was planned to hide the low-level firmware a team should not have to handle when writing robot software.</li>
+              <li>It was also planned to be mutable, so the same firmware can be reused as the robot, its sensors and the team change from season to season.</li>
+              <li>Each sensor is its own object. The I²C bus and the RS-485 link both work through that object instead of calling each other, so either side can change without rewriting the other.</li>
+              <li>ARC supports more than one I²C bus. The ARSENAL runs a multiplexer bus and a direct bus, each with its own port, mutex and sensor registry, and each sensor is assigned to the bus it sits on.</li>
+              <li>The RS-485 link reaches sensors only through the <code>RS485InterfaceSensor</code> interface, so it is not tied to the <code>Sensor</code> class.</li>
+              <li>A sensor's behavior is built from parts that can be added without writing a new class: a read function, setup and loop functions, extra methods and variables, and offsets.</li>
+              <li>Each offset carries its own register address and byte layout, so a sensor with a different register map needs only new offset entries.</li>
+              <li><code>{'Sensor<N>'}</code> and <code>{'I2CBus<N>'}</code> are templates on the number of multiplexers on the bus, so the same code works on boards with more or fewer multiplexers.</li>
+              <li>Sensor types bundle those parts for one kind of sensor, so supporting a new kind of sensor means writing one type instead of changing ARC's core.</li>
+              <li>Every sensor type runs through the same <code>Sensor</code> class, I²C bus and RS-485 link, so each kind of sensor is supported the same way.</li>
+              <li>The V5 Brain sets each sensor's type and offsets at runtime, so the robot software can reconfigure sensors without reflashing the firmware.</li>
+            </ul>
+          </div>
           <figure className="photo-slot photo-slot--diagram" id="arc-software">
             <ArcDiagram />
             <p className="photo-slot__link"><a href={BASE + 'assets/arc-software-cppdev.svg'}>Open full-size diagram</a></p>
             <figcaption className="figure__caption"><FigTag id="ARC-02" />ARC software architecture: the sensor hardware, the ARC controller classes and the RS-485 robot interface.</figcaption>
           </figure>
-          <h3>Sensor class</h3>
-          <ul>
-            <li>Development started with the <code>Sensor</code> class. Each sensor runs in its own FreeRTOS task with a configurable priority.</li>
-            <li>Setup and loop functions can be appended to a sensor, along with extra methods and variables, so new behavior does not need a new class.</li>
-            <li>Only the read function runs while the bus is locked. Loop functions run after the lock is released, so one slow callback cannot hold up the bus.</li>
-          </ul>
-          <h3>I²C bus and multiplexers</h3>
-          <ul>
-            <li>The <code>I2CBus</code> class owns the ESP-IDF I²C master driver and the multiplexer channel selection.</li>
-            <li>Sensors register with the bus by reference and are reached by name, so a sensor does not need to know its multiplexer address.</li>
-            <li><code>LockGuard</code>, an RAII class, holds the bus mutex across channel selection and the register read, so no other task can switch channels mid-read.</li>
-          </ul>
-          <h3>RS-485 link</h3>
-          <ul>
-            <li>The RS-485 link runs in its own FreeRTOS task, at a higher priority than the sensor tasks, so requests from the V5 Brain are answered first.</li>
-            <li>A byte-level state machine parses each incoming packet: the header, timestamps, the requested sensor IDs and a checksum.</li>
-            <li>Replies are built from the latest stored readings and framed with start and end markers.</li>
-            <li>The link was validated over RS-485 against the V5 Brain software with several packet formats.</li>
-          </ul>
-          <h3>Error handling</h3>
-          <ul>
-            <li>Every layer returns a status to its caller instead of failing silently. The sensor status codes were carried over from the legacy team firmware.</li>
-            <li>Bus errors are logged with the operation that caused them, and a failed mutex acquisition is caught and retried.</li>
-          </ul>
-          <h3>Configuration and reboot</h3>
-          <ul>
-            <li>Offsets were rewritten to be fully appendable per sensor, each with its own register and byte layout.</li>
-            <li>Configuration runs in stages: the first packet sets each sensor's type, the next packets carry its offsets, and the last packet writes them to the sensor registers.</li>
-            <li>A reboot packet resets the requested sensors to their default offsets and clears their readings.</li>
-          </ul>
-          <h3>Sensor types</h3>
-          <ul>
-            <li>A sensor type attaches the read function, the setup function and the offsets for one kind of sensor, so they are written once per kind instead of once per sensor.</li>
-            <li>The type is now set by the V5 Brain during configuration, not when the firmware is built.</li>
-          </ul>
-          <h3>Bench validation</h3>
-          <ul>
-            <li>ARC ran on the ARSENAL with its on-board TMP117 temperature sensors. It returned correct readings, and the V5 Brain parsed every reply.</li>
-            <li>After that test, failure replies were added for every packet type, so ARC answers every request it receives.</li>
-          </ul>
-          <StatStrip stats={arcStats} />
-          <figure className="figure figure--video" id="arc-bench-video">
-            <div className="figure-video">
-              <BgVideo className="figure-video__video" src={BASE + 'assets/videos/arc-dual-otos-screen-closeup-web.mp4'} poster={BASE + 'assets/videos/arc-dual-otos-screen-closeup-board.jpg'} buttonClassName="figure-video__toggle" />
+          <div className="arc-subs">
+            <div className="arc-sub">
+              <h3>Sensor class</h3>
+              <ul>
+                <li>Development started with the <code>Sensor</code> class. Each sensor runs in its own FreeRTOS task with a configurable priority.</li>
+                <li>Setup and loop functions can be appended to a sensor, along with extra methods and variables, so new behavior does not need a new class.</li>
+                <li>Only the read function runs while the bus is locked. Loop functions run after the lock is released, so one slow callback cannot hold up the bus.</li>
+              </ul>
             </div>
-            <figcaption className="figure__caption"><FigTag id="ARC-03" />The V5 Brain test program reading two optical sensors through ARC, on multiplexer channels 0 and 7, at about 110 reads per second. Each reply is checked for its start and end markers and its checksum.</figcaption>
-          </figure>
-          <h3>Optical sensor pipeline</h3>
-          <ul>
-            <li>The SparkFun Optical Tracking Odometry Sensor (OTOS) runs an IMU calibration during setup and checks its product ID first, waiting if the sensor powers up after the ESP32-S3.</li>
-            <li>The optical readings reach the V5 Brain.</li>
-          </ul>
+            <div className="arc-sub">
+              <h3>I²C bus and multiplexers</h3>
+              <ul>
+                <li>The <code>I2CBus</code> class owns the ESP-IDF I²C master driver and the multiplexer channel selection.</li>
+                <li>Sensors register with the bus by reference and are reached by name, so a sensor does not need to know its multiplexer address.</li>
+                <li><code>LockGuard</code>, an RAII class, holds the bus mutex across channel selection and the register read, so no other task can switch channels mid-read.</li>
+              </ul>
+            </div>
+            <div className="arc-sub">
+              <h3>RS-485 link</h3>
+              <ul>
+                <li>The RS-485 link runs in its own FreeRTOS task, at a higher priority than the sensor tasks, so requests from the V5 Brain are answered first.</li>
+                <li>A byte-level state machine parses each incoming packet: the header, timestamps, the requested sensor IDs and a checksum.</li>
+                <li>Replies are built from the latest stored readings and framed with start and end markers.</li>
+                <li>The link was validated over RS-485 against the V5 Brain software with several packet formats.</li>
+              </ul>
+            </div>
+            <div className="arc-sub">
+              <h3>Error handling</h3>
+              <ul>
+                <li>Every layer returns a status to its caller instead of failing silently. The sensor status codes were carried over from the legacy team firmware.</li>
+                <li>Bus errors are logged with the operation that caused them, and a failed mutex acquisition is caught and retried.</li>
+              </ul>
+            </div>
+            <div className="arc-sub">
+              <h3>Configuration and reboot</h3>
+              <ul>
+                <li>Offsets were rewritten to be fully appendable per sensor, each with its own register and byte layout.</li>
+                <li>Configuration runs in stages: the first packet sets each sensor's type, the next packets carry its offsets, and the last packet writes them to the sensor registers.</li>
+                <li>A reboot packet resets the requested sensors to their default offsets and clears their readings.</li>
+              </ul>
+            </div>
+            <div className="arc-sub">
+              <h3>Sensor types</h3>
+              <ul>
+                <li>A sensor type attaches the read function, the setup function and the offsets for one kind of sensor, so they are written once per kind instead of once per sensor.</li>
+                <li>The type is now set by the V5 Brain during configuration, not when the firmware is built.</li>
+              </ul>
+            </div>
+          </div>
+          <div className="arc-bench">
+            <div className="arc-sub">
+              <h3>Bench validation</h3>
+              <ul>
+                <li>ARC ran on the ARSENAL with its on-board TMP117 temperature sensors. It returned correct readings, and the V5 Brain parsed every reply.</li>
+                <li>After that test, failure replies were added for every packet type, so ARC answers every request it receives.</li>
+              </ul>
+              <StatStrip stats={arcStats} />
+            </div>
+            <figure className="figure figure--video" id="arc-bench-video">
+              <div className="figure-video">
+                <BgVideo className="figure-video__video" src={BASE + 'assets/videos/arc-dual-otos-screen-closeup-web.mp4'} poster={BASE + 'assets/videos/arc-dual-otos-screen-closeup-board.jpg'} buttonClassName="figure-video__toggle" />
+              </div>
+              <figcaption className="figure__caption"><FigTag id="ARC-03" />The V5 Brain test program reading two optical sensors through ARC, on multiplexer channels 0 and 7, at about 110 reads per second. Each reply is checked for its start and end markers and its checksum.</figcaption>
+            </figure>
+            <div className="arc-sub">
+              <h3>Optical sensor pipeline</h3>
+              <ul>
+                <li>The SparkFun Optical Tracking Odometry Sensor (OTOS) runs an IMU calibration during setup and checks its product ID first, waiting if the sensor powers up after the ESP32-S3.</li>
+                <li>The optical readings reach the V5 Brain.</li>
+              </ul>
+            </div>
+          </div>
         </div>
       </section>
-      <section className="section case-study" aria-labelledby="arc-contact-title">
+      <section className="section case-study arc-wide" aria-labelledby="arc-contact-title">
         <h2 id="arc-contact-title" className="section__title"><span aria-hidden="true">04 / </span>Contact</h2>
         <p className="contact__email">Email: <a href="mailto:benelmore6@gmail.com" data-umami-event="email-click">benelmore6@gmail.com</a></p>
         <ul className="link-list contact__links">
