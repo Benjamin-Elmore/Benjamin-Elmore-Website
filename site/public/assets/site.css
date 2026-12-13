@@ -299,6 +299,10 @@ main,
   position: sticky;
   top: 0;
   z-index: 50;
+  /* Full viewport width, so the bottom rule (and the ARC progress bar on it) runs edge to edge like the full-bleed
+     ARC hero. The padding keeps the header content in the page column. */
+  width: 100%;
+  padding-inline: max(var(--gutter), calc((100% - var(--page-max)) / 2));
   background: rgb(0 0 0 / 0.85);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
@@ -1208,6 +1212,7 @@ main {
 
   .site-header {
     position: static;
+    padding-inline: 0;
     background: none;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -2323,7 +2328,8 @@ body { overflow-x: clip; }
 .figure--video { margin-top: var(--space-4); }
 
 /* ---------- ARC reading aids: scroll progress bar ----------
-   2px white bar fixed directly under the sticky header (top is set from the header height by ArcReadingAids).
+   2px white bar fixed on the bottom rule of the sticky header: ArcReadingAids sets top to the header height minus
+   2px, so the bar bottom sits on the rule bottom. The header and its rule span the full viewport, and so does the bar.
    Grows with the page scroll through a scroll-driven animation; browsers without one get a JS fallback.
    Hidden under reduced motion and in print. */
 .arc-progress {
@@ -2333,9 +2339,9 @@ body { overflow-x: clip; }
   .arc-progress {
     display: block;
     position: fixed;
-    top: 105px; /* no-JS fallback: sticky header height on phones; ArcReadingAids sets the real value */
+    top: 103px; /* no-JS fallback: sticky header height on phones, minus 2px; ArcReadingAids sets the real value */
     left: 0;
-    z-index: 49;
+    z-index: 51; /* above the header (z-index 50), so its background never covers the bar */
     width: 100%;
     height: 2px;
     background: var(--color-text);
@@ -2343,7 +2349,7 @@ body { overflow-x: clip; }
     transform-origin: left;
     pointer-events: none;
   }
-  @media (min-width: 45em) { .arc-progress { top: 61px; } }
+  @media (min-width: 45em) { .arc-progress { top: 59px; } }
   @supports (animation-timeline: scroll()) {
     @keyframes arc-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
     .arc-progress {
@@ -2354,11 +2360,10 @@ body { overflow-x: clip; }
 }
 
 /* ---------- ARC reading aids: section index ----------
-   Wide screens only. Fixed in the left margin. The widest ARC figure (the ARC-02 diagram) is 60rem wide and centered,
-   so the 11.5rem index plus a 1rem gap needs 12.5rem clear of it on each side: that first fits at 90em (1440px).
-   Between 75em and 90em the margin is too narrow, so the index stays hidden there.
-   The full-bleed hero is wider than that margin, so the index sits under it (z-index 0, earlier in the DOM than the
-   opaque hero) and shows once the hero scrolls past; keyboard focus lifts it above the hero so a focused link is seen. */
+   Wide screens only, fixed in the left margin, clear of the widest ARC figure (the ARC-02 diagram frame, 60rem,
+   centered) by 1.5rem. That margin first fits the 11.5rem index at 90em (1440px); narrower, the index stays hidden.
+   It is hidden until ArcReadingAids sets data-shown, which it does only while nothing on the page sits under it:
+   never over the full-bleed hero, the footer or any block that reaches into the margin. No JS: never shown. */
 .arc-index {
   display: none;
 }
@@ -2367,16 +2372,21 @@ body { overflow-x: clip; }
     display: block;
     position: fixed;
     top: 9rem;
-    left: calc(50vw - 30rem - 12.5rem);
-    z-index: 0;
+    left: max(var(--space-3), calc(50% - 30rem - 1.5rem - 11.5rem));
+    z-index: 1;
     width: 11.5rem;
     font-family: var(--font-mono);
     font-size: 0.6875rem;
     letter-spacing: 0.14em;
     line-height: 1.4;
     text-transform: uppercase;
+    visibility: hidden;
+    opacity: 0;
   }
-  .arc-index:focus-within { z-index: 5; }
+  .arc-index[data-shown] {
+    visibility: visible;
+    opacity: 1;
+  }
   .arc-index ol {
     margin: 0;
     padding: 0;
@@ -2415,9 +2425,16 @@ body { overflow-x: clip; }
   }
 }
 @media screen and (min-width: 90em) and (prefers-reduced-motion: no-preference) {
+  .arc-index { transition: opacity 0.2s ease, visibility 0s linear 0.2s; }
+  .arc-index[data-shown] { transition: opacity 0.2s ease, visibility 0s; }
   .arc-index a { transition: color 0.2s ease, opacity 0.2s ease; }
   .arc-index a::before { transition: transform 0.25s ease-out; }
 }
+
+/* ARC hero bottom rule: the hero is full-bleed, so its bottom rule runs edge to edge like the header rule, in place
+   of the column-wide top rule of the first section. */
+#main .hero { border-bottom: 1px solid var(--color-border); }
+#main .hero + .section { border-top: 0; }
 
 /* ---------- ARC stat strip ----------
    Big tabular numbers over small mono labels (site/src/components/StatStrip.jsx, data in site/src/arcStats.js).

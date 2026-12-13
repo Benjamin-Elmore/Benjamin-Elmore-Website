@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 
-// Reading aids for the ARC page: a thin scroll-progress bar under the sticky header and, on wide screens,
+// Reading aids for the ARC page: a thin scroll-progress bar on the sticky header bottom rule and, on wide screens,
 // a section index in the left margin. Both are enhancements: the prerendered page renders them inert
-// (empty bar, no current section), and nothing here touches window during render.
+// (empty bar, hidden index, no current section), and nothing here touches window during render.
 const SECTIONS = [
   { id: 'arc-title', num: '01', label: 'Overview' },
   { id: 'arc-role-title', num: '02', label: 'Role' },
@@ -15,7 +15,8 @@ function Progress() {
   useEffect(() => {
     const el = bar.current;
     const header = document.querySelector('.site-header');
-    const place = () => { if (header) el.style.top = header.getBoundingClientRect().height + 'px'; };
+    // The 2px bar covers the 1px header rule: its bottom edge sits on the bottom edge of the header.
+    const place = () => { if (header) el.style.top = (header.getBoundingClientRect().height - 2) + 'px'; };
     place();
     let ro;
     if (header && typeof ResizeObserver !== 'undefined') { ro = new ResizeObserver(place); ro.observe(header); }
@@ -41,8 +42,17 @@ function Progress() {
   return <div className="arc-progress" ref={bar} aria-hidden="true" />;
 }
 
+// Content that can sit under the index: elements with their own text, media and framed blocks.
+const SOLID = 'img, svg, video, pre, hr, button, figure, .diagram-frame, .stat-strip';
+const hasText = (el) => {
+  for (let n = el.firstChild; n; n = n.nextSibling) if (n.nodeType === 3 && n.nodeValue.trim()) return true;
+  return false;
+};
+
 function SectionIndex() {
+  const nav = useRef(null);
   const [current, setCurrent] = useState(null);
+
   useEffect(() => {
     if (typeof IntersectionObserver === 'undefined') return;
     const els = SECTIONS.map((s) => document.getElementById(s.id)).filter(Boolean).map((h) => h.closest('section') || h);
@@ -56,8 +66,54 @@ function SectionIndex() {
     els.forEach((el) => io.observe(el));
     return () => io.disconnect();
   }, []);
+
+  // The index shows only while nothing on the page sits under it: hidden over the full-bleed hero, and hidden
+  // whenever a wide block (or any text) scrolls through its box at the current window width.
+  useEffect(() => {
+    const el = nav.current;
+    const pad = 16;
+    let column = [];
+    let frame = 0;
+    // Width pass (on resize and layout changes): keep the elements whose horizontal span meets the index.
+    const collect = () => {
+      const r = el.getBoundingClientRect();
+      column = [];
+      if (!r.width) return;
+      document.querySelectorAll('main *, .site-footer *').forEach((n) => {
+        if (el.contains(n) || !(n.matches(SOLID) || hasText(n))) return;
+        const b = n.getBoundingClientRect();
+        if (b.width && b.left < r.right + pad && b.right > r.left - pad) column.push(n);
+      });
+    };
+    // Scroll pass: show the index when none of those elements meets its box vertically.
+    const check = () => {
+      frame = 0;
+      const r = el.getBoundingClientRect();
+      const clear = r.width > 0 && !column.some((n) => {
+        const b = n.getBoundingClientRect();
+        return b.height && b.top < r.bottom + pad && b.bottom > r.top - pad;
+      });
+      if (clear) el.setAttribute('data-shown', ''); else el.removeAttribute('data-shown');
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(check); };
+    const relayout = () => { collect(); schedule(); };
+    relayout();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', relayout);
+    let ro;
+    const main = document.getElementById('main');
+    if (main && typeof ResizeObserver !== 'undefined') { ro = new ResizeObserver(relayout); ro.observe(main); }
+    return () => {
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', relayout);
+      if (ro) ro.disconnect();
+      if (frame) cancelAnimationFrame(frame);
+      el.removeAttribute('data-shown');
+    };
+  }, []);
+
   return (
-    <nav className="arc-index" aria-label="On this page">
+    <nav className="arc-index" ref={nav} aria-label="On this page">
       <ol>
         {SECTIONS.map((s) => (
           <li key={s.id}>
