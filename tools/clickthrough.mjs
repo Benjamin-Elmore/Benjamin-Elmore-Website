@@ -382,6 +382,41 @@ async function main() {
     });
   }
 
+  // K14 real mouse: the background videos play (fresh load and client-side), and Résumé opens the PDF in a new tab
+  const mouseClick = async (expr) => {
+    const [x, y] = await tab.eval(`(()=>{const e=${expr};if(!e)throw new Error('no element');e.scrollIntoView({block:'center',behavior:'instant'});const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()`);
+    await sleep(100);
+    for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) await tab.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mousePressed' ? 1 : 0, clickCount: 1 });
+  };
+  const playing = (sel) => `(()=>{const v=document.querySelector(${JSON.stringify(sel)});const b=v&&v.parentElement.querySelector('.bgvideo-toggle');return !!v&&!v.paused&&v.readyState>=2&&v.currentTime>0.3&&!v.error&&!!b&&!b.hidden})()`;
+  await step('K14 Home video plays; mouse to ARC, hero video plays; Back, Home video plays', async () => {
+    await tab.goto(url(''), SETTLE);
+    await tab.eval("document.querySelector('.featured').scrollIntoView({block:'center',behavior:'instant'})");
+    await tab.until(playing('.featured__video'), 'Home video playing');
+    await mouseClick("[...document.querySelectorAll('a.featured__cta')][0]");
+    await tab.until(`location.pathname===${JSON.stringify(BASE + 'ARC/')}`, 'ARC');
+    await tab.until(playing('.hero__video'), 'ARC hero video playing');
+    await tab.eval('history.back()');
+    await tab.until(`location.pathname===${JSON.stringify(BASE)}`, 'back home');
+    await tab.eval("document.querySelector('.featured').scrollIntoView({block:'center',behavior:'instant'})");
+    await tab.until(playing('.featured__video'), 'Home video playing after Back');
+  });
+  await step('K14 mouse on Résumé opens the PDF (200, application/pdf) in a new tab', async () => {
+    const pdf = BASE + 'assets/Benjamin_Elmore_Resume.pdf';
+    const r = await get(url(pdf.slice(BASE.length)));
+    check(r.status === 200 && /application\/pdf/.test(r.headers.get('content-type') || ''), `HTTP ${r.status} ${r.headers.get('content-type')}`);
+    await tab.goto(url('ARC/'), SETTLE);
+    await mouseClick(`[...document.querySelectorAll('header a')].find(a=>a.getAttribute('href')===${JSON.stringify(pdf)})`);
+    let opened = null;
+    for (let i = 0; i < 100 && !opened; i++) {
+      opened = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === 'page' && t.url.endsWith(pdf));
+      if (!opened) await sleep(100);
+    }
+    check(opened, 'no new tab with the PDF');
+    check(await tab.eval('location.pathname') === BASE + 'ARC/', 'the page itself navigated');
+    await fetch(`http://127.0.0.1:${port}/json/close/${opened.id}`);
+  });
+
   // K11 JavaScript off
   await step('K11 JavaScript off: content, anchors on every route', async () => {
     await tab.send('Emulation.setScriptExecutionDisabled', { value: true });
