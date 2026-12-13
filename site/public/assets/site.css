@@ -2355,7 +2355,9 @@ body { overflow-x: clip; }
 /* ---------- ARC reading aids: section index ----------
    Wide screens only. Fixed in the left margin. The widest ARC figure (the ARC-02 diagram) is 60rem wide and centered,
    so the 11.5rem index plus a 1rem gap needs 12.5rem clear of it on each side: that first fits at 90em (1440px).
-   Between 75em and 90em the margin is too narrow, so the index stays hidden there. */
+   Between 75em and 90em the margin is too narrow, so the index stays hidden there.
+   The full-bleed hero is wider than that margin, so the index sits under it (z-index 0, earlier in the DOM than the
+   opaque hero) and shows once the hero scrolls past; keyboard focus lifts it above the hero so a focused link is seen. */
 .arc-index {
   display: none;
 }
@@ -2365,7 +2367,7 @@ body { overflow-x: clip; }
     position: fixed;
     top: 9rem;
     left: calc(50vw - 30rem - 12.5rem);
-    z-index: 5;
+    z-index: 0;
     width: 11.5rem;
     font-family: var(--font-mono);
     font-size: 0.6875rem;
@@ -2373,6 +2375,7 @@ body { overflow-x: clip; }
     line-height: 1.4;
     text-transform: uppercase;
   }
+  .arc-index:focus-within { z-index: 5; }
   .arc-index ol {
     margin: 0;
     padding: 0;
