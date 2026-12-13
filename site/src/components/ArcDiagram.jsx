@@ -1,14 +1,24 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import notes from '../arcDiagramNotes.js';
 
-// Interactive version of assets/arc-software-cppdev.svg (same coordinates and strokes, drawn as inline SVG).
+// Interactive version of assets/arc-software-cppdev.svg (same coordinates, strokes and text, drawn as inline SVG).
 // Text uses system-ui, as the static SVG does when shown as an image (an image cannot load the site fonts), so the two look the same.
-// Hover or focus lights a block, its edges and its neighbours; click, Enter or Space selects it and fills the panel.
-// Server render and first client render: nothing active, nothing dimmed, only the hint in the panel.
+//
+// v2:
+// - Every block is one hit rect; frames react only on their header tab; edges, text and frame lines never take the pointer.
+// - Hover or keyboard focus lights a block, its edges and its neighbours; everything else dims to 0.35 (never hidden).
+//   Leaving a block waits a moment before clearing (at once when the pointer leaves the diagram), so crossing the gap to
+//   the next block does not flash the whole diagram.
+// - Click, Enter or Space selects a block (the panel shows it); clicking it again, clicking empty space, Close or Escape clears it.
+// - Groups: a header tab (or a group button above the diagram) zooms the viewBox to that group. 02 ARC controller has two
+//   sub-views, I²C and RS-485. Escape closes the innermost level and focus returns to the control that opened it.
+// - Phones: in a group view the SVG takes the aspect ratio of the group, so the zoomed text is legible.
+// Server render and first client render: full diagram, nothing active, nothing dimmed, only the hint in the panel.
+// No window access during render: media queries and animation run in effects and handlers.
 
 export const DIAGRAM_ALT = 'ARC system architecture on the CPPDev branch. Sensor hardware: I²C sensors, reached directly or through optional I²C multiplexers. ARC controller, a Seeed XIAO ESP32-S3 running ESP-IDF and FreeRTOS firmware: I2CBus provides I²C access to Sensor, which runs one task per sensor, holds its sensor type and offsets through SensorTypeConfig, and implements the RS485InterfaceSensor interface. LockGuard guards the bus mutex and is passed to register reads and writes. RS485Comm hands packets to RS485PacketComp, which dispatches read, staged configuration and reboot packets to RS485CommParser. Robot interface: an RS-485 transceiver links over half-duplex RS-485 to the V5 Brain, which sends read, configuration and reboot requests and receives sensor data.';
 
-const B = (id, name, x, y, w, h, lines, frame, dashed) => ({ id, name, x, y, w, h, lines, frame, dashed });
+const B = (id, name, x, y, w, h, lines, frame) => ({ id, name, x, y, w, h, lines, frame });
 const BLOCKS = [
   B('i2cSensors', 'I²C Sensors', 32, 200, 316, 156, ['Direct or via mux', 'Sensor registers'], 'hardware'),
   B('muxes', 'Optional I²C Muxes', 32, 450, 316, 190, ['Channel selection', 'Shared bus expansion', 'I²C: SDA / SCL'], 'hardware'),
@@ -22,12 +32,21 @@ const BLOCKS = [
   B('transceiver', 'RS-485 Transceiver', 1668, 300, 299, 156, ['UART: TX / RX / RTS', 'Physical interface'], 'robot'),
   B('v5', 'V5 Brain', 1668, 600, 299, 224, ['Requests: read /', 'configuration /', 'reboot', 'Receives sensor data'], 'robot'),
 ];
+const byId = Object.fromEntries(BLOCKS.map((b) => [b.id, b]));
 
-const FRAMES = [
-  { id: 'hardware', name: '01 Sensor hardware', hit: [14, 135, 340, 40] },
-  { id: 'controller', name: '02 ARC controller', hit: [650, 150, 710, 48] },
-  { id: 'robot', name: '03 Robot interface', hit: [1650, 135, 300, 40] },
-];
+// Views. Top-level groups are the three frames; i2c and rs485 are sub-views of the controller.
+// box: the tight area of the group in diagram units [x, y, w, h].
+const VIEWS = {
+  hardware: { name: '01 Sensor hardware', frame: 'hardware', box: [4, 125, 372, 580], hit: [14, 135, 340, 40] },
+  controller: { name: '02 ARC controller', frame: 'controller', box: [370, 109, 1290, 1036], pad: 0, hit: [390, 142, 1230, 62], subs: ['i2c', 'rs485'] },
+  robot: { name: '03 Robot interface', frame: 'robot', box: [1640, 125, 355, 745], hit: [1650, 135, 300, 40] },
+  i2c: { name: 'I²C', parent: 'controller', frame: 'controller', box: [400, 262, 825, 676], members: ['i2cBus', 'sensor', 'lockGuard', 'ifaceSensor'] },
+  rs485: { name: 'RS-485', parent: 'controller', frame: 'controller', box: [1247, 262, 363, 860], members: ['rs485Comm', 'packetComp', 'parser'] },
+};
+const GROUPS = ['hardware', 'controller', 'robot'];
+Object.entries(VIEWS).forEach(([id, v]) => { if (!v.members) v.members = BLOCKS.filter((b) => b.frame === id).map((b) => b.id); });
+const topOf = (view) => (view ? VIEWS[view].parent || view : null);
+const viewLabel = (view) => (VIEWS[view].parent ? `${VIEWS[VIEWS[view].parent].name} / ${VIEWS[view].name}` : VIEWS[view].name);
 
 const L = (pts, dash) => ({ k: 'line', pts, dash });
 const H = (pts) => ({ k: 'head', pts });
@@ -48,66 +67,83 @@ const EDGES = [
   { id: 'rs485', from: 'transceiver', to: 'v5', label: 'RS-485 half-duplex', elements: [L('1800,456 1800,600'), T(1812, 520, 'RS-485'), T(1812, 552, 'half-duplex')] },
 ];
 
-const byId = Object.fromEntries(BLOCKS.map((b) => [b.id, b]));
-const frameById = Object.fromEntries(FRAMES.map((f) => [f.id, f]));
-const membersOf = (fid) => BLOCKS.filter((b) => b.frame === fid).map((b) => b.id);
-
-// What is lit for an active id (block or frame).
-function litFor(active) {
-  const blocks = new Set();
+// What stays at full strength around a set of seed blocks: the seeds, every edge touching them and the far ends.
+function litAround(seeds, frame) {
+  const blocks = new Set(seeds);
   const edges = new Set();
-  const frames = new Set();
-  if (!active) return { blocks, edges, frames };
-  const seeds = frameById[active] ? membersOf(active) : [active];
-  seeds.forEach((s) => blocks.add(s));
   EDGES.forEach((e) => {
-    if (seeds.includes(e.from) || seeds.includes(e.to)) {
-      edges.add(e.id);
-      blocks.add(e.from);
-      blocks.add(e.to);
-    }
+    if (seeds.includes(e.from) || seeds.includes(e.to)) { edges.add(e.id); blocks.add(e.from); blocks.add(e.to); }
   });
-  blocks.forEach((b) => frames.add(byId[b].frame));
-  if (frameById[active]) frames.add(active);
-  return { blocks, edges, frames };
+  return { blocks, edges, frames: new Set([frame]) };
 }
 
-function connections(id) {
-  if (frameById[id]) return { label: 'Contains', items: membersOf(id).map((m) => ({ key: m, name: byId[m].name, via: '' })) };
-  const items = EDGES.filter((e) => e.from === id || e.to === id).map((e) => {
-    const other = e.from === id ? e.to : e.from;
-    return { key: e.id, name: byId[other].name, via: e.label };
+// Connections of a block, or the edges that cross a view boundary: one entry per block on the other end,
+// with the labels drawn on the diagram for those edges.
+function linksOf(ids) {
+  const out = [];
+  EDGES.filter((e) => ids.includes(e.from) !== ids.includes(e.to)).forEach((e) => {
+    const other = ids.includes(e.from) ? e.to : e.from;
+    let it = out.find((x) => x.id === other);
+    if (!it) { it = { id: other, via: [] }; out.push(it); }
+    if (e.label) it.via.push(e.label);
   });
-  return { label: 'Connected to', items };
+  return out.map((it) => ({ key: it.id, id: it.id, via: it.via.join(', ') }));
 }
+
+// The viewBox for a view. Wide screens keep the 2000:1250 shape (the box grows around the group, clamped to the drawing);
+// phones use the tight box and the SVG takes its shape, so the group fills the width.
+const FULL = [0, 0, 2000, 1250];
+function boxFor(view, narrow) {
+  if (!view) return FULL;
+  const [bx, by, bw, bh] = VIEWS[view].box;
+  if (narrow) return [bx - 8, by - 8, bw + 16, bh + 16];
+  const A = 2000 / 1250;
+  const pad = VIEWS[view].pad ?? 20;
+  let h = bh + 2 * pad;
+  let w = bw + 2 * pad;
+  if (w / h < A) w = h * A; else h = w / A;
+  if (w > 2000) { w = 2000; h = 1250; }
+  const cx = bx + bw / 2;
+  const cy = by + bh / 2;
+  const x = Math.min(Math.max(cx - w / 2, 0), 2000 - w);
+  const y = Math.min(Math.max(cy - h / 2, 0), 1250 - h);
+  return [x, y, w, h];
+}
+const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NARROW_MQ = '(max-width: 44.99875em)';
 
 const Icon = ({ x, y }) => (
-  <g className="arc-d__icon">
+  <g>
     <rect x={x} y={y} width="26" height="17" fill="none" stroke="#ffffff" strokeWidth="1.3" />
     <rect x={x - 5} y={y + 3} width="10" height="4" fill="#000" stroke="#ffffff" strokeWidth="1.3" />
     <rect x={x - 5} y={y + 10} width="10" height="4" fill="#000" stroke="#ffffff" strokeWidth="1.3" />
   </g>
 );
 
-function Block({ b, cls, selected, onEnter, onLeave, onFocus, onBlur, onToggle }) {
+const keyActivate = (fn) => (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(e); } };
+
+function Block({ b, cls, selected, focusable, h }) {
   return (
     <g
       className={`arc-d__item arc-d__block${cls}`}
-      tabIndex={0}
+      data-id={b.id}
+      tabIndex={focusable ? 0 : -1}
       role="button"
       aria-label={b.name}
       aria-pressed={selected}
-      onMouseEnter={() => onEnter(b.id)}
-      onMouseLeave={onLeave}
-      onFocus={(e) => onFocus(b.id, e)}
-      onBlur={onBlur}
-      onClick={() => onToggle(b.id)}
-      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onToggle(b.id); } }}
+      onMouseEnter={() => h.enter(b.id)}
+      onMouseLeave={h.leave}
+      onFocus={(e) => h.focus(b.id, e)}
+      onBlur={h.blur}
+      onClick={(e) => h.pick(b.id, e)}
+      onKeyDown={keyActivate((e) => h.pick(b.id, e))}
     >
-      <rect className="arc-d__box" x={b.x} y={b.y} width={b.w} height={b.h} rx="9" fill="none" stroke="#ffffff" strokeWidth="1.6" strokeDasharray={b.dashed ? '10 7' : undefined} />
+      <rect className="arc-d__box" x={b.x} y={b.y} width={b.w} height={b.h} rx="9" fill="none" stroke="#ffffff" strokeWidth="1.6" />
       <Icon x={b.x + b.w - 40} y={b.y + 12} />
       <text x={b.x + 22} y={b.y + 46} fontSize="27">{b.name}</text>
       {b.lines.map((t, i) => <text key={t} x={b.x + 22} y={b.y + 96 + 34 * i} fontSize="27">{t}</text>)}
+      <rect className="arc-d__hit" x={b.x} y={b.y} width={b.w} height={b.h} rx="9" fill="transparent" />
       <rect className="arc-d__ring" x={b.x - 8} y={b.y - 8} width={b.w + 16} height={b.h + 16} rx="13" fill="none" stroke="#ffffff" strokeWidth="3" />
     </g>
   );
@@ -126,25 +162,27 @@ function Edge({ e, cls }) {
   );
 }
 
-function FrameHeader({ f, selected, cls, handlers, children }) {
-  const [x, y, w, h] = f.hit;
+// The header tab of a frame: the only part of a frame that takes the pointer. Opens and closes the group view.
+function FrameHeader({ id, cls, open, focusable, h, children }) {
+  const [x, y, w, hh] = VIEWS[id].hit;
   return (
     <g
       className={`arc-d__item arc-d__fhead${cls}`}
-      tabIndex={0}
+      data-view={id}
+      tabIndex={focusable ? 0 : -1}
       role="button"
-      aria-label={f.name}
-      aria-pressed={selected}
-      onMouseEnter={() => handlers.onEnter(f.id)}
-      onMouseLeave={handlers.onLeave}
-      onFocus={(e) => handlers.onFocus(f.id, e)}
-      onBlur={handlers.onBlur}
-      onClick={() => handlers.onToggle(f.id)}
-      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handlers.onToggle(f.id); } }}
+      aria-label={VIEWS[id].name}
+      aria-expanded={open}
+      onMouseEnter={() => h.enter(id)}
+      onMouseLeave={h.leave}
+      onFocus={(e) => h.focus(id, e)}
+      onBlur={h.blur}
+      onClick={(e) => h.toggleView(id, e)}
+      onKeyDown={keyActivate((e) => h.toggleView(id, e))}
     >
       {children}
-      <rect x={x} y={y} width={w} height={h} fill="transparent" />
-      <rect className="arc-d__ring" x={x - 6} y={y - 6} width={w + 12} height={h + 12} rx="6" fill="none" stroke="#ffffff" strokeWidth="3" />
+      <rect className="arc-d__hit" x={x} y={y} width={w} height={hh} fill="transparent" />
+      <rect className="arc-d__ring" x={x - 6} y={y - 6} width={w + 12} height={hh + 12} rx="6" fill="none" stroke="#ffffff" strokeWidth="3" />
     </g>
   );
 }
@@ -154,86 +192,246 @@ export default function ArcDiagram() {
   const titleId = `${uid}-title`;
   const descId = `${uid}-desc`;
   const [selected, setSelected] = useState(null);
+  const [view, setView] = useState(null);
   const [hover, setHover] = useState(null);
   const [focus, setFocus] = useState(null);
+  const [narrow, setNarrow] = useState(false);
+  const svgRef = useRef(null);
+  const rootRef = useRef(null);
+  const vbRef = useRef(FULL);
+  const leaveTimer = useRef(0);
+  const openers = useRef([]); // one element per open view level, focused again when that level closes
+  const selOpener = useRef(null);
 
-  const active = hover || focus || selected;
-  const lit = litFor(active);
-  const dimming = Boolean(active);
-  const name = (id) => (byId[id] || frameById[id]).name;
+  // Phones: the media query is read only after hydration, so the server and first client render agree.
+  useEffect(() => {
+    if (!window.matchMedia) return undefined;
+    const mq = window.matchMedia(NARROW_MQ);
+    const sync = () => setNarrow(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => { mq.removeEventListener('change', sync); clearTimeout(leaveTimer.current); };
+  }, []);
 
-  const toggle = (id) => setSelected((cur) => (cur === id ? null : id));
-  const handlers = {
-    onEnter: setHover,
-    onLeave: () => setHover(null),
+  // Zoom: animate the viewBox (and on phones the SVG shape) to the open view. Instant under reduced motion.
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return undefined;
+    const target = boxFor(view, narrow);
+    const from = vbRef.current;
+    const apply = (b) => {
+      vbRef.current = b;
+      svg.setAttribute('viewBox', b.map((v) => Math.round(v * 100) / 100).join(' '));
+      svg.style.aspectRatio = narrow ? `${b[2]} / ${b[3]}` : '';
+    };
+    const done = () => { apply(target); if (!view) svg.style.aspectRatio = ''; };
+    if (reducedMotion() || from.every((v, i) => Math.abs(v - target[i]) < 0.01)) { done(); return undefined; }
+    let raf = 0;
+    const t0 = performance.now();
+    const step = (now) => {
+      const t = Math.min(1, (now - t0) / 420);
+      if (t >= 1) { done(); return; }
+      const e = ease(t);
+      apply(from.map((v, i) => v + (target[i] - v) * e));
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [view, narrow]);
+
+  // Focus moves wait for the next commit, so the target is the element on screen after React updates.
+  const pendingFocus = useRef(null);
+  useEffect(() => {
+    const pick = pendingFocus.current;
+    pendingFocus.current = null;
+    if (!pick) return;
+    const el = pick();
+    if (el && el.isConnected && typeof el.focus === 'function') el.focus({ preventScroll: true });
+  });
+  const focusEl = (el) => { pendingFocus.current = () => el; };
+  // Closing a block: back to the control that selected it, or to the block itself when that control is gone.
+  const focusAfterClose = (id) => {
+    const el = selOpener.current;
+    pendingFocus.current = () => (el && el.isConnected ? el : rootRef.current && rootRef.current.querySelector(`.arc-d__block[data-id="${id}"]`));
+  };
+
+  // Selecting a block outside the open view moves the view to the group (or controller sub-view) that holds it.
+  const viewFor = (id, cur) => {
+    if (!cur || VIEWS[cur].members.includes(id)) return cur;
+    const top = byId[id].frame;
+    if (top === 'controller' && VIEWS[cur].parent === 'controller') return VIEWS.i2c.members.includes(id) ? 'i2c' : 'rs485';
+    return top;
+  };
+  const select = (id, opener) => {
+    if (selected === id) { setSelected(null); return; }
+    selOpener.current = opener || null;
+    setSelected(id);
+    const next = viewFor(id, view);
+    if (next !== view) {
+      // A sub-view swap inside the controller keeps the levels; a move to another group is one level below the full diagram.
+      if (topOf(next) !== topOf(view)) openers.current = openers.current.slice(0, 1);
+      setView(next);
+    }
+  };
+  const openView = (id, opener) => {
+    setSelected(null);
+    if (!id) { const first = openers.current[0]; openers.current = []; setView(null); focusEl(first); return; }
+    if (VIEWS[id].parent && topOf(view) === VIEWS[id].parent) openers.current = [...openers.current.slice(0, 1), opener];
+    else openers.current = [opener];
+    setView(id);
+  };
+  // Escape and the toggles close the innermost level.
+  const closeLevel = () => {
+    if (selected) {
+      const panel = rootRef.current && rootRef.current.querySelector('.arc-d__card');
+      const lost = panel && panel.contains(document.activeElement);
+      setSelected(null);
+      if (lost) focusAfterClose(selected);
+      return true;
+    }
+    if (view) {
+      const opener = openers.current.pop();
+      setView(VIEWS[view].parent || null);
+      focusEl(opener);
+      return true;
+    }
+    return false;
+  };
+
+  // Escape closes the innermost level while focus is in the diagram, or on the page body (a click on empty diagram space
+  // leaves focus there). Listening only while something is open keeps it out of the way of the rest of the page.
+  const closeRef = useRef(closeLevel);
+  closeRef.current = closeLevel;
+  useEffect(() => {
+    if (!view && !selected) return undefined;
+    const onKey = (e) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      const t = e.target;
+      if (t !== document.body && !(rootRef.current && rootRef.current.contains(t))) return;
+      if (closeRef.current()) e.preventDefault();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [view, selected]);
+
+  const h = {
+    enter: (id) => { clearTimeout(leaveTimer.current); setHover(id); },
+    leave: () => { clearTimeout(leaveTimer.current); leaveTimer.current = setTimeout(() => setHover(null), 280); },
+    out: () => { clearTimeout(leaveTimer.current); setHover(null); },
     // Only keyboard focus lights things; a mouse click focuses the group too but hover already covers it.
-    onFocus: (id, e) => {
+    focus: (id, e) => {
       let kb = true;
       try { kb = e.currentTarget.matches(':focus-visible'); } catch (err) { kb = true; }
       if (kb) setFocus(id);
     },
-    onBlur: () => setFocus(null),
-    onToggle: toggle,
+    blur: () => setFocus(null),
+    pick: (id, e) => select(id, e.currentTarget),
+    toggleView: (id, e) => {
+      if (topOf(view) === id) {
+        if (VIEWS[view].parent) openView(id, e.currentTarget); // from a sub-view the header goes back to the whole group
+        else openView(null);
+      } else openView(id, e.currentTarget);
+    },
   };
+
+  // What is lit. A hovered, focused or selected block wins; then a hovered or focused header; then the open view.
+  const hoverBlock = [hover, focus].find((x) => x && byId[x]);
+  const hoverGroup = [hover, focus].find((x) => x && VIEWS[x]);
+  const activeBlock = hoverBlock || selected;
+  let lit = null;
+  if (activeBlock) lit = litAround([activeBlock], byId[activeBlock].frame);
+  else if (hoverGroup) lit = litAround(VIEWS[hoverGroup].members, hoverGroup);
+  else if (view) lit = litAround(VIEWS[view].members, VIEWS[view].frame);
 
   const blockCls = (id) => {
-    if (!dimming) return '';
-    if (id === active) return ' is-active is-lit';
-    return lit.blocks.has(id) ? ' is-lit' : ' is-dim';
+    let c = '';
+    if (id === selected) c += ' is-selected';
+    if (!lit) return c;
+    if (id === activeBlock) return `${c} is-active`;
+    return c + (lit.blocks.has(id) || id === selected ? ' is-lit' : ' is-dim');
   };
   const frameCls = (id) => {
-    if (!dimming) return '';
-    if (id === active) return ' is-active is-lit';
-    return lit.frames.has(id) ? ' is-lit' : ' is-dim';
+    let c = view === id ? ' is-open' : '';
+    if (lit) c += lit.frames.has(id) ? ' is-lit' : ' is-dim';
+    return c;
   };
-  const edgeCls = (id) => (dimming ? (lit.edges.has(id) ? ' is-lit' : ' is-dim') : '');
+  const edgeCls = (id) => (lit ? (lit.edges.has(id) ? ' is-lit' : ' is-dim') : '');
+  const inView = (id) => !view || VIEWS[view].members.includes(id);
 
-  const info = selected ? connections(selected) : null;
+  const top = topOf(view);
+  const sel = selected ? byId[selected] : null;
+  const viewLinks = view ? linksOf(VIEWS[view].members) : [];
+  const nameOf = (id) => byId[id].name;
 
   return (
-    <div className="arc-d" onKeyDown={(e) => { if (e.key === 'Escape') setSelected(null); }}>
+    <div className="arc-d" ref={rootRef}>
       <p id={descId} hidden>{DIAGRAM_ALT}</p>
+
+      <div className="arc-d__nav">
+        <ul className="arc-d__chips arc-d__chips--groups">
+          {GROUPS.map((g) => (
+            <li key={g}>
+              <button type="button" className="arc-d__chip" aria-pressed={top === g} onClick={(e) => (top === g && !VIEWS[view].parent ? openView(null) : openView(g, e.currentTarget))}>{VIEWS[g].name}</button>
+            </li>
+          ))}
+          {view && (
+            <li>
+              <button type="button" className="arc-d__chip arc-d__back" onClick={() => openView(null)}><span aria-hidden="true">← </span>Back to full diagram</button>
+            </li>
+          )}
+        </ul>
+        {top === 'controller' && (
+          <ul className="arc-d__chips arc-d__chips--subs">
+            {VIEWS.controller.subs.map((s) => (
+              <li key={s}>
+                <button type="button" className="arc-d__chip" aria-pressed={view === s} onClick={(e) => (view === s ? openView('controller', openers.current[0]) : openView(s, e.currentTarget))}>{VIEWS[s].name}</button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
       <div className="diagram-frame">
-      <svg className="arc-d__svg" viewBox="0 0 2000 1250" width="2000" height="1250" role="group" aria-labelledby={titleId} aria-describedby={descId}>
+      <svg ref={svgRef} className="arc-d__svg" onMouseLeave={h.out} viewBox="0 0 2000 1250" width="2000" height="1250" role="group" aria-labelledby={titleId} aria-describedby={descId}>
         <title id={titleId}>ARC system architecture (CPPDev)</title>
-        <rect width="2000" height="1250" fill="#000000" />
+        <rect className="arc-d__bg" width="2000" height="1250" fill="#000000" onClick={() => setSelected(null)} />
         <g fontFamily="system-ui, sans-serif" fill="#ffffff" xmlSpace="preserve">
           <text x="1000" y="58" fontSize="46" fontWeight="700" textAnchor="middle">ARC | System Architecture</text>
           <text x="1000" y="98" fontSize="27" fontWeight="600" textAnchor="middle">Sensor acquisition and V5 communication</text>
 
-          {/* Frame 01 */}
+          {/* Frame bodies: drawing only, never a pointer target. */}
           <g className={`arc-d__frame${frameCls('hardware')}`}>
-            <rect className="arc-d__fbox" x="14" y="175" width="352" height="520" rx="8" fill="none" stroke="#ffffff" strokeWidth="2.6" />
+            <path d="M14 175 V143 Q14 135 22 135 H340 L354 175" fill="none" stroke="#ffffff" strokeWidth="2.6" />
+            <rect x="14" y="175" width="352" height="520" rx="8" fill="none" stroke="#ffffff" strokeWidth="2.6" />
           </g>
-          <FrameHeader f={frameById.hardware} selected={selected === 'hardware'} cls={frameCls('hardware')} handlers={handlers}>
-            <path className="arc-d__fbox" d="M14 175 V143 Q14 135 22 135 H340 L354 175" fill="none" stroke="#ffffff" strokeWidth="2.6" />
-            <text x="26" y="165" fontSize="26" fontWeight="700">01  SENSOR HARDWARE</text>
-          </FrameHeader>
-
-          {/* Frame 02 */}
           <g className={`arc-d__frame${frameCls('controller')}`}>
-            <rect className="arc-d__fbox" x="380" y="135" width="1250" height="1000" fill="none" stroke="#ffffff" strokeWidth="2.6" />
-            <polyline className="arc-d__fbox" points="380,135 396,119 1646,119 1646,1119 1630,1135" fill="none" stroke="#ffffff" strokeWidth="2.6" />
-            <line className="arc-d__fbox" x1="1630" y1="135" x2="1646" y2="119" stroke="#ffffff" strokeWidth="2.6" />
-            <path className="arc-d__fbox" d="M398 250 V218 Q398 210 406 210 H784 L798 250" fill="none" stroke="#ffffff" strokeWidth="2.6" />
-            <rect className="arc-d__fbox" x="398" y="250" width="1214" height="865" rx="8" fill="none" stroke="#ffffff" strokeWidth="2.6" />
+            <rect x="380" y="135" width="1250" height="1000" fill="none" stroke="#ffffff" strokeWidth="2.6" />
+            <polyline points="380,135 396,119 1646,119 1646,1119 1630,1135" fill="none" stroke="#ffffff" strokeWidth="2.6" />
+            <line x1="1630" y1="135" x2="1646" y2="119" stroke="#ffffff" strokeWidth="2.6" />
+            <path d="M398 250 V218 Q398 210 406 210 H784 L798 250" fill="none" stroke="#ffffff" strokeWidth="2.6" />
+            <rect x="398" y="250" width="1214" height="865" rx="8" fill="none" stroke="#ffffff" strokeWidth="2.6" />
             <text x="410" y="240" fontSize="26" fontWeight="700">ESP-IDF / FreeRTOS firmware</text>
           </g>
-          <FrameHeader f={frameById.controller} selected={selected === 'controller'} cls={frameCls('controller')} handlers={handlers}>
-            <text x="1005" y="186" fontSize="28" fontWeight="700" textAnchor="middle">02  ARC CONTROLLER  •  Seeed XIAO ESP32-S3</text>
-          </FrameHeader>
-
-          {/* Frame 03 */}
           <g className={`arc-d__frame${frameCls('robot')}`}>
-            <rect className="arc-d__fbox" x="1650" y="175" width="335" height="685" rx="8" fill="none" stroke="#ffffff" strokeWidth="2.6" />
+            <path d="M1650 175 V143 Q1650 135 1658 135 H1936 L1950 175" fill="none" stroke="#ffffff" strokeWidth="2.6" />
+            <rect x="1650" y="175" width="335" height="685" rx="8" fill="none" stroke="#ffffff" strokeWidth="2.6" />
           </g>
-          <FrameHeader f={frameById.robot} selected={selected === 'robot'} cls={frameCls('robot')} handlers={handlers}>
-            <path className="arc-d__fbox" d="M1650 175 V143 Q1650 135 1658 135 H1936 L1950 175" fill="none" stroke="#ffffff" strokeWidth="2.6" />
-            <text x="1662" y="165" fontSize="26" fontWeight="700">03  ROBOT INTERFACE</text>
-          </FrameHeader>
 
           {EDGES.map((e) => <Edge key={e.id} e={e} cls={edgeCls(e.id)} />)}
-          {BLOCKS.map((b) => <Block key={b.id} b={b} cls={blockCls(b.id)} selected={selected === b.id} {...handlers} />)}
+
+          {/* Interactive parts in reading order: each group header, then its blocks. */}
+          {GROUPS.map((g) => (
+            <g key={g}>
+              <FrameHeader id={g} cls={frameCls(g)} open={top === g} focusable={!view || top === g} h={h}>
+                {g === 'hardware' && <text x="26" y="165" fontSize="26" fontWeight="700">01  SENSOR HARDWARE</text>}
+                {g === 'controller' && <text x="1005" y="186" fontSize="28" fontWeight="700" textAnchor="middle">02  ARC CONTROLLER  •  Seeed XIAO ESP32-S3</text>}
+                {g === 'robot' && <text x="1662" y="165" fontSize="26" fontWeight="700">03  ROBOT INTERFACE</text>}
+              </FrameHeader>
+              {BLOCKS.filter((b) => b.frame === g).map((b) => (
+                <Block key={b.id} b={b} cls={blockCls(b.id)} selected={selected === b.id} focusable={inView(b.id)} h={h} />
+              ))}
+            </g>
+          ))}
 
           <rect x="150" y="1148" width="1700" height="48" rx="8" fill="none" stroke="#ffffff" strokeWidth="1.6" />
           <text x="1000" y="1181" fontSize="26" textAnchor="middle"><tspan fontWeight="700">Connection key</tspan>{'    Solid line: communication path   •   Dashed arrow: software dependency   •   Hollow triangle: interface implementation'}</text>
@@ -242,31 +440,45 @@ export default function ArcDiagram() {
       </svg>
       </div>
 
-      <ul className="arc-d__chips">
-        {BLOCKS.map((b) => (
-          <li key={b.id}>
-            <button type="button" className="arc-d__chip" aria-pressed={selected === b.id} onClick={() => toggle(b.id)}>{b.name}</button>
-          </li>
-        ))}
-      </ul>
-
       <div className="arc-d__panel" aria-live="polite">
-        {info ? (
-          <>
-            <p className="arc-d__panel-name">{name(selected)}</p>
-            {info.items.length > 0 && (
-              <p className="arc-d__panel-links">
-                {info.label}:{' '}
-                {info.items.map((it, i) => (
-                  <span key={it.key}>{i > 0 ? ', ' : ''}{it.name}{it.via ? ` (${it.via})` : ''}</span>
-                ))}
-              </p>
+        {view && (
+          <div className="arc-d__group">
+            <p className="arc-d__panel-name">{viewLabel(view)}</p>
+            <p className="arc-d__panel-label">Contains:</p>
+            <ul className="arc-d__chips arc-d__chips--blocks">
+              {VIEWS[view].members.map((m) => (
+                <li key={m}>
+                  <button type="button" className="arc-d__chip" aria-pressed={selected === m} onClick={(e) => select(m, e.currentTarget)}>{nameOf(m)}</button>
+                </li>
+              ))}
+            </ul>
+            {!sel && viewLinks.length > 0 && (
+              <>
+                <p className="arc-d__panel-label">Connected to:</p>
+                <ul className="arc-d__links">
+                  {viewLinks.map((it) => (
+                    <li key={it.key}><button type="button" className="arc-d__link" onClick={(e) => select(it.id, e.currentTarget)}>{nameOf(it.id)}</button>{it.via ? <span>{` (${it.via})`}</span> : null}</li>
+                  ))}
+                </ul>
+              </>
             )}
-            {notes[selected] ? <p className="arc-d__panel-note">{notes[selected]}</p> : null}
-          </>
-        ) : (
-          <p className="arc-d__panel-hint">Select a block to see how it connects.</p>
+            {!sel && notes[top] ? <p className="arc-d__panel-note">{notes[top]}</p> : null}
+          </div>
         )}
+        {sel && (
+          <div className="arc-d__card">
+            <p className="arc-d__panel-name">{sel.name}</p>
+            <p className="arc-d__panel-label">Connected to:</p>
+            <ul className="arc-d__links">
+              {linksOf([sel.id]).map((it) => (
+                <li key={it.key}><button type="button" className="arc-d__link" onClick={(e) => select(it.id, e.currentTarget)}>{nameOf(it.id)}</button>{it.via ? <span>{` (${it.via})`}</span> : null}</li>
+              ))}
+            </ul>
+            {notes[sel.id] ? <p className="arc-d__panel-note">{notes[sel.id]}</p> : null}
+            <p><button type="button" className="arc-d__chip arc-d__close" onClick={() => { const id = selected; setSelected(null); focusAfterClose(id); }}>Close</button></p>
+          </div>
+        )}
+        {!view && !sel && <p className="arc-d__panel-hint">Select a block to see how it connects.</p>}
       </div>
     </div>
   );
