@@ -76,26 +76,13 @@
 .section .arc-sub > h3 { margin-top: var(--space-6); margin-bottom: var(--space-4); }
 .section .arc-sub--plan > h3 { margin-top: 0; }
 
-/* ---------- Wide screens (60em and up): the page column ----------
-   The sections use the full page column (72rem max), the same edges as the header, the hero text and the footer, and
-   parallel content sits in two equal columns with one gutter. Each column holds about 60-80 characters a line.
-   Below 60em the page stays one 44rem column. */
+/* ---------- Wide screens (60em and up) ----------
+   The page column, the two-column lists (.wide-list) and the sub-section grid (.wide-grid) are shared with the other
+   subpages, in site.css ("Wide subpages"). These are the ARC-only parts. */
 @media screen and (min-width: 60em) {
-  .arc-wide { --arc-gap: var(--space-7); }
-  .arc-wide > * { max-width: none; margin-inline: 0; }
-
-  /* Lists of parallel points: two columns, read down then across. The bullet indent moves from the list to the items,
-     so the columns start on the same edges as the grids below. */
-  #arc-overview > ul,
-  #arc-role > ul,
-  #arc-process .arc-sub--plan > ul { columns: 2; column-gap: var(--arc-gap); padding-left: 0; }
-  #arc-overview li,
-  #arc-role li,
-  #arc-process .arc-sub--plan li { margin-left: 1.25rem; break-inside: avoid; }
-
   /* The architecture diagram fills the column instead of breaking out of it. On a short window (a 1366 x 768 laptop)
      it is capped so the whole 16:10 drawing fits on screen under the header and group buttons, centered. */
-  .arc-wide .photo-slot--diagram .diagram-frame {
+  .page-wide .photo-slot--diagram .diagram-frame {
     left: auto;
     width: 100%;
     max-width: max(40rem, calc((100vh - 9rem) * 1.6));
@@ -103,19 +90,12 @@
     transform: none;
   }
 
-  /* Sub-sections: a two-column grid, row by row. */
-  .arc-subs {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: var(--arc-gap);
-  }
-
   /* Bench validation and the optical pipeline on the left, the bench video beside them. */
   .arc-bench {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: auto 1fr;
-    column-gap: var(--arc-gap);
+    column-gap: var(--wide-gap);
     align-items: start;
   }
   .arc-bench > .arc-sub:first-child { grid-column: 1; grid-row: 1; }
@@ -129,7 +109,7 @@
   .arc-wide--overview {
     display: grid;
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-    column-gap: var(--arc-gap);
+    column-gap: var(--wide-gap);
     align-items: start;
   }
   .arc-wide--overview > .section__title { grid-column: 1 / -1; }

@@ -1,15 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 
-// Reading aids for the ARC page: a thin scroll-progress bar on the sticky header bottom rule and, on wide screens,
+// Reading aids for the subpages: a thin scroll-progress bar on the sticky header bottom rule and, on wide screens,
 // a section index in the left margin. Both are enhancements: the prerendered page renders them inert
 // (empty bar, hidden index, no current section), and nothing here touches window during render.
-const SECTIONS = [
-  { id: 'arc-title', num: '01', label: 'Overview' },
-  { id: 'arc-role-title', num: '02', label: 'Role' },
-  { id: 'arc-process-title', num: '03', label: 'Development process' },
-  { id: 'arc-contact-title', num: '04', label: 'Contact' },
-];
-
+// sections: [{ id, num, label }] for the index, by section-title id; with fewer than three, only the bar shows.
 function Progress() {
   const bar = useRef(null);
   useEffect(() => {
@@ -39,7 +33,7 @@ function Progress() {
       if (onScroll) window.removeEventListener('scroll', onScroll);
     };
   }, []);
-  return <div className="arc-progress" ref={bar} aria-hidden="true" />;
+  return <div className="page-progress" ref={bar} aria-hidden="true" />;
 }
 
 // Content that can sit under the index: elements with their own text, media and framed blocks.
@@ -49,12 +43,12 @@ const hasText = (el) => {
   return false;
 };
 
-function SectionIndex() {
+function SectionIndex({ sections }) {
   const nav = useRef(null);
   const [current, setCurrent] = useState(null);
 
   useEffect(() => {
-    const els = SECTIONS.map((s) => ({ id: s.id, el: document.getElementById(s.id) })).filter((s) => s.el)
+    const els = sections.map((s) => ({ id: s.id, el: document.getElementById(s.id) })).filter((s) => s.el)
       .map((s) => ({ id: s.id, el: s.el.closest('section') || s.el }));
     // The current section is the last one whose top has passed a line a third of the way down the viewport. The last
     // section is too short to reach that line, so at the bottom of the page it is current.
@@ -77,7 +71,7 @@ function SectionIndex() {
       window.removeEventListener('resize', schedule);
       if (frame) cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [sections]);
 
   // The index shows only while nothing on the page sits under it: hidden over the full-bleed hero, and hidden
   // whenever a wide block (or any text) scrolls through its box at the current window width.
@@ -125,9 +119,9 @@ function SectionIndex() {
   }, []);
 
   return (
-    <nav className="arc-index" ref={nav} aria-label="On this page">
+    <nav className="page-index" ref={nav} aria-label="On this page">
       <ol>
-        {SECTIONS.map((s) => (
+        {sections.map((s) => (
           <li key={s.id}>
             <a href={'#' + s.id} {...(current === s.id ? { 'aria-current': 'true' } : {})}><span aria-hidden="true">{s.num} </span>{s.label}</a>
           </li>
@@ -137,11 +131,11 @@ function SectionIndex() {
   );
 }
 
-export default function ArcReadingAids() {
+export default function ReadingAids({ sections = [] }) {
   return (
     <>
       <Progress />
-      <SectionIndex />
+      {sections.length >= 3 && <SectionIndex sections={sections} />}
     </>
   );
 }
