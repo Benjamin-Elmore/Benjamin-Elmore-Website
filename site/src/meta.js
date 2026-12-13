@@ -7,6 +7,8 @@ export const META = {
   arc: {
     title: 'ARC: Firmware for the ARSENAL | Benjamin Elmore',
     description: 'ARC (ARSENAL Runtime Code) is the C++ firmware for the ARSENAL, a custom sensor board built for the CBU1 VEX U team. It reads I²C sensors and sends their readings to the VEX V5 Brain over RS-485.',
+    ogImage: 'assets/og-arc.png',
+    ogImageAlt: 'ARC: Firmware for the ARSENAL. A VEX V5 Brain screen showing ARC read replies from two optical sensors.',
   },
   marketTesting: {
     title: 'MarketTesting | Benjamin Elmore',
