@@ -2025,7 +2025,10 @@ figcaption.figure__caption:has(.fig-tag)::before { content: none; }
 
 /* Gallery layout: code windows span the row, items hug their content, landings leave room above the item. */
 .gallery { align-items: start; }
-.gallery__item { scroll-margin-top: var(--space-4); }
+/* The landing clears the sticky header (about 61px tall, 105px on phones where the nav takes a second row) with room
+   for the target outline. */
+.gallery__item { scroll-margin-top: 5rem; }
+@media (max-width: 44.99em) { .gallery__item { scroll-margin-top: 8rem; } }
 @media (min-width: 45em) { .gallery__item:has(.gallery__figure--code) { grid-column: 1 / -1; } }
 /* In two and three columns every thumbnail sits in the same 3:2 box (letterboxed on black), so titles line up across a row. */
 @media (min-width: 45em) {
