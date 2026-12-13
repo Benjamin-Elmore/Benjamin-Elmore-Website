@@ -2333,7 +2333,7 @@ body { overflow-x: clip; }
   .arc-progress {
     display: block;
     position: fixed;
-    top: 4.5rem;
+    top: 105px; /* no-JS fallback: sticky header height on phones; ArcReadingAids sets the real value */
     left: 0;
     z-index: 49;
     width: 100%;
@@ -2343,6 +2343,7 @@ body { overflow-x: clip; }
     transform-origin: left;
     pointer-events: none;
   }
+  @media (min-width: 45em) { .arc-progress { top: 61px; } }
   @supports (animation-timeline: scroll()) {
     @keyframes arc-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
     .arc-progress {

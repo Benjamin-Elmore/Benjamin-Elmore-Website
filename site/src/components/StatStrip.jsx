@@ -45,7 +45,7 @@ export default function StatStrip({ stats }) {
         const d = s.decimals || 0;
         return (
           <li className="stat-strip__item" key={s.label}>
-            <span className="stat-strip__value"><span className="stat-strip__num" data-stat={s.value} data-decimals={d}>{fmt(s.value, d)}</span>{s.unit ? <span className="stat-strip__unit">{s.unit}</span> : null}</span>
+            <span className="stat-strip__value"><span className="visually-hidden">{fmt(s.value, d)}</span><span className="stat-strip__num" aria-hidden="true" data-stat={s.value} data-decimals={d}>{fmt(s.value, d)}</span>{s.unit ? <span className="stat-strip__unit">{s.unit}</span> : null}</span>
             <span className="stat-strip__label">{s.label}</span>
           </li>
         );
