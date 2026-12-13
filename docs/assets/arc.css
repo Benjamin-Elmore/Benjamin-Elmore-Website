@@ -236,3 +236,37 @@
   cursor: pointer;
 }
 .arc-d__link:hover { text-decoration-thickness: 2px; }
+
+/* Moving dots on the lit edges of the active block, or on the current trace step. */
+.arc-d__edge polyline.arc-d__flow { stroke-width: 9; transition: none; animation: arc-d-flow 0.9s linear infinite; }
+.arc-d__edge polyline.arc-d__flow.is-rev { animation-direction: reverse; }
+@keyframes arc-d-flow { from { stroke-dashoffset: 42.1; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .arc-d__edge polyline.arc-d__flow { display: none; } }
+
+/* Trace: step line and controls in the panel. */
+.arc-d__chips--traces { margin-top: var(--space-2); }
+.arc-d__trace-step { font-size: 0.9375rem; line-height: 1.55; }
+.arc-d__chip:disabled { opacity: 0.4; cursor: default; }
+.arc-d__chip:disabled:hover { color: var(--color-muted); border-color: var(--color-border); }
+
+/* Wide screens: the card of the selected block sits on the drawing, beside the block (position set inline). */
+.arc-d__card--pop {
+  position: absolute;
+  z-index: 1;
+  box-sizing: border-box;
+  max-height: calc(100% - 16px);
+  overflow: auto;
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 1px solid var(--color-text);
+  text-align: left;
+  animation: arc-d-pop 160ms ease-out;
+}
+.arc-d__card--pop p { margin: 0; }
+.arc-d__card--pop p + p,
+.arc-d__card--pop p + ul,
+.arc-d__card--pop ul + p { margin-top: var(--space-2); }
+.arc-d__card--pop .arc-d__panel-note { font-size: 0.875rem; line-height: 1.5; }
+@keyframes arc-d-pop { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .arc-d__card--pop { animation: none; } }
