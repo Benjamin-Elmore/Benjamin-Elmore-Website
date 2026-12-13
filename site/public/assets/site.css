@@ -2278,6 +2278,8 @@ body { overflow-x: clip; }
   overflow: hidden;
 }
 #main .hero > .hero__video { position: absolute; inset: 0; z-index: -2; width: 100%; max-width: none; height: 100%; margin: 0; object-fit: cover; }
+/* ARC: anchor the bench video top-left, so the V5 Brain (top-left of the frame) stays whole when the hero crops it. */
+#main .hero > .hero__video { object-position: 20% 0%; }
 #main .hero > .hero__veil { position: absolute; max-width: none; margin: 0; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(0, 0, 0, 0.78), rgba(0, 0, 0, 0.7) 45%, rgba(0, 0, 0, 0.82)); }
 #main .hero > .hero__inner {
   width: min(calc(100% - 2 * var(--gutter)), var(--page-max));
@@ -2579,4 +2581,49 @@ body { overflow-x: clip; }
   .wide-grid--blocks > * > :first-child,
   .wide-grid--blocks > .role-section + .role-section { margin-top: 0; }
   .wide-grid--blocks + .wide-grid--blocks { margin-top: var(--space-7); }
+}
+/* Code hero (MarketTesting): real code typed at random spots behind the title (components/CodeCollage.jsx). The
+   veil is darkest on the left, under the title, and lets the code show through on the right. */
+#main .hero--code { min-height: min(62vh, 38rem); }
+#main .hero > .code-collage { position: absolute; inset: 0; z-index: -2; max-width: none; margin: 0; overflow: hidden; }
+#main .hero--code > .hero__veil { background: linear-gradient(90deg, rgba(0, 0, 0, 0.88), rgba(0, 0, 0, 0.6) 50%, rgba(0, 0, 0, 0.35)); }
+.code-collage__panel {
+  position: absolute;
+  margin: 0;
+  overflow: hidden;
+  padding: var(--space-3) var(--space-4);
+  color: #c8c8c8;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  opacity: 0;
+  transition: opacity 600ms ease;
+}
+.code-collage__panel.is-in { opacity: 1; }
+.code-collage__panel figcaption {
+  margin-bottom: var(--space-2);
+  color: #8a8a8a;
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.code-collage__panel pre {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  white-space: pre;
+}
+/* Typing caret: a block after the last typed character, gone once the snippet is done. */
+.code-collage__panel pre::after { content: "\2588"; margin-left: 1px; animation: caret 1s steps(1) infinite; }
+.code-collage__panel.is-done pre::after { content: none; }
+@keyframes caret { 50% { opacity: 0; } }
+@media (max-width: 44.99875em) {
+  #main .hero--code { min-height: 30rem; }
+  #main .hero--code > .hero__veil { background: rgba(0, 0, 0, 0.8); }
+  .code-collage__panel pre { font-size: 0.625rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .code-collage__panel { transition: none; }
+  .code-collage__panel pre::after { content: none; }
 }

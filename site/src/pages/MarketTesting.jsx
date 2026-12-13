@@ -3,6 +3,8 @@ import { BASE } from '../routes.js';
 import FigTag from '../components/FigTag.jsx';
 import ReadingAids from '../components/ReadingAids.jsx';
 import ContactSection from '../components/ContactSection.jsx';
+import CodeCollage from '../components/CodeCollage.jsx';
+import mtSnippets, { commit as mtCommit } from '../codeSnippets/markettesting.js';
 
 const SECTIONS = [
   { id: 'mt-title', num: '01', label: 'Project' },
@@ -13,13 +15,16 @@ export default function MarketTesting() {
   return (
     <>
       <ReadingAids sections={SECTIONS} />
-      <div className="page-header hero hero--plain hero--fit">
+      <div className="page-header hero hero--code hero--fit">
+        <CodeCollage snippets={mtSnippets} buttonClassName="hero__toggle" />
+        <div className="hero__veil" aria-hidden="true" />
         <div className="hero__inner">
           <p><Link className="back-link" to="/#work">← All work</Link></p>
           <p className="eyebrow">Project 02</p>
           <h1>MarketTesting</h1>
           <p className="page-header__meta">Developed November 2025 to April 2026 · Demonstration run November 2026</p>
-          <p className="page-header__summary">MarketTesting is an independent machine learning project that covers the workflow from data to predictions: acquiring historical equity data, cleaning and scaling it, training an LSTM and recording its predictions in a structured table.</p>        </div>
+          <p className="page-header__summary">MarketTesting is an independent machine learning project that covers the workflow from data to predictions: acquiring historical equity data, cleaning and scaling it, training an LSTM and recording its predictions in a structured table.</p>
+          <p className="hero__credit">Background: code from MarketTesting at <code>main</code> {mtCommit}.</p>        </div>
       </div>
       <section className="section case-study page-wide" aria-labelledby="mt-title">
         <h2 id="mt-title" className="section__title"><span aria-hidden="true">01 / </span>Project</h2>
