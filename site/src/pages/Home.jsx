@@ -9,18 +9,14 @@ import arcCommits from '../codeSnippets/arcCommits.js';
 // Hero phrase: the big line over the header slideshow. Draft (Ben to replace).
 const HERO_PHRASE = 'I write embedded C++ for robots.';
 
-// Header slideshow: team photos, ARSENAL bench videos and the latest ARC commits (tools/commit_replay.py), in turn.
-// The first slide must be a photo (it is the server-rendered header). ms = how long a photo or video stays.
-const V = BASE + 'assets/videos/';
+// Header slideshow: team photos and the latest ARC commits (tools/commit_replay.py), in turn. The bench videos stay
+// on the ARC page only (Ben). The first slide must be a photo (it is the server-rendered header). ms = how long a
+// photo stays.
 const P = BASE + 'assets/photos/';
 const SLIDES = [
   { kind: 'photo', src: P + 'cbu-team.jpg', w: 2000, h: 857, pos: 'center 30%', caption: 'CBU1 at the 2026 VEX Robotics World Championship, St. Louis', ms: 6000 },
   { kind: 'commit' },
-  { kind: 'video', sources: [{ src: V + 'arc-hero-loop.webm', type: 'video/webm' }, { src: V + 'arc-dual-otos-plugin-and-sensor-moves-web.mp4', type: 'video/mp4' }], poster: V + 'arc-hero-loop-poster.jpg', caption: 'ARC on the ARSENAL, bench-testing two optical sensors', ms: 7000 },
   { kind: 'photo', src: P + 'cbu-club-2026.jpg', w: 2000, h: 857, pos: 'center 25%', caption: 'The full CBU Robotics team, November 2026', ms: 6000 },
-  { kind: 'commit' },
-  { kind: 'video', sources: [{ src: V + 'arc-dual-otos-screen-closeup-web.mp4', type: 'video/mp4' }], poster: V + 'arc-dual-otos-screen-closeup-poster.jpg', caption: 'The V5 Brain test program reading sensors through ARC', ms: 8000 },
-  { kind: 'photo', src: P + 'cbu-members-sign.jpg', w: 1600, h: 1067, pos: 'center 30%', caption: 'CBU Robotics leads, November 2026', ms: 6000 },
   { kind: 'commit' },
 ];
 
@@ -52,7 +48,7 @@ export default function Home() {
             <span className="hero__name">Benjamin Elmore</span>
             <span className="hero__phrase">{HERO_PHRASE}</span>
           </h1>
-          <p className="page-header__meta">Software Engineer <span aria-hidden="true">/</span> Computer Science Student</p>
+          <p className="page-header__meta">Hardware-Oriented Software Engineer <span aria-hidden="true">/</span> Computer Science Student</p>
         </div>
       </div>
       <section id="profile" className="section section--intro page-wide" aria-labelledby="profile-title">
@@ -62,14 +58,14 @@ export default function Home() {
             {/* Profile photo: an 800px square crop of Ben's Profile.jpg, metadata stripped. */}
             <img src={BASE + 'assets/photos/profile-square.jpg'} alt="Benjamin Elmore" width="800" height="800" />
           </figure>
-          <ul className="intro__status" aria-label="At a glance">
-            <li className="intro__status-lead">Vice President of CBU Robotics</li>
-            <li><Link to="/ARC/">Building ARC: ESP32-S3 sensor firmware in C++ on FreeRTOS</Link></li>
-            <li>B.S. Computer Science, expected May 2029</li>
-            <li>GPA 4.00</li>
-            <li>Seeking a Summer 2027 internship in embedded, autonomy or flight software</li>
-            <li>U.S. citizen</li>
-          </ul>
+          <dl className="intro__facts" aria-label="At a glance">
+            <div><dt>Role</dt><dd>Vice President of CBU Robotics</dd></div>
+            <div><dt>Project</dt><dd><Link to="/ARC/">Building ARC: ESP32-S3 sensor firmware in C++ on FreeRTOS</Link></dd></div>
+            <div><dt>Degree</dt><dd>B.S. Computer Science, expected May 2029</dd></div>
+            <div><dt>GPA</dt><dd>4.00</dd></div>
+            <div><dt>Seeking</dt><dd>A Summer 2027 internship in embedded, autonomy or flight software</dd></div>
+            <div><dt>Citizenship</dt><dd>U.S. citizen</dd></div>
+          </dl>
           <div className="intro__text">
             <p className="intro__lede">{INTRO}</p>
             <ul className="tag-list keyword-strip" aria-label="Core technologies">

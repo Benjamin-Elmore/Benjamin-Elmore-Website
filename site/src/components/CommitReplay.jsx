@@ -57,9 +57,6 @@ export default function CommitReplay({ commit, active, paused, still, onDone }) 
 
   return (
     <div className="commit-replay">
-      <p className="commit-replay__meta">ARC <span aria-hidden="true">·</span> CPPDev <span aria-hidden="true">·</span> {commit.sha} <span aria-hidden="true">·</span> {commit.date}</p>
-      <p className="commit-replay__subject">{commit.subject}</p>
-      <p className="commit-replay__file">{h.file} <span>L{h.line}</span></p>
       <pre className="commit-replay__code">
         {h.plan.map((l, i) => {
           if (l.t === ' ') return <span key={i} className="cr-line">{'  ' + l.s + '\n'}</span>;
