@@ -29,10 +29,10 @@ const KEYWORDS = ['C/C++', 'FreeRTOS', 'ESP-IDF', 'I²C', 'RS-485', 'Python', 'T
 // Hover backgrounds on the Selected work and Experience rows (pointer devices only, see "Hover backgrounds" in
 // site.css): the row image fills the row behind its text, blurred and dimmed. label = small credit line;
 // veil = overlay opacity, measured per image so muted text stays at 4.5:1 or better.
-// blur = optional blur radius; the ARC code render is text-on-text behind the row, so it gets a heavier blur and veil.
-const ARC_PREVIEW = { src: 'assets/photos/arc-sensor-example-code.jpg', label: 'ARC TMP117 sensor example · CPPDev', veil: 0.45, blur: '4px' };
+// blur = optional blur radius; pos = object-position, so the subject sits inside the row.
+const ARC_PREVIEW = { src: 'assets/videos/arc-hero-loop-poster.jpg', label: 'ARSENAL board on the bench · dual optical sensor test', veil: 0.63, pos: 'center 75%' };
 const MT_PREVIEW = { src: 'assets/photos/markettesting-lstm.jpg', label: 'MarketTesting LSTM layers · stock_model.py · main 79f6e12', veil: 0.3 };
-const CODE_PREVIEW = { src: 'assets/photos/arc-lockguard-code.jpg', label: 'ARC lib/LockGuard.h · CPPDev', veil: 0.1 };
+const CBU1_PREVIEW = { src: 'assets/photos/cbu-team.jpg', label: 'CBU1 at the 2026 VEX Robotics World Championship, St. Louis', veil: 0.6, pos: 'center 45%' };
 const TEAM_PREVIEW = { src: 'assets/photos/cbu-members-sign.jpg', label: 'CBU Robotics leads · November 2026', veil: 0.59, pos: 'center 22%' };
 // pos = object-position of the blurred image, so a row can show a chosen band of the photo (faces on the team photos).
 const Preview = ({ src, label, veil, blur, pos }) => <span className="hover-preview" data-label={label} style={blur ? { '--veil': veil, '--blur': blur } : { '--veil': veil }} aria-hidden="true"><img src={BASE + src} alt="" loading="lazy" decoding="async" style={pos ? { objectPosition: pos } : undefined} /></span>;
@@ -110,7 +110,7 @@ export default function Home() {
             </details>
           </li>
           <li>
-            <Link className="exp-row__link" to="/CBU-Robotics/#software-engineer"><span className="exp-row__role">Software Engineer</span> <span className="exp-row__arrow" aria-hidden="true">→</span> <span className="exp-row__org">CBU1 VEX U Robotics</span> <span className="exp-row__dates">Since <time dateTime="2025-09">September 2025</time></span> <Preview {...CODE_PREVIEW} /></Link>
+            <Link className="exp-row__link" to="/CBU-Robotics/#software-engineer"><span className="exp-row__role">Software Engineer</span> <span className="exp-row__arrow" aria-hidden="true">→</span> <span className="exp-row__org">CBU1 VEX U Robotics</span> <span className="exp-row__dates">Since <time dateTime="2025-09">September 2025</time></span> <Preview {...CBU1_PREVIEW} /></Link>
             {/* home-responsibilities */}
             <details className="exp-details">
               <summary>Responsibilities and projects</summary>
