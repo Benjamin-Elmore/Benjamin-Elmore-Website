@@ -99,7 +99,8 @@
     align-items: start;
   }
   .arc-bench > .arc-sub:first-child { grid-column: 1; grid-row: 1; }
-  .arc-bench > .figure--video { grid-column: 2; grid-row: 1 / span 2; margin-top: var(--space-6); }
+  .arc-bench > .arc-bench__videos { grid-column: 2; grid-row: 1 / span 2; margin-top: var(--space-6); }
+  .arc-bench > .arc-bench__videos > .figure--video:first-child { margin-top: 0; }
   .arc-bench > .arc-sub:last-child { grid-column: 1; grid-row: 2; }
 }
 
