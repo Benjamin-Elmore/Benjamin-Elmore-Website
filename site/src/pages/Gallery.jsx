@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigationType } from 'react-router';
 import { hydration } from '../hydration.js';
 import CodeWindow from '../components/CodeWindow.jsx';
 import ReadingAids from '../components/ReadingAids.jsx';
+import { Words } from '../components/HeroWords.jsx';
 import { BASE } from '../routes.js';
 
 const MT_COMMIT = <>MarketTesting <code>main</code> 79f6e12</>;
@@ -148,8 +149,8 @@ export default function Gallery() {
       <ReadingAids />
       <div className="page-header hero hero--plain hero--fit">
         <div className="hero__inner">
-          <p className="eyebrow">Gallery</p>
-          <h1>Gallery</h1>
+          <p className="eyebrow eyebrow--words" style={{ '--i': 2 }}><Words text="Gallery" start={2} /></p>
+          <h1><Words text="Gallery" /></h1>
           <p className="page-header__summary">This page collects selected project diagrams, bench results, code excerpts and team photos, with source notes and links to the related pages.</p>
           <div className="gallery-filter" role="group" aria-label="Filter the Gallery by set" style={{ visibility: ready ? 'visible' : 'hidden' }}>
             {[{ id: 'all', title: 'All' }, ...SETS].map((s) => (

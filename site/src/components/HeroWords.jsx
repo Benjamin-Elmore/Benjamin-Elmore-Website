@@ -15,6 +15,14 @@ export function Words({ text, start = 0, step = 1, joined = false }) {
 
 export const wordCount = (text) => text.split(' ').length;
 
+// Turns for a title block: the title words go first (one turn each), then the small lines follow in the order given,
+// at a quicker step. Returns the `start` of each small line; pass SMALL_STEP as their `step`.
+export const SMALL_STEP = 0.55;
+export function turns(titleWords, ...lines) {
+  let t = titleWords + 1;
+  return lines.map((line) => { const start = t; t += wordCount(line) * SMALL_STEP; return +start.toFixed(2); });
+}
+
 // Title block that slides away on scroll (site.css): sets --hero-p on the hero from 0 (top of the page) to 1 once
 // the page has scrolled a quarter of the hero height. The CSS slides the block off to the left and fades it.
 // Not run under reduced motion, where the block stays put.
