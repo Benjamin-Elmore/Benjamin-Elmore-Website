@@ -2303,6 +2303,33 @@ body { overflow-x: clip; }
   .hero__inner { animation: hero-in 0.9s ease-out both; }
 }
 
+/* Video hero: a lighter veil than the still heroes, so more of the footage shows. 0.6 black keeps white text at
+   4.5:1 or better over any frame. From 75em the text column ends by 68% of the width, so the veil thins out
+   to the right of it. */
+#main .hero > .hero__video ~ .hero__veil { background: rgba(0, 0, 0, 0.6); }
+@media (min-width: 75em) {
+  #main .hero > .hero__video ~ .hero__veil { background: linear-gradient(90deg, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.6) 68%, rgba(0, 0, 0, 0.2) 100%); }
+}
+
+/* Hero title words (.hero__word, ARC): each word rises out of its own line box, one after the other, then a
+   hairline draws in under the title. Plain text with no animation under reduced motion. */
+.hero__word { display: inline-block; }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes hero-word { from { opacity: 0; transform: translateY(0.45em); } to { opacity: 1; transform: none; } }
+  @keyframes hero-rule { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  .hero__word { animation: hero-word 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(0.25s + var(--i) * 0.09s); }
+  #main .hero h1.hero__title--motion::after {
+    display: block;
+    width: 100%;
+    height: 1px;
+    margin-top: var(--space-3);
+    background: rgba(255, 255, 255, 0.7);
+    content: "";
+    transform-origin: left;
+    animation: hero-rule 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.8s both;
+  }
+}
+
 /* ---------- Scroll reveal ----------
    site/src/reveal.js marks blocks below the first screen with data-rv="hide" after hydration; they rise 16px and
    fade in once as they enter view. Only for screens with motion allowed: print and reduced motion always show all. */
