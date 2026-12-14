@@ -23,7 +23,7 @@ export default function Arc() {
     <>
       <ReadingAids sections={SECTIONS} />
       <div className="page-header hero hero--still hero--wide" id="arc-render">
-        {/* Wide (2.4:1) render of the ARSENAL, shown whole with nothing over it; the title follows below it. */}
+        {/* Wide (2.4:1) render of the ARSENAL, shown whole; from 64em the title block is a label in its bottom right corner. */}
         <img className="hero__media" src={BASE + 'assets/photos/arsenal-dawn-of-man-wide-1920.jpg'}
           srcSet={`${BASE}assets/photos/arsenal-dawn-of-man-wide-960.jpg 960w, ${BASE}assets/photos/arsenal-dawn-of-man-wide-1920.jpg 1920w, ${BASE}assets/photos/arsenal-dawn-of-man-wide.jpg 3840w`}
           sizes="100vw" width="1920" height="800" decoding="async" fetchPriority="high"
