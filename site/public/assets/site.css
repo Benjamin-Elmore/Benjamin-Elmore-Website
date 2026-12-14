@@ -2776,6 +2776,8 @@ html[data-header-hidden] .page-progress { top: 0; }
 #main .hero--home .hero__inner > h1 { max-width: min(100%, 64rem); }
 @media (max-width: 44.99875em) {
   .hero-show__caption { top: var(--space-3); bottom: auto; padding-right: 0; }
+  /* Phones: the role lines end above the slideshow controls. */
+  #main .hero--home > .hero__inner { padding-bottom: calc(var(--tap) + var(--space-5)); }
 }
 
 /* Home profile facts in the site format (Ben, 2026-12-13): small uppercase mono labels, values in the body font,
