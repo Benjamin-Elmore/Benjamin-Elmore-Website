@@ -4,20 +4,17 @@ import BgVideo from '../components/BgVideo.jsx';
 import SlideList from '../components/SlideList.jsx';
 import ResumeLink, { HAS_RESUME } from '../components/ResumeLink.jsx';
 import HeroShow from '../components/HeroShow.jsx';
-import arcCommits from '../codeSnippets/arcCommits.js';
 
 // Hero phrase: the big line over the header slideshow. Draft (Ben to replace).
 const HERO_PHRASE = 'I write embedded C++ for robots.';
 
-// Header slideshow: team photos and the latest ARC commits (tools/commit_replay.py), in turn. The bench videos stay
-// on the ARC page only (Ben). The first slide must be a photo (it is the server-rendered header). ms = how long a
-// photo stays.
+// Header slideshow: CBU Robotics team photos only (Ben): Worlds, the full team, the leads. The first slide is the
+// server-rendered header. ms = how long a photo stays.
 const P = BASE + 'assets/photos/';
 const SLIDES = [
   { kind: 'photo', src: P + 'cbu-team.jpg', w: 2000, h: 857, pos: 'center 30%', caption: 'CBU1 at the 2026 VEX Robotics World Championship, St. Louis', ms: 6000 },
-  { kind: 'commit' },
   { kind: 'photo', src: P + 'cbu-club-2026.jpg', w: 2000, h: 857, pos: 'center 25%', caption: 'The full CBU Robotics team, November 2026', ms: 6000 },
-  { kind: 'commit' },
+  { kind: 'photo', src: P + 'cbu-members-sign.jpg', w: 1600, h: 1067, pos: 'center 30%', caption: 'CBU Robotics leads, November 2026', ms: 6000 },
 ];
 
 // HOME-1: the intro line under the profile photo, shown as static text (TypeLine.jsx is kept but unused).
@@ -41,7 +38,7 @@ export default function Home() {
   return (
     <>
       <div id="top" className="page-header hero hero--home">
-        <HeroShow slides={SLIDES} commits={arcCommits} buttonClassName="hero__toggle" />
+        <HeroShow slides={SLIDES} buttonClassName="hero__toggle" />
         <div className="hero__veil" aria-hidden="true" />
         <div className="hero__inner">
           <h1>
