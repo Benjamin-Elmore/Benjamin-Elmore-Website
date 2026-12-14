@@ -15,6 +15,8 @@ const SECTIONS = [
   { id: 'arc-contact-title', num: '04', label: 'Contact' },
 ];
 
+const TITLE = 'ARC: Firmware for the ARSENAL';
+
 // ARC page rebuilt from approved copy only (2026-12-12). Every line added needs Ben's approval first.
 export default function Arc() {
   return (
@@ -31,7 +33,7 @@ export default function Arc() {
         <div className="hero__inner">
           <p><Link className="back-link" to="/#work">← All work</Link></p>
           <p className="eyebrow">Project 01</p>
-          <h1>ARC: Firmware for the ARSENAL</h1>
+          <h1 className="hero__title--motion">{TITLE.split(' ').map((w, i) => <span key={i}>{i ? ' ' : ''}<span className="hero__word" style={{ '--i': i }}>{w}</span></span>)}</h1>
           <p className="page-header__meta">CBU1 VEX U Robotics · C++ · ESP32-S3 · ESP-IDF · FreeRTOS</p>
           <p className="page-header__summary">ARC (ARSENAL Runtime Code) is the C++ firmware for the ARSENAL, a custom sensor board built for the CBU1 VEX U team. It reads I²C sensors and sends their readings to the VEX V5 Brain over RS-485. ARC is built to be mutable: the team can add new sensors and change how each one behaves without rewriting the low-level firmware.</p>
           <p className="hero__jump"><a href="#arc-bench-video">See it running on the bench <span aria-hidden="true">↓</span></a></p>
