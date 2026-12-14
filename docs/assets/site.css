@@ -2346,7 +2346,7 @@ body { overflow-x: clip; }
   .page-progress {
     display: block;
     position: fixed;
-    top: 103px; /* no-JS fallback: sticky header height on phones, minus 2px; ReadingAids sets the real value */
+    top: var(--bar-top, 103px); /* fallback: sticky header height on phones, minus 2px; ReadingAids sets --bar-top */
     left: 0;
     z-index: 51; /* above the header (z-index 50), so its background never covers the bar */
     width: 100%;
@@ -2356,7 +2356,7 @@ body { overflow-x: clip; }
     transform-origin: left;
     pointer-events: none;
   }
-  @media (min-width: 45em) { .page-progress { top: 59px; } }
+  @media (min-width: 45em) { .page-progress { top: var(--bar-top, 59px); } }
   @supports (animation-timeline: scroll()) {
     @keyframes page-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
     .page-progress {
@@ -2718,3 +2718,9 @@ body { overflow-x: clip; }
   #main .section--intro .intro__head { grid-template-columns: minmax(0, 14rem) minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--space-7); }
   #main .section--intro .intro__text { grid-column: auto; }
 }
+/* ---------- Header: hides on scroll down, returns on scroll up (Header.jsx sets data-header-hidden) ----------
+   It slides up out of view; the reading progress bar moves to the top edge so it stays visible. */
+.site-header { transition: transform 250ms ease; }
+html[data-header-hidden] .site-header { transform: translateY(-100%); }
+html[data-header-hidden] .page-progress { top: 0; }
+@media (prefers-reduced-motion: reduce) { .site-header { transition: none; } }
