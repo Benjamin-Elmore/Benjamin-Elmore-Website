@@ -2325,6 +2325,8 @@ body { overflow-x: clip; }
 @media (prefers-reduced-motion: no-preference) {
   @keyframes hero-word { from { opacity: 0; transform: translateY(0.45em); } to { opacity: 1; transform: none; } }
   .hero__word { animation: hero-word 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(0.25s + var(--i) * 0.09s); }
+  /* A whole block that takes a turn like a word (CBU1 wordmark). */
+  .hero__rise { animation: hero-word 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(0.25s + var(--i) * 0.09s); }
   /* The eyebrow square comes in with its first word. */
   .eyebrow--words::before { animation: hero-word 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(0.25s + var(--i) * 0.09s); }
 }
@@ -2873,6 +2875,33 @@ html[data-header-hidden] .page-progress { top: 0; }
 .hero-lede > * { max-width: 44rem; margin-inline: 0; }
 #main .hero-lede .hero__jump { margin-top: 0; font-family: var(--font-mono); font-size: 0.8125rem; letter-spacing: 0.08em; text-transform: uppercase; }
 #main .hero-lede .hero__jump a { display: inline-flex; align-items: center; gap: 0.5em; min-height: var(--tap); text-decoration: underline; text-underline-offset: 0.25em; background-image: none; }
+/* Header text over media (CBU photo, MarketTesting code): the title block slides off to the left and fades as the
+   page scrolls, as on ARC (--hero-p from components/HeroWords.jsx). The block's own fade-in is off: its fill would
+   hold the block in place. The veil thins so the media shows. Keyboard focus inside brings the block back. */
+#main .hero--slide > .hero__inner {
+  animation: none;
+  opacity: calc(1 - var(--hero-p, 0));
+  transform: translate3d(calc(var(--hero-p, 0) * -28vw), 0, 0);
+  will-change: transform, opacity;
+}
+#main .hero--slide > .hero__inner:focus-within { opacity: 1; transform: none; }
+#main .hero--slide > .hero__veil { opacity: calc(1 - var(--hero-p, 0) * 0.55); }
+/* Photo header with the tag and credit as its own block (CBU): under the title block in the page column, and from
+   64em in the bottom right corner of the photo on a dark backing, as on ARC. It stays when the title slides away. */
+#main .hero--credit-corner { flex-direction: column; justify-content: flex-end; align-items: stretch; }
+#main .hero--credit-corner > .hero__inner { flex: none; }
+#main .hero--credit-corner > .hero__credit { flex: none; width: min(calc(100% - 2 * var(--gutter)), var(--page-max)); max-width: none; margin: var(--space-5) auto 0; }
+@media (min-width: 64em) {
+  #main .hero--credit-corner > .hero__credit {
+    position: absolute; z-index: 1; right: max(var(--space-4), 1.5vw); bottom: var(--space-4);
+    width: auto; max-width: min(27vw, 26rem); margin: 0;
+    padding: var(--space-2) var(--space-3);
+    background: rgba(0, 0, 0, 0.66); color: rgba(255, 255, 255, 0.9);
+    font-size: 0.75rem; line-height: 1.45;
+  }
+}
+/* Lead paragraph after a section title, then the rest of the section. */
+.case-study > .section-lead + * { margin-top: var(--space-6); }
 /* ARC summary: lead paragraph of the Overview section, across both columns. */
 .case-study > .arc-summary { max-width: 44rem; margin: var(--space-5) 0 0; font-size: 1.0625rem; }
 .arc-wide--overview > .arc-summary { grid-column: 1 / -1; }
