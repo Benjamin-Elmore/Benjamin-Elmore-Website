@@ -2316,9 +2316,17 @@ body { overflow-x: clip; }
 /* Hero title words (.hero__word, ARC): each word rises out of its own line box, one after the other.
    Plain text with no animation under reduced motion. */
 .hero__word { display: inline-block; }
+/* Words of a link (ARC back link): the space stays inside each word and each word carries the underline, so the
+   line under the link is unbroken. */
+.hero__word--joined { white-space: pre; }
+#main .hero .back-link--words { text-decoration: none; }
+#main .hero .back-link--words .hero__word { text-decoration: underline; text-underline-offset: 0.2em; }
+#main .hero .back-link--words:hover .hero__word { text-decoration-thickness: 2px; }
 @media (prefers-reduced-motion: no-preference) {
   @keyframes hero-word { from { opacity: 0; transform: translateY(0.45em); } to { opacity: 1; transform: none; } }
   .hero__word { animation: hero-word 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(0.25s + var(--i) * 0.09s); }
+  /* The eyebrow square comes in with its first word. */
+  .eyebrow--words::before { animation: hero-word 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(0.25s + var(--i) * 0.09s); }
 }
 
 /* ---------- Scroll reveal ----------
@@ -2774,6 +2782,16 @@ html[data-header-hidden] .page-progress { top: 0; }
 #main .hero--home > .hero__inner { padding-bottom: var(--space-6); }
 #main .hero--home > .hero__veil { background: linear-gradient(180deg, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.15) 22%, rgba(0, 0, 0, 0.2) 50%, rgba(0, 0, 0, 0.85) 80%, rgba(0, 0, 0, 0.92)); }
 #main .hero--home .hero__inner > h1 { max-width: min(100%, 64rem); }
+/* Home text block slides off to the left and fades as the page scrolls, as on the ARC page (--hero-p from
+   components/HeroWords.jsx). The block's own fade-in is off: its fill would hold the block in place. Keyboard focus
+   inside brings it back. The veil stays, because the slide caption and controls read against it. */
+#main .hero--home > .hero__inner {
+  animation: none;
+  opacity: calc(1 - var(--hero-p, 0));
+  transform: translate3d(calc(var(--hero-p, 0) * -28vw), 0, 0);
+  will-change: transform, opacity;
+}
+#main .hero--home > .hero__inner:focus-within { opacity: 1; transform: none; }
 @media (max-width: 44.99875em) {
   .hero-show__caption { top: var(--space-3); bottom: auto; padding-right: 0; }
   /* Phones: the role lines end above the slideshow controls. */
@@ -2814,6 +2832,8 @@ html[data-header-hidden] .page-progress { top: 0; }
 #main .hero--wide > .hero__veil { display: none; }
 #main .hero--wide > .hero__inner { flex: none; padding-top: var(--space-4); }
 #main .hero--wide h1 { max-width: 14ch; }
+/* Picture tag and credit. Below 64em: under the title, on black, in the page column. */
+#main .hero--wide > .hero__credit { flex: none; width: min(calc(100% - 2 * var(--gutter)), var(--page-max)); max-width: none; margin: var(--space-4) auto 0; }
 @media (min-width: 64em) {
   /* --pic-w: width of the picture as drawn. The block is placed and sized from it, so it keeps clear of the moon,
      the sun and the board at every window size, and stays on the picture when black bars show beside it. */
@@ -2836,6 +2856,16 @@ html[data-header-hidden] .page-progress { top: 0; }
   }
   /* Keyboard focus on the back link brings the block back, so focus is never on something unseen. */
   #main .hero--wide > .hero__inner:focus-within { opacity: 1; transform: none; }
+  /* From 64em: bottom right corner of the picture, on its own dark backing so it reads over the sky. It stays
+     when the title slides away. */
+  #main .hero--wide > .hero__credit {
+    position: absolute; z-index: 1; margin: 0;
+    right: calc((100vw - var(--pic-w)) / 2 + var(--pic-w) * 0.015); bottom: calc(var(--pic-w) * 0.0125);
+    width: auto; max-width: calc(var(--pic-w) * 0.27);
+    padding: var(--space-2) var(--space-3);
+    background: rgba(0, 0, 0, 0.66); color: rgba(255, 255, 255, 0.9);
+    font-size: 0.75rem; line-height: 1.45; text-align: left;
+  }
   #main .hero--wide .hero__inner > * { max-width: none; }
   #main .hero--wide .hero__inner > h1 { font-size: calc(var(--pic-w) * 0.04); }
 }
@@ -2843,7 +2873,6 @@ html[data-header-hidden] .page-progress { top: 0; }
 .hero-lede > * { max-width: 44rem; margin-inline: 0; }
 #main .hero-lede .hero__jump { margin-top: 0; font-family: var(--font-mono); font-size: 0.8125rem; letter-spacing: 0.08em; text-transform: uppercase; }
 #main .hero-lede .hero__jump a { display: inline-flex; align-items: center; gap: 0.5em; min-height: var(--tap); text-decoration: underline; text-underline-offset: 0.25em; background-image: none; }
-#main .hero-lede .hero__credit { margin-top: var(--space-2); color: var(--color-muted); font-size: 0.8125rem; }
 /* ARC summary: lead paragraph of the Overview section, across both columns. */
 .case-study > .arc-summary { max-width: 44rem; margin: var(--space-5) 0 0; font-size: 1.0625rem; }
 .arc-wide--overview > .arc-summary { grid-column: 1 / -1; }
