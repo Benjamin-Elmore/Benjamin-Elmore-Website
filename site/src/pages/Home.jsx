@@ -45,7 +45,7 @@ export default function Home() {
             <span className="hero__name">Benjamin Elmore</span>
             <span className="hero__phrase">{HERO_PHRASE}</span>
           </h1>
-          <p className="page-header__meta">Software Engineer <span aria-hidden="true">/</span> Computer Science Student</p>
+          <p className="page-header__meta">Vice President <span aria-hidden="true">/</span> Software Engineer <span aria-hidden="true">/</span> CBU Robotics<span className="hero__meta-line">Computer Science Student</span></p>
         </div>
       </div>
       <section id="profile" className="section section--intro page-wide" aria-labelledby="profile-title">
