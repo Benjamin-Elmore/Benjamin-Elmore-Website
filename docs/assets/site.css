@@ -2759,9 +2759,15 @@ html[data-header-hidden] .page-progress { top: 0; }
   .commit-replay { padding: var(--space-5) var(--gutter); }
   .commit-replay__code { font-size: 0.75rem; }
 }
-/* Home header: the name, phrase and role line sit at the top left of the header (Ben), not the bottom. */
-#main .hero--home { align-items: flex-start; }
-#main .hero--home > .hero__inner { padding-top: var(--space-6); }
+/* Home header: the name, phrase and role line sit at the bottom left (Ben, 2026-12-13), so the faces in the team
+   photos stay clear above them. The veil is light at the top and darkest at the bottom, under the text. */
+#main .hero--home { align-items: flex-end; }
+#main .hero--home > .hero__inner { padding-bottom: var(--space-6); }
+#main .hero--home > .hero__veil { background: linear-gradient(180deg, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.15) 22%, rgba(0, 0, 0, 0.2) 50%, rgba(0, 0, 0, 0.85) 80%, rgba(0, 0, 0, 0.92)); }
+#main .hero--home .hero__inner > h1 { max-width: min(100%, 64rem); }
+@media (max-width: 44.99875em) {
+  .hero-show__caption { top: var(--space-3); bottom: auto; padding-right: 0; }
+}
 
 /* Home profile facts in the site format (Ben, 2026-12-13): small uppercase mono labels, values in the body font,
    hairlines between rows like the Experience list. */
