@@ -2313,23 +2313,12 @@ body { overflow-x: clip; }
   #main .hero > .hero__video ~ .hero__veil { background: linear-gradient(90deg, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.6) 68%, rgba(0, 0, 0, 0.2) 100%); }
 }
 
-/* Hero title words (.hero__word, ARC): each word rises out of its own line box, one after the other, then a
-   hairline draws in under the title. Plain text with no animation under reduced motion. */
+/* Hero title words (.hero__word, ARC): each word rises out of its own line box, one after the other.
+   Plain text with no animation under reduced motion. */
 .hero__word { display: inline-block; }
 @media (prefers-reduced-motion: no-preference) {
   @keyframes hero-word { from { opacity: 0; transform: translateY(0.45em); } to { opacity: 1; transform: none; } }
-  @keyframes hero-rule { from { transform: scaleX(0); } to { transform: scaleX(1); } }
   .hero__word { animation: hero-word 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(0.25s + var(--i) * 0.09s); }
-  #main .hero h1.hero__title--motion::after {
-    display: block;
-    width: 100%;
-    height: 1px;
-    margin-top: var(--space-3);
-    background: rgba(255, 255, 255, 0.7);
-    content: "";
-    transform-origin: left;
-    animation: hero-rule 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.8s both;
-  }
 }
 
 /* ---------- Scroll reveal ----------
