@@ -1,9 +1,11 @@
+import { useRef } from 'react';
 import { Link } from 'react-router';
 import { BASE } from '../routes.js';
 import FigTag from '../components/FigTag.jsx';
 import ReadingAids from '../components/ReadingAids.jsx';
 import ContactSection from '../components/ContactSection.jsx';
 import CodeCollage from '../components/CodeCollage.jsx';
+import { Words, wordCount, turns, SMALL_STEP, useTitleSlide } from '../components/HeroWords.jsx';
 import mtSnippets, { commit as mtCommit } from '../codeSnippets/markettesting.js';
 
 const SECTIONS = [
@@ -11,23 +13,31 @@ const SECTIONS = [
   { id: 'mt-contact-title', num: '02', label: 'Contact' },
 ];
 
+const TITLE = 'MarketTesting';
+const BACK = '← All work';
+const EYEBROW = 'Project 02';
+const META = 'Developed November 2025 to April 2026 · Demonstration run November 2026';
+const [BACK_START, EYEBROW_START, META_START] = turns(wordCount(TITLE), BACK, EYEBROW, META);
+
 export default function MarketTesting() {
+  const heroRef = useRef(null);
+  useTitleSlide(heroRef);
   return (
     <>
       <ReadingAids sections={SECTIONS} />
-      <div className="page-header hero hero--code hero--fit">
+      <div className="page-header hero hero--code hero--fit hero--slide" ref={heroRef}>
         <CodeCollage snippets={mtSnippets} buttonClassName="hero__toggle" />
         <div className="hero__veil" aria-hidden="true" />
         <div className="hero__inner">
-          <p><Link className="back-link" to="/#work">← All work</Link></p>
-          <p className="eyebrow">Project 02</p>
-          <h1>MarketTesting</h1>
-          <p className="page-header__meta">Developed November 2025 to April 2026 · Demonstration run November 2026</p>
-          <p className="page-header__summary">MarketTesting is an independent machine learning project that covers the workflow from data to predictions: acquiring historical equity data, cleaning and scaling it, training an LSTM and recording its predictions in a structured table.</p>
+          <p><Link className="back-link back-link--words" to="/#work"><Words text={BACK} start={BACK_START} step={SMALL_STEP} joined /></Link></p>
+          <p className="eyebrow eyebrow--words" style={{ '--i': EYEBROW_START }}><Words text={EYEBROW} start={EYEBROW_START} step={SMALL_STEP} /></p>
+          <h1><Words text={TITLE} /></h1>
+          <p className="page-header__meta"><Words text={META} start={META_START} step={SMALL_STEP} /></p>
           <p className="hero__credit">Background: code from MarketTesting at <code>main</code> {mtCommit}.</p>        </div>
       </div>
       <section className="section case-study page-wide" aria-labelledby="mt-title">
         <h2 id="mt-title" className="section__title"><span aria-hidden="true">01 / </span>Project</h2>
+        <p className="arc-summary section-lead">MarketTesting is an independent machine learning project that covers the workflow from data to predictions: acquiring historical equity data, cleaning and scaling it, training an LSTM and recording its predictions in a structured table.</p>
         <div className="wide-grid wide-grid--blocks">
           <div>
             <figure className="photo-slot photo-slot--16x9" id="markettesting-table">
