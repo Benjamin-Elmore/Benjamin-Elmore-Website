@@ -2685,6 +2685,8 @@ body { overflow-x: clip; }
   text-transform: uppercase;
 }
 #main .hero--home .hero__phrase { display: block; }
+/* Second role line (Computer Science Student) on its own line under the first. */
+#main .hero--home .hero__meta-line { display: block; margin-top: var(--space-2); }
 @media (max-width: 44.99875em) {
   #main .hero--home { min-height: 34rem; }
   #main .hero--home > .hero__veil { background: rgba(0, 0, 0, 0.62); }
