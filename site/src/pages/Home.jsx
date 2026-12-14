@@ -5,8 +5,8 @@ import SlideList from '../components/SlideList.jsx';
 import ResumeLink, { HAS_RESUME } from '../components/ResumeLink.jsx';
 import HeroShow from '../components/HeroShow.jsx';
 
-// Hero phrase: the big line over the header slideshow. Draft (Ben to replace).
-const HERO_PHRASE = 'I write embedded C++ for robots.';
+// Hero phrase: the big line over the header slideshow (Ben, 2026-12-13).
+const HERO_PHRASE = 'Building software for real hardware';
 
 // Header slideshow: CBU Robotics team photos only (Ben): Worlds, the full team, the leads. The first slide is the
 // server-rendered header. ms = how long a photo stays.
