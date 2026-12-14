@@ -1,30 +1,43 @@
+import { useRef } from 'react';
 import { Link } from 'react-router';
 import { BASE } from '../routes.js';
 import FigTag from '../components/FigTag.jsx';
 import ReadingAids from '../components/ReadingAids.jsx';
 import ContactSection from '../components/ContactSection.jsx';
+import { Words, wordCount, turns, SMALL_STEP, useTitleSlide } from '../components/HeroWords.jsx';
 
 const SECTIONS = [
   { id: 'role-title', num: '01', label: 'Roles' },
   { id: 'cbu-contact-title', num: '02', label: 'Contact' },
 ];
 
+// Title block turns: the CBU1 wordmark rises first, then the title words, then the small lines.
+// The roles line keeps a no-break space before its dot, so the dot never starts a line.
+const TITLE = 'VEX U Robotics';
+const BACK = '← All experience';
+const SCHOOL = 'California Baptist University';
+const ROLES = 'Vice President, CBU Robotics\u00a0· Software Engineer, CBU1';
+const [BACK_START, SCHOOL_START, ROLES_START] = turns(wordCount(TITLE) + 1, BACK, SCHOOL, ROLES);
+
 export default function CbuRobotics() {
+  const heroRef = useRef(null);
+  useTitleSlide(heroRef);
   return (
     <>
       <ReadingAids sections={SECTIONS} />
-      <div className="page-header hero hero--still hero--fit" id="cbu-team">
+      <div className="page-header hero hero--still hero--fit hero--slide hero--credit-corner" id="cbu-team" ref={heroRef}>
         {/* Photo "cbu-team" (2026, St. Louis): 21:9 crop (2000x857) of Ben's Team-Photo-At-Worlds.jpg; the 15 MB original is kept outside the build, in the private notes folder. */}
         <img className="hero__media" src={BASE + 'assets/photos/cbu-team.jpg'} width="2000" height="857" decoding="async" fetchPriority="high" alt="Members of the CBU1 VEX U team posed in team polos at the 2026 VEX Robotics World Championship in St. Louis, with two of the team robots held up in the front row." />
         <div className="hero__veil" aria-hidden="true" />
         <div className="hero__inner">
-          <p><Link className="back-link" to="/#experience">← All experience</Link></p>
-          <div className="cbu-hero-logo"><img src={BASE + 'assets/photos/cbu1-logo-white-lg.png'} width="1600" height="460" decoding="async" fetchPriority="high" alt="CBU1" /></div>
-          <h1>VEX U Robotics</h1>
-          <p className="page-header__meta">California Baptist University</p>
-          <p className="page-header__meta page-header__roles">Vice President, CBU Robotics{' '}· Software Engineer, CBU1</p>
-          <p className="hero__credit"><FigTag id="CBU1-01" />Members of the CBU1 VEX U team at the 2026 VEX Robotics World Championship in St. Louis.</p>
+          <p><Link className="back-link back-link--words" to="/#experience"><Words text={BACK} start={BACK_START} step={SMALL_STEP} joined /></Link></p>
+          <div className="cbu-hero-logo hero__rise" style={{ '--i': 0 }}><img src={BASE + 'assets/photos/cbu1-logo-white-lg.png'} width="1600" height="460" decoding="async" fetchPriority="high" alt="CBU1" /></div>
+          <h1><Words text={TITLE} start={1} /></h1>
+          <p className="page-header__meta"><Words text={SCHOOL} start={SCHOOL_START} step={SMALL_STEP} /></p>
+          <p className="page-header__meta page-header__roles"><Words text={ROLES} start={ROLES_START} step={SMALL_STEP} /></p>
         </div>
+        {/* Photo tag and credit: bottom right corner of the photo from 64em, under the title block below that. */}
+        <p className="hero__credit"><FigTag id="CBU1-01" />Members of the CBU1 VEX U team at the 2026 VEX Robotics World Championship in St. Louis.</p>
       </div>
       <section className="section case-study section--page page-wide" aria-labelledby="role-title">
         <h2 id="role-title" className="section__title"><span aria-hidden="true">01 / </span>Roles</h2>

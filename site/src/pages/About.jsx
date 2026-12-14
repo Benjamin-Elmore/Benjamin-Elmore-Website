@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import ReadingAids from '../components/ReadingAids.jsx';
 import ContactSection from '../components/ContactSection.jsx';
+import { Words, wordCount, turns, SMALL_STEP } from '../components/HeroWords.jsx';
 
 const SECTIONS = [
   { id: 'bio-title', num: '01', label: 'Bio' },
@@ -8,15 +9,20 @@ const SECTIONS = [
   { id: 'about-contact-title', num: '03', label: 'Contact' },
 ];
 
+const TITLE = 'About';
+const BACK = '← Home';
+const EYEBROW = 'Profile';
+const [BACK_START, EYEBROW_START] = turns(wordCount(TITLE), BACK, EYEBROW);
+
 export default function About() {
   return (
     <>
       <ReadingAids sections={SECTIONS} />
       <div className="page-header hero hero--plain hero--fit">
         <div className="hero__inner">
-          <p><Link className="back-link" to="/">← Home</Link></p>
-          <p className="eyebrow">Profile</p>
-          <h1>About</h1>
+          <p><Link className="back-link back-link--words" to="/"><Words text={BACK} start={BACK_START} step={SMALL_STEP} joined /></Link></p>
+          <p className="eyebrow eyebrow--words" style={{ '--i': EYEBROW_START }}><Words text={EYEBROW} start={EYEBROW_START} step={SMALL_STEP} /></p>
+          <h1><Words text={TITLE} /></h1>
         </div>
       </div>
       <section className="section case-study section--page page-wide" aria-labelledby="bio-title">

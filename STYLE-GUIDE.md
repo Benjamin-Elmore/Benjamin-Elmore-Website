@@ -1,125 +1,166 @@
 # Site style guide
 
-The ARC page is the reference. Every other page follows the rules here. Values are the ones in `site/public/assets/site.css`; sizes in px are what a 1440px-wide window shows.
+**The ARC page is the style guide.** Every page on the site is formatted the way ARC is. When this file and the live ARC page disagree, ARC wins and this file gets fixed.
 
-## 1. Principles
+- Reference page: https://benjaminelmore.dev/ARC/ (`site/src/pages/Arc.jsx`)
+- Styles: `site/public/assets/site.css`
+- Pictures in this guide: `style-guide/`. Screenshots are the real ARC page at 1440px wide; blue numbers and boxes are notes, not part of the design.
 
-- Dark only: black page, white text. No light theme.
-- The picture or the work leads. Text sits on it lightly and gets out of the way.
-- Square corners everywhere (`--radius: 0`). Thin 1px rules, no boxes or shadows.
-- Two type voices: Helvetica for reading, Red Hat Mono in small uppercase for labels.
-- Motion is short and happens once. Nothing loops except media the reader can pause.
-- Every moving thing has a still version for reduced motion and for no JavaScript.
+## 1. The look in one screen
+
+![ARC header with numbered parts](style-guide/01-header-desktop.jpg)
+
+| # | Part | Format |
+|---|---|---|
+| 1 | Site header | Sticky, 61px, black at 85%, 1px rule below. Name in Helvetica bold uppercase, nav in mono 12px uppercase. Hides on scroll down, returns on scroll up. |
+| 2 | Back link | Mono 14px, weight 600, underlined. Subpages only. |
+| 3 | Eyebrow | Mono 12px, weight 600, uppercase, small white square in front. |
+| 4 | Page title | Helvetica, regular weight, uppercase, two lines at most. |
+| 5 | Meta line | Mono 11px uppercase, items split by " · ". |
+| 6 | Picture credit | Figure tag, 1px rule, one sentence. Bottom right corner of the picture on a dark backing. |
+| 7 | Jump link | Mono 13px uppercase, underlined. Under the header, never on the picture. |
+
+Rules that hold everywhere:
+
+- Dark only: black page, white text, no accent color.
+- Square corners, 1px rules, no shadows, no boxes around text.
+- Two voices: Helvetica for reading, Red Hat Mono small uppercase for labels.
+- The picture or the work leads; text sits on it lightly and gets out of the way.
 
 ## 2. Color
 
-| Token | Value | Use |
-|---|---|---|
-| `--color-bg` | `#000000` | Page background |
-| `--color-surface` | `#0d0d0d` | Raised blocks |
-| `--color-text` | `#ffffff` | Body text, titles |
-| `--color-muted` | `#bdb9b1` | Captions, section numbers, secondary lines |
-| `--color-border` | `#575550` | 1px rules and tag outlines |
-| `--color-code-bg` | `#161616` | Code blocks |
-| `--color-accent`, `--color-focus` | `#ffffff` | Links, focus rings |
+![Color swatches](style-guide/10-color.png)
 
-- No accent color. Emphasis comes from size, weight and position.
-- Text over a picture is always `#fff` over a veil of at least 0.6 black (4.5:1 for small text).
+- Emphasis comes from size and position, not color.
+- Text on a picture is always white over a veil of at least 0.6 black.
 
 ## 3. Type
 
-| Role | Font | Size | Weight | Case and spacing |
-|---|---|---|---|---|
-| Page title (h1) | `--font-display` (Helvetica display stack) | `clamp(2.75rem, 9vw, 5.5rem)`; on a whole-picture header 4% of the picture width | 400 | Uppercase, -0.02em, line height 1.02 |
-| Section title (h2) | `--font-display` | up to 64px | 400 | Uppercase, -0.01em |
-| Section number ("01 /") | `--font-mono` | 11px | 400 | Uppercase, 0.14em, muted |
-| Sub-heading (h3) | `--font-sans` | 22px | 600 | Sentence case |
-| Lead paragraph | `--font-sans` | 17px | 400 | Line height 1.6 |
-| Body and lists | `--font-sans` | 16px | 400 | Line height 1.6 |
-| Eyebrow ("Project 01") | `--font-mono` | 12px | 600 | Uppercase, 0.12em, small white square in front |
-| Meta line (tech list, roles) | `--font-mono` | 11px | 400 | Uppercase, 0.14em, items split by " · " or " / " |
-| Nav links | `--font-mono` | 12px | 400 | Uppercase, 0.12em |
-| Back link, jump link | `--font-mono` | 13-14px | 400-600 | Underlined |
-| Figure caption | `--font-sans` | 14px | 400 | Muted |
-| Figure tag (ARC-05) | `--font-mono` | 11px | 400 | 0.08em, 1px rule on its right |
-| Tags | `--font-mono` | 11px | 400 | Uppercase, 0.1em, 1px outline |
+![Type roles with sizes](style-guide/11-type.png)
 
 - Titles are regular weight, never bold. Size carries them.
-- Running text stays within `--measure` (44rem).
+- Sentence case for sub-headings and running text. Uppercase only for titles and mono labels.
+- Running text stays within 44rem.
 
-## 4. Layout
+## 4. Spacing and page column
 
-- Page column: `--page-max` 72rem, centered, `--gutter` 16px on phones.
-- Header: sticky, 61px, 1px rule below. Hides on scroll down, returns on scroll up.
-- Sections: 1px top rule, `clamp(2rem, 5vw, 4rem)` space above and below, title as "NN / TITLE".
-- From 60em a section uses the whole column (`page-wide`): text on the left, parallel content in two equal columns.
-- Spacing steps: `--space-1` 0.25rem, `-2` 0.5, `-3` 0.75, `-4` 1, `-5` 1.5, `-6` 2, `-7` 3, `-8` 4.5rem. Use these, not one-off values.
-- Tap targets are at least 44px (`--tap`).
+![Spacing scale and page column](style-guide/12-spacing.png)
 
-## 5. Page header (hero)
+- Use the spacing steps, not one-off values.
+- Content lines up on the page column edges: header name, section titles, text and footer share the same left edge.
 
-Every page opens with a full-bleed header: edge to edge, black behind, 1px rule at the bottom.
+## 5. Page header
+
+![Header layout with measurements](style-guide/13-header-layout.png)
+
+Title block order, top to bottom: back link, eyebrow, title, meta line.
+
+- The picture is shown whole at its own shape. It is never cropped to fit text.
+- The title block sits where the picture is quiet (top left on ARC) and is sized from the picture width, so it keeps clear of the subject at every window size.
+- The veil covers only the corner under the text.
+- Summaries and jump links go under the header. A summary becomes the lead paragraph of the first section (`section-lead`).
+- A header photo that is cropped to fill (CBU Robotics) carries its tag and credit the same way: bottom right corner, dark backing (`hero--credit-corner`).
+
+On narrower windows the picture is too short to carry text, so the block moves under it:
+
+| 800px wide | Phone (390px) |
+|---|---|
+| ![Header at 800px](style-guide/03-header-narrow.jpg) | ![Header on a phone](style-guide/04-header-phone.jpg) |
+
+Header kinds for pages without a wide picture (same title block, same order):
 
 | Kind | Class | Used for |
 |---|---|---|
-| Whole picture | `hero--still hero--wide` | ARC. A wide (2.4:1) picture shown whole, never cropped. |
-| Slideshow | `hero--home` | Home. Photos cross-fade, with pause and arrows. |
-| Photo | `hero--still` | CBU Robotics. Photo behind the title under a veil. |
-| Code | `hero--code` | MarketTesting. Real code typed behind the title. |
-| Plain | `hero--plain` | Pages with no media. |
+| Whole picture | `hero--still hero--wide` | ARC |
+| Slideshow | `hero--home` | Home |
+| Photo under a veil | `hero--still` | CBU Robotics |
+| Code typed behind the title | `hero--code` | MarketTesting |
+| Plain | `hero--plain` | Pages with no media |
 
-Order of the title block, top to bottom:
+## 6. Sections
 
-1. Back link ("← All work"), subpages only
-2. Eyebrow
-3. Title
-4. Meta line
+![Section layout with measurements](style-guide/14-section-layout.png)
 
-Rules:
+The same thing on the page:
 
-- On a whole-picture header the title block lies on the picture, top left, sized from the picture width so it never covers the subject. The veil covers only that corner.
-- Below 64em the picture is too short for text, so the title block goes under it on black.
-- The picture credit (figure tag plus one line) sits in the bottom right corner of the picture on its own 0.66 black backing.
-- Anything longer than the meta line (summary, jump links) goes under the header, not on the picture.
+![ARC Overview section with numbered parts](style-guide/05-section.jpg)
 
-## 6. Motion
-
-| Motion | Where | Values |
+| # | Part | Format |
 |---|---|---|
-| Words rise in | Header text on ARC and Home | Each word: 0.7s, rises 0.45em and fades in, `cubic-bezier(0.2, 0.7, 0.2, 1)`. Title words first, 90ms apart from 0.25s. Then the small lines in reading order, 50ms apart. |
-| Title slides away | Header text on ARC (from 64em) and Home | Tied to scroll. Over the first quarter of the header height the block moves 28vw left and fades to 0. The picture stays. |
-| Pieces come in | Everything below the header, every page | Each piece (title, paragraph, list item, figure, row) rises 16px and fades in over 600ms as it enters view, once. Pieces entering together follow 70ms apart, in reading order. |
-| Link underline | All links | 2px line slides in from the left on hover and focus. |
-| Header hide | Sticky header | 250ms slide. |
+| 1 | Section number | "01 /" in mono 11px, muted, on the title baseline. |
+| 2 | Section title | Helvetica regular, uppercase, 64px at 1440. |
+| 3 | Lead paragraph | 17px, up to 44rem wide, first thing in the section. |
+| 4 | Figure | On black, left column. |
+| 5 | Tag and caption | Tag, 1px rule, one sentence, 12px under the figure. |
+| 6 | List | 16px, disc bullets, 8px between items, right column. |
 
-Rules:
+Sub-blocks inside a section:
 
-- Code: `components/HeroWords.jsx` (`Words`, `useTitleSlide`) and `src/reveal.js`. Use these; do not write a new animation per page.
-- Reduced motion: no rise, no slide, no reveal. Everything is simply there.
-- No JavaScript: the built HTML shows everything.
-- Keyboard focus inside a block that has slid away brings it back.
+![Sub-blocks with numbered parts](style-guide/06-sub-blocks.jpg)
+
+| # | Part | Format |
+|---|---|---|
+| 1 | Sub-heading | Helvetica 22px, weight 600, sentence case, 16px above the list. |
+| 2 | Bullets | Short, one idea each. Bullets, not paragraphs. |
+| 3 | Inline code | Mono 14px on `#161616`. Real class and function names only. |
+| 4 | Second column | Blocks pair up in two equal columns with a 48px gap. |
+
+## 7. Parts
+
+![Figure, video, stat strip, chips, links and page end](style-guide/15-parts.png)
+
+Stats and video on the page:
+
+![Stat strip and video figure with numbered parts](style-guide/07-stats-and-video.jpg)
+
+| # | Part | Format |
+|---|---|---|
+| 1 | Stat strip | Mono numerals, small uppercase label under each, 1px rules above and below. |
+| 2 | Video figure | 16:9, poster first, muted. |
+| 3 | Pause button | 44px round, bottom right of the video. |
+| 4 | Tag and caption | Same as every other figure. |
+
+How every subpage ends:
+
+![Contact section, next project link and footer](style-guide/08-page-end.jpg)
+
+| # | Part | Format |
+|---|---|---|
+| 1 | Contact section | Last numbered section. |
+| 2 | Contact links | Email, LinkedIn, GitHub, Resume. |
+| 3 | Next project | Mono link with an arrow, between two rules. |
+| 4 | Footer | Mono small uppercase, muted. |
+
+## 8. Motion
+
+![Timing of the three motions](style-guide/16-motion.png)
+
+The title block part-way through sliding away:
+
+![ARC header while scrolling](style-guide/02-header-scrolling.jpg)
+
+- Header words: `Words` in `site/src/components/HeroWords.jsx`.
+- Slide away: `useTitleSlide` in the same file plus the `hero--slide` class. Use it whenever header text sits on a picture, photo or code.
+- Pieces: `site/src/reveal.js`, runs on every page with no setup.
+- Do not write a new animation per page. Reuse these three.
 - Pieces already on the first screen are never hidden.
-- Never animate layout (width, height, margins). Only `opacity` and `transform`.
+- Keyboard focus inside a block that has slid away brings it back.
 
-## 7. Figures
-
-- Every picture, diagram and video on a page carries a tag (ARC-01, CBU1-02, MT-01) that links to the same item in the Gallery.
-- Caption: tag, 1px rule, one plain sentence saying what the figure shows.
-- Diagrams use the PlantUML look: black background, white outlines, component icons.
-- Videos: poster first, muted, with a pause button. No autoplay with sound.
-- Photos are tagged by a credit line when they sit in a header.
-
-## 8. Writing
+## 9. Writing
 
 - First person, plain words. No third-person lines about Ben outside labels.
-- No accents ("Resume"), and avoid `'s` possessives in new copy.
+- Bullets over paragraphs. One lead paragraph per section at most.
+- No accents ("Resume"). Avoid `'s` possessives in new copy.
 - Facts only from the project repos and Ben's notes. No invented numbers.
 - Headings Ben chose stay as written.
 
-## 9. Applying this to a page
+## 10. Checklist for a page
 
-1. Pick the header kind from section 5 and keep the title block order.
-2. Wrap header text in `Words` so it rises in; add `useTitleSlide` if text sits on a picture.
-3. Number the sections "01 / TITLE" and use `page-wide` from 60em.
-4. Tag every figure and add it to the Gallery.
-5. Run `python tools/check_site.py` and `node tools/clickthrough.mjs` before a pull request.
+1. Full-bleed header with the title block in order: back link, eyebrow, title, meta line.
+2. Header text wrapped in `Words`; `useTitleSlide` if the text sits on a picture.
+3. Any header picture has a tagged credit, in the picture corner when the picture is shown whole.
+4. Sections numbered "01 / TITLE", full column from 960px, lead paragraph first.
+5. Sub-blocks are a 22px sub-heading plus bullets, paired in two columns.
+6. Every figure has a tag and a one-sentence caption, and is in the Gallery.
+7. Page ends with Contact, next project link, footer.
+8. `python tools/check_site.py` and `node tools/clickthrough.mjs` pass.
