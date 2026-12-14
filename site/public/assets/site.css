@@ -2740,3 +2740,46 @@ body { overflow-x: clip; }
 html[data-header-hidden] .site-header { transform: translateY(-100%); }
 html[data-header-hidden] .page-progress { top: 0; }
 @media (prefers-reduced-motion: reduce) { .site-header { transition: none; } }
+/* Commit replay, full width (Ben, 2026-12-13): only the code changes, large, across the whole header, no title,
+   file name or frame. Starts below the slide caption and runs on the page column edges. */
+.commit-replay {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: auto;
+  padding: calc(var(--space-7) + var(--space-4)) max(var(--gutter), calc((100% - var(--page-max)) / 2)) var(--space-5);
+  background: none;
+  border: 0;
+  overflow: hidden;
+}
+.commit-replay__code { margin: 0; font-size: clamp(0.8125rem, 1.45vw, 1.375rem); line-height: 1.5; color: #e2e2e2; }
+.commit-replay .cr-line { min-height: 1.5em; }
+@media (max-width: 44.99875em) {
+  .commit-replay { padding: var(--space-5) var(--gutter); }
+  .commit-replay__code { font-size: 0.75rem; }
+}
+/* Home header: the name, phrase and role line sit at the top left of the header (Ben), not the bottom. */
+#main .hero--home { align-items: flex-start; }
+#main .hero--home > .hero__inner { padding-top: var(--space-6); }
+
+/* Home profile facts in the site format (Ben, 2026-12-13): small uppercase mono labels, values in the body font,
+   hairlines between rows like the Experience list. */
+.intro__facts { margin: 0; border-top: 1px solid var(--color-border); }
+.intro__facts > div {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+.intro__facts dt {
+  padding-top: 0.2em;
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.intro__facts dd { margin: 0; font-size: 1rem; line-height: 1.5; text-wrap: pretty; }
+@media (max-width: 30em) { .intro__facts > div { grid-template-columns: 6rem minmax(0, 1fr); } }

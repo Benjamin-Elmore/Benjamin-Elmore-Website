@@ -102,10 +102,12 @@ export default function HeroShow({ slides, commits, className = '', buttonClassN
             </div>
           );
         })}
-        <p className="hero-show__caption" style={{ transitionDuration: FADE + 'ms' }}>
-          <span className="hero-show__count">{String(idx + 1).padStart(2, '0')} / {String(slides.length).padStart(2, '0')}</span>
-          {current.kind === 'commit' ? 'Latest ARC commits, replayed' : current.caption}
-        </p>
+        {current.kind !== 'commit' && (
+          <p className="hero-show__caption" style={{ transitionDuration: FADE + 'ms' }}>
+            <span className="hero-show__count">{String(idx + 1).padStart(2, '0')} / {String(slides.length).padStart(2, '0')}</span>
+            {current.caption}
+          </p>
+        )}
       </div>
       <button type="button" hidden={!started || reduce} className={'bgvideo-toggle ' + buttonClassName} onClick={toggle} aria-label={label} title={label}>
         <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
