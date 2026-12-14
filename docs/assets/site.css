@@ -2800,3 +2800,30 @@ html[data-header-hidden] .page-progress { top: 0; }
 }
 .intro__facts dd { margin: 0; font-size: 1rem; line-height: 1.5; text-wrap: pretty; }
 @media (max-width: 30em) { .intro__facts > div { grid-template-columns: 6rem minmax(0, 1fr); } }
+
+/* ---------- Wide hero (ARC): a 2.4:1 render shown whole ----------
+   From 64em the hero takes the picture ratio, so nothing is cropped, and the title block sits in the open sky at the
+   top left, clear of the board, sun and moon in the middle. The veil darkens only that corner. Below 64em the band
+   is too short to hold text, so the picture is a band on top and the title follows on black. The summary, jump link
+   and picture credit sit under the hero in .hero-lede at every width. */
+#main .hero--wide { display: block; min-height: 0; padding-block: 0 var(--space-5); }
+#main .hero--wide > .hero__media { position: static; display: block; height: auto; aspect-ratio: 2.4 / 1; }
+#main .hero--wide > .hero__veil { display: none; }
+#main .hero--wide > .hero__inner { padding-top: var(--space-4); }
+#main .hero--wide h1 { max-width: 14ch; }
+@media (min-width: 64em) {
+  #main .hero--wide { display: flex; align-items: flex-start; aspect-ratio: 2.4 / 1; padding-block: clamp(var(--space-5), 4vw, var(--space-7)) 0; }
+  #main .hero--wide > .hero__media { position: absolute; height: 100%; aspect-ratio: auto; }
+  #main .hero--wide > .hero__veil { display: block; background: linear-gradient(90deg, rgba(0, 0, 0, 0.6) 0%, rgba(0, 0, 0, 0.5) 30%, rgba(0, 0, 0, 0) 52%); }
+  #main .hero--wide > .hero__inner { padding-top: 0; }
+  #main .hero--wide .hero__inner > * { max-width: min(30rem, 34vw); }
+  #main .hero--wide h1 { font-size: clamp(2.5rem, 3.4vw, 4rem); }
+}
+.hero-lede { padding-block: var(--space-5) var(--space-2); }
+.hero-lede > * { max-width: 44rem; margin-inline: 0; }
+.hero-lede__summary { margin: 0; font-size: 1.0625rem; }
+#main .hero-lede .hero__jump { margin-top: var(--space-3); font-family: var(--font-mono); font-size: 0.8125rem; letter-spacing: 0.08em; text-transform: uppercase; }
+#main .hero-lede .hero__jump a { display: inline-flex; align-items: center; gap: 0.5em; min-height: var(--tap); text-decoration: underline; text-underline-offset: 0.25em; background-image: none; }
+#main .hero-lede .hero__credit { margin-top: var(--space-2); color: var(--color-muted); font-size: 0.8125rem; }
+/* Two bench videos stacked in one column. */
+.arc-bench__videos > .figure--video + .figure--video { margin-top: var(--space-5); }
