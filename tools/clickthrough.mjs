@@ -389,13 +389,15 @@ async function main() {
     for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) await tab.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mousePressed' ? 1 : 0, clickCount: 1 });
   };
   const playing = (sel) => `(()=>{const v=document.querySelector(${JSON.stringify(sel)});const b=v&&v.parentElement.querySelector('.bgvideo-toggle');return !!v&&!v.paused&&v.readyState>=2&&v.currentTime>0.3&&!v.error&&!!b&&!b.hidden})()`;
-  await step('K14 Home video plays; mouse to ARC, hero video plays; Back, Home video plays', async () => {
+  await step('K14 Home video plays; mouse to ARC, bench video plays; Back, Home video plays', async () => {
     await tab.goto(url(''), SETTLE);
     await tab.eval("document.querySelector('.featured').scrollIntoView({block:'center',behavior:'instant'})");
     await tab.until(playing('.featured__video'), 'Home video playing');
     await mouseClick("[...document.querySelectorAll('a.featured__cta')][0]");
     await tab.until(`location.pathname===${JSON.stringify(BASE + 'ARC/')}`, 'ARC');
-    await tab.until(playing('.hero__video'), 'ARC hero video playing');
+    await tab.until("!!document.querySelector('#arc-plugin-video')", 'ARC bench video figure');
+    await tab.eval("document.querySelector('#arc-plugin-video').scrollIntoView({block:'center',behavior:'instant'})");
+    await tab.until(playing('#arc-plugin-video .figure-video__video'), 'ARC bench video playing');
     await tab.eval('history.back()');
     await tab.until(`location.pathname===${JSON.stringify(BASE)}`, 'back home');
     await tab.eval("document.querySelector('.featured').scrollIntoView({block:'center',behavior:'instant'})");

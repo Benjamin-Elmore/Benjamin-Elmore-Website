@@ -22,22 +22,25 @@ export default function Arc() {
   return (
     <>
       <ReadingAids sections={SECTIONS} />
-      <div className="page-header hero">
-        {/* Hero loop: 15.0-18.9 s of arc-dual-otos-plugin-and-sensor-moves.mp4 (whole V5 Brain in frame, no hands),
-            stabilized, end crossfaded into the start; WebM (VP9). Browsers without VP9 get the full MP4. */}
-        <BgVideo className="hero__video" sources={[
-          { src: BASE + 'assets/videos/arc-hero-loop.webm', type: 'video/webm' },
-          { src: BASE + 'assets/videos/arc-dual-otos-plugin-and-sensor-moves-web.mp4', type: 'video/mp4' },
-        ]} poster={BASE + 'assets/videos/arc-hero-loop-poster.jpg'} buttonClassName="hero__toggle" />
+      <div className="page-header hero hero--still hero--wide" id="arc-render">
+        {/* Wide (2.4:1) render of the ARSENAL. From 64em the title sits in the open sky at the top left, clear of the
+            board, sun and moon; below that the picture is a band above the text. */}
+        <img className="hero__media" src={BASE + 'assets/photos/arsenal-dawn-of-man-wide-1920.jpg'}
+          srcSet={`${BASE}assets/photos/arsenal-dawn-of-man-wide-960.jpg 960w, ${BASE}assets/photos/arsenal-dawn-of-man-wide-1920.jpg 1920w, ${BASE}assets/photos/arsenal-dawn-of-man-wide.jpg 3840w`}
+          sizes="100vw" width="1920" height="800" decoding="async" fetchPriority="high"
+          alt="Render of the ARSENAL board seen from one end, dark against an orange sky, with the sun rising over two of its ports and a crescent moon above." />
         <div className="hero__veil" aria-hidden="true" />
         <div className="hero__inner">
           <p><Link className="back-link" to="/#work">← All work</Link></p>
           <p className="eyebrow">Project 01</p>
           <h1 className="hero__title--motion">{TITLE.split(' ').map((w, i) => <span key={i}>{i ? ' ' : ''}<span className="hero__word" style={{ '--i': i }}>{w}</span></span>)}</h1>
           <p className="page-header__meta">CBU1 VEX U Robotics · C++ · ESP32-S3 · ESP-IDF · FreeRTOS</p>
-          <p className="page-header__summary">ARC (ARSENAL Runtime Code) is the C++ firmware for the ARSENAL, a custom sensor board built for the CBU1 VEX U team. It reads I²C sensors and sends their readings to the VEX V5 Brain over RS-485. ARC is built to be mutable: the team can add new sensors and change how each one behaves without rewriting the low-level firmware.</p>
-          <p className="hero__jump"><a href="#arc-bench-video">See it running on the bench <span aria-hidden="true">↓</span></a></p>
         </div>
+      </div>
+      <div className="hero-lede">
+        <p className="hero-lede__summary">ARC (ARSENAL Runtime Code) is the C++ firmware for the ARSENAL, a custom sensor board built for the CBU1 VEX U team. It reads I²C sensors and sends their readings to the VEX V5 Brain over RS-485. ARC is built to be mutable: the team can add new sensors and change how each one behaves without rewriting the low-level firmware.</p>
+        <p className="hero__jump"><a href="#arc-bench-video">See it running on the bench <span aria-hidden="true">↓</span></a></p>
+        <p className="hero__credit"><FigTag id="ARC-05" />Render of the ARSENAL board, after the sunrise shot that opens 2001: A Space Odyssey.</p>
       </div>
       <section className="section case-study page-wide arc-wide--overview" aria-labelledby="arc-title">
         <h2 id="arc-title" className="section__title"><span aria-hidden="true">01 / </span>Overview</h2>
@@ -153,12 +156,20 @@ export default function Arc() {
               </ul>
               <StatStrip stats={arcStats} />
             </div>
-            <figure className="figure figure--video" id="arc-bench-video">
-              <div className="figure-video">
-                <BgVideo className="figure-video__video" src={BASE + 'assets/videos/arc-dual-otos-screen-closeup-web.mp4'} poster={BASE + 'assets/videos/arc-dual-otos-screen-closeup-board.jpg'} buttonClassName="figure-video__toggle" />
-              </div>
-              <figcaption className="figure__caption"><FigTag id="ARC-03" />The V5 Brain test program reading two optical sensors through ARC, on multiplexer channels 0 and 7, at about 110 reads per second. Each reply is checked for its start and end markers and its checksum.</figcaption>
-            </figure>
+            <div className="arc-bench__videos">
+              <figure className="figure figure--video" id="arc-bench-video">
+                <div className="figure-video">
+                  <BgVideo className="figure-video__video" src={BASE + 'assets/videos/arc-dual-otos-screen-closeup-web.mp4'} poster={BASE + 'assets/videos/arc-dual-otos-screen-closeup-board.jpg'} buttonClassName="figure-video__toggle" />
+                </div>
+                <figcaption className="figure__caption"><FigTag id="ARC-03" />The V5 Brain test program reading two optical sensors through ARC, on multiplexer channels 0 and 7, at about 110 reads per second. Each reply is checked for its start and end markers and its checksum.</figcaption>
+              </figure>
+              <figure className="figure figure--video" id="arc-plugin-video">
+                <div className="figure-video">
+                  <BgVideo className="figure-video__video" src={BASE + 'assets/videos/arc-dual-otos-plugin-and-sensor-moves-web.mp4'} poster={BASE + 'assets/videos/arc-hero-loop-poster.jpg'} buttonClassName="figure-video__toggle" />
+                </div>
+                <figcaption className="figure__caption"><FigTag id="ARC-04" />The full bench run: the ARSENAL is plugged in, then the two optical sensors are moved while the V5 Brain shows their readings.</figcaption>
+              </figure>
+            </div>
             <div className="arc-sub">
               <h3>Optical sensor pipeline</h3>
               <ul>
