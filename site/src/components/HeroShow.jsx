@@ -6,8 +6,8 @@ import CommitReplay from './CommitReplay.jsx';
 //          | { kind: 'video', sources: [{ src, type }], poster, caption, ms }
 //          | { kind: 'commit', caption }]  (each commit slide shows the next commit from `commits`)
 // The server renders the first slide only (a photo), so the page is complete before hydration. The show starts in
-// an effect; it has a pause button (WCAG 2.2.2), stops while off screen or in a background tab, and under reduced
-// motion stays on the first slide.
+// an effect; it has previous and next arrows and a pause button (WCAG 2.2.2), stops while off screen or in a
+// background tab, and under reduced motion stays on the first slide until an arrow is clicked.
 const FADE = 900;
 
 export default function HeroShow({ slides, commits, className = '', buttonClassName = '' }) {
@@ -30,6 +30,11 @@ export default function HeroShow({ slides, commits, className = '', buttonClassN
       return { idx: n, round: n === 0 ? p.round + 1 : p.round };
     });
   }, [slides.length]);
+  const prev = () => {
+    setPos((p) => (p.idx === 0
+      ? { idx: slides.length - 1, round: Math.max(p.round - 1, 0) }
+      : { idx: p.idx - 1, round: p.round }));
+  };
 
   useEffect(() => {
     const r = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -109,13 +114,25 @@ export default function HeroShow({ slides, commits, className = '', buttonClassN
           </p>
         )}
       </div>
-      <button type="button" hidden={!started || reduce} className={'bgvideo-toggle ' + buttonClassName} onClick={toggle} aria-label={label} title={label}>
-        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
-          {playing
-            ? <path d="M4 2h3v12H4zM9 2h3v12H9z" fill="currentColor" />
-            : <path d="M4 2l10 6-10 6z" fill="currentColor" />}
-        </svg>
-      </button>
+      <div hidden={!started} className={'hero-show__controls ' + buttonClassName}>
+        <button type="button" className="bgvideo-toggle" onClick={prev} aria-label="Previous slide" title="Previous slide">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+            <path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+        <button type="button" hidden={reduce} className="bgvideo-toggle" onClick={toggle} aria-label={label} title={label}>
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+            {playing
+              ? <path d="M4 2h3v12H4zM9 2h3v12H9z" fill="currentColor" />
+              : <path d="M4 2l10 6-10 6z" fill="currentColor" />}
+          </svg>
+        </button>
+        <button type="button" className="bgvideo-toggle" onClick={next} aria-label="Next slide" title="Next slide">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+            <path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+      </div>
     </>
   );
 }
