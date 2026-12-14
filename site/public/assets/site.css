@@ -2801,11 +2801,13 @@ html[data-header-hidden] .page-progress { top: 0; }
 .intro__facts dd { margin: 0; font-size: 1rem; line-height: 1.5; text-wrap: pretty; }
 @media (max-width: 30em) { .intro__facts > div { grid-template-columns: 6rem minmax(0, 1fr); } }
 
-/* ---------- Whole-picture hero (ARC): the wide 2.4:1 render shown whole, nothing over it ----------
-   The picture runs edge to edge at its own ratio, never cropped and with no text or veil on it; the title block
-   follows on black. From 64em the title is one line and the hero is at least as tall as the viewport under the
-   sticky header (61px), so the page opens on the picture and title alone and the rest follows on scroll. On screens
-   wider than the picture ratio the picture is capped at that height and centered on black, so it still shows whole.
+/* ---------- Whole-picture hero (ARC): the wide 2.4:1 render shown whole ----------
+   The picture runs edge to edge at its own ratio, never cropped. On screens wider than the picture ratio it is
+   capped at the viewport height under the sticky header (61px) and centered on black, so it still shows whole.
+   From 64em the title block lies on the picture, top left in the sky, over a veil that covers only that corner.
+   As the page scrolls, the block slides off to the left and fades with its veil, leaving the picture clear
+   (pages/Arc.jsx sets --hero-p from 0 to 1 on the hero; without it, or under reduced motion, the block stays put).
+   Below 64em the picture is too short to hold the title, so the block follows under it on black.
    The jump link and picture credit sit under the hero in .hero-lede. */
 #main .hero--wide { display: flex; flex-direction: column; align-items: stretch; min-height: 0; padding-block: 0 var(--space-5); }
 #main .hero--wide > .hero__media { position: static; display: block; flex: none; height: auto; aspect-ratio: 2.4 / 1; object-fit: contain; }
@@ -2813,9 +2815,29 @@ html[data-header-hidden] .page-progress { top: 0; }
 #main .hero--wide > .hero__inner { flex: none; padding-top: var(--space-4); }
 #main .hero--wide h1 { max-width: 14ch; }
 @media (min-width: 64em) {
-  #main .hero--wide { min-height: calc(100vh - 61px); min-height: calc(100svh - 61px); }
+  /* --pic-w: width of the picture as drawn. The block is placed and sized from it, so it keeps clear of the moon,
+     the sun and the board at every window size, and stays on the picture when black bars show beside it. */
+  #main .hero--wide { --pic-w: min(100vw, 2.4 * (100vh - 61px)); padding-block: 0; }
+  @supports (height: 100svh) { #main .hero--wide { --pic-w: min(100vw, 2.4 * (100svh - 61px)); } }
   #main .hero--wide > .hero__media { max-height: calc(100vh - 61px); max-height: calc(100svh - 61px); }
-  #main .hero--wide .hero__inner > h1 { max-width: none; font-size: clamp(2.5rem, 3.6vw, 3.5rem); white-space: nowrap; }
+  #main .hero--wide > .hero__veil {
+    display: block; z-index: 0; pointer-events: none;
+    background: radial-gradient(ellipse 60% 100% at 8% 0%, rgba(0, 0, 0, 0.76) 0%, rgba(0, 0, 0, 0.64) 55%, rgba(0, 0, 0, 0) 100%);
+    opacity: calc(1 - var(--hero-p, 0));
+  }
+  #main .hero--wide > .hero__inner {
+    position: absolute; top: 0; right: auto; left: calc((100vw - var(--pic-w)) / 2 + var(--pic-w) * 0.04); z-index: 1;
+    width: calc(var(--pic-w) * 0.41); margin: 0;
+    padding: calc(var(--pic-w) * 0.03) 0 0;
+    animation: none;
+    opacity: calc(1 - var(--hero-p, 0));
+    transform: translate3d(calc(var(--hero-p, 0) * -28vw), 0, 0);
+    will-change: transform, opacity;
+  }
+  /* Keyboard focus on the back link brings the block back, so focus is never on something unseen. */
+  #main .hero--wide > .hero__inner:focus-within { opacity: 1; transform: none; }
+  #main .hero--wide .hero__inner > * { max-width: none; }
+  #main .hero--wide .hero__inner > h1 { font-size: calc(var(--pic-w) * 0.04); }
 }
 .hero-lede { padding-block: var(--space-3) 0; }
 .hero-lede > * { max-width: 44rem; margin-inline: 0; }
