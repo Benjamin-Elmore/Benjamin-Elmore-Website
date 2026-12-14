@@ -2801,21 +2801,25 @@ html[data-header-hidden] .page-progress { top: 0; }
 .intro__facts dd { margin: 0; font-size: 1rem; line-height: 1.5; text-wrap: pretty; }
 @media (max-width: 30em) { .intro__facts > div { grid-template-columns: 6rem minmax(0, 1fr); } }
 
-/* ---------- Whole-picture hero (ARC): the wide 2.4:1 render shown whole, nothing over it ----------
-   The picture runs edge to edge at its own ratio, never cropped and with no text or veil on it; the title block
-   follows on black. From 64em the title is one line and the hero is at least as tall as the viewport under the
-   sticky header (61px), so the page opens on the picture and title alone and the rest follows on scroll. On screens
-   wider than the picture ratio the picture is capped at that height and centered on black, so it still shows whole.
-   The jump link and picture credit sit under the hero in .hero-lede. */
+/* ---------- Whole-picture hero (ARC): the wide 2.4:1 render shown whole ----------
+   The picture runs edge to edge at its own ratio, never cropped. From 64em the title block is a small label in the
+   bottom right corner of the picture, on the viewport gutter and no wider than 26vw, so it stays in the open sky
+   right of the board; a soft veil darkens only that corner. On screens wider than the picture ratio the picture is
+   capped at the viewport height under the sticky header (61px) and centered on black. Below 64em the band is too
+   short for text, so the title follows the picture on black. The jump link and picture credit sit under the hero
+   in .hero-lede. */
 #main .hero--wide { display: flex; flex-direction: column; align-items: stretch; min-height: 0; padding-block: 0 var(--space-5); }
-#main .hero--wide > .hero__media { position: static; display: block; flex: none; height: auto; aspect-ratio: 2.4 / 1; object-fit: contain; }
+#main .hero--wide > .hero__media { position: relative; display: block; flex: none; height: auto; aspect-ratio: 2.4 / 1; object-fit: contain; }
 #main .hero--wide > .hero__veil { display: none; }
 #main .hero--wide > .hero__inner { flex: none; padding-top: var(--space-4); }
 #main .hero--wide h1 { max-width: 14ch; }
 @media (min-width: 64em) {
-  #main .hero--wide { min-height: calc(100vh - 61px); min-height: calc(100svh - 61px); }
+  #main .hero--wide { padding-block: 0; }
   #main .hero--wide > .hero__media { max-height: calc(100vh - 61px); max-height: calc(100svh - 61px); }
-  #main .hero--wide .hero__inner > h1 { max-width: none; font-size: clamp(2.5rem, 3.6vw, 3.5rem); white-space: nowrap; }
+  #main .hero--wide > .hero__veil { display: block; background: radial-gradient(ellipse 42% 85% at 100% 100%, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.55) 50%, rgba(0, 0, 0, 0) 100%); }
+  #main .hero--wide > .hero__inner { position: absolute; right: var(--gutter); bottom: clamp(var(--space-4), 2.5vw, var(--space-6)); width: 26vw; margin: 0; padding: 0; text-align: right; }
+  #main .hero--wide .hero__inner > * { max-width: none; }
+  #main .hero--wide .hero__inner > h1 { max-width: none; margin-top: var(--space-2); font-size: clamp(1.75rem, 2.5vw, 3.25rem); }
 }
 .hero-lede { padding-block: var(--space-3) 0; }
 .hero-lede > * { max-width: 44rem; margin-inline: 0; }
