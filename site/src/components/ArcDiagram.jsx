@@ -13,6 +13,13 @@ import notes from '../arcDiagramNotes.js';
 // - Groups: a header tab (or a group button above the diagram) zooms the viewBox to that group. 02 ARC controller has two
 //   sub-views, I²C and RS-485. Escape closes the innermost level and focus returns to the control that opened it.
 // - Phones: in a group view the SVG takes the aspect ratio of the group, so the zoomed text is legible.
+// v3:
+// - Lit edges of a hovered, focused or selected block carry moving dots in the direction the line is drawn (toward the
+//   arrowhead on dependencies, sensors to V5 Brain on communication paths). No dots under reduced motion.
+// - Trace: two step-by-step paths over the existing edges (TRACES). The path so far stays lit, the current step carries
+//   the dots, and the panel names the step from the block names and edge labels. It plays once, with Back / Next /
+//   Pause; under reduced motion it only steps by hand. Selecting a block, opening a group or Escape ends it.
+// - Wide screens: the details card of a selected block opens beside the block, on the drawing. Phones keep it in the panel.
 // Server render and first client render: full diagram, nothing active, nothing dimmed, only the hint in the panel.
 // No window access during render: media queries and animation run in effects and handlers.
 
@@ -66,6 +73,15 @@ const EDGES = [
   { id: 'uart', from: 'rs485Comm', to: 'transceiver', label: '', elements: [L('1592,400 1668,400')] },
   { id: 'rs485', from: 'transceiver', to: 'v5', label: 'RS-485 half-duplex', elements: [L('1800,456 1800,600'), T(1812, 520, 'RS-485'), T(1812, 552, 'half-duplex')] },
 ];
+
+// Traces: each step is an edge and the direction along it (1: from -> to, -1: to -> from).
+const TRACES = {
+  read: { name: 'Sensor read', steps: [['acquires', 1], ['guards', 1], ['mux-bus', -1], ['hw', -1], ['access', 1]] },
+  request: { name: 'V5 request', steps: [['rs485', -1], ['uart', -1], ['send', 1], ['dispatch', 1], ['uses', 1], ['uart', 1], ['rs485', 1]] },
+};
+const edgeById = Object.fromEntries(EDGES.map((e) => [e.id, e]));
+const stepEnds = ([id, dir]) => { const e = edgeById[id]; return dir > 0 ? [e.from, e.to, e.label] : [e.to, e.from, e.label]; };
+const STEP_MS = 1500;
 
 // What stays at full strength around a set of seed blocks: the seeds, every edge touching them and the far ends.
 function litAround(seeds, frame) {
@@ -161,7 +177,7 @@ function Block({ b, cls, selected, focusable, h }) {
   );
 }
 
-function Edge({ e, cls }) {
+function Edge({ e, cls, flow }) {
   return (
     <g className={`arc-d__edge${cls}`}>
       {e.elements.map((el, i) => {
@@ -170,6 +186,9 @@ function Edge({ e, cls }) {
         if (el.k === 'tri') return <polygon key={i} points={el.pts} fill="#000" stroke="#ffffff" strokeWidth="2" />;
         return <text key={i} x={el.x} y={el.y} fontSize="26" textAnchor={el.anchor}>{el.t}</text>;
       })}
+      {flow ? e.elements.filter((el) => el.k === 'line').map((el, i) => (
+        <polyline key={`f${i}`} className={`arc-d__flow${flow < 0 ? ' is-rev' : ''}`} points={el.pts} fill="none" stroke="#ffffff" strokeWidth="9" strokeLinecap="round" strokeDasharray="0.1 42" />
+      )) : null}
     </g>
   );
 }
@@ -208,6 +227,9 @@ export default function ArcDiagram() {
   const [hover, setHover] = useState(null);
   const [focus, setFocus] = useState(null);
   const [narrow, setNarrow] = useState(false);
+  const [trace, setTrace] = useState(null); // { id, step }
+  const [playing, setPlaying] = useState(false);
+  const [frameW, setFrameW] = useState(0);
   const svgRef = useRef(null);
   const rootRef = useRef(null);
   const vbRef = useRef(FULL);
@@ -223,7 +245,7 @@ export default function ArcDiagram() {
     if (!window.matchMedia) return undefined;
     const mq = window.matchMedia(NARROW_MQ);
     const sync = () => setNarrow(mq.matches);
-    const onResize = () => setWinW(window.innerWidth);
+    const onResize = () => { setWinW(window.innerWidth); if (svgRef.current) setFrameW(svgRef.current.parentElement.clientWidth); };
     sync();
     onResize();
     mq.addEventListener('change', sync);
@@ -274,6 +296,7 @@ export default function ArcDiagram() {
   useEffect(() => {
     if (!revealPending.current || !selected) return;
     revealPending.current = false;
+    if (!narrow) return; // wide screens: the card opens beside the block
     clearTimeout(revealTimer.current);
     const id = selected;
     revealTimer.current = setTimeout(() => {
@@ -323,6 +346,7 @@ export default function ArcDiagram() {
     if (selected === id) { setSelected(null); return; }
     selOpener.current = opener || null;
     revealPending.current = true;
+    setTrace(null);
     setSelected(id);
     const next = viewFor(id, view);
     if (next !== view) {
@@ -339,6 +363,7 @@ export default function ArcDiagram() {
   };
   const openView = (id, opener) => {
     setSelected(null);
+    setTrace(null);
     if (!id) { const first = openers.current[0]; openers.current = []; setView(null); focusEl(first); return; }
     if (VIEWS[id].parent && topOf(view) === VIEWS[id].parent) openers.current = [...openers.current.slice(0, 1), opener];
     else openers.current = [opener];
@@ -346,6 +371,7 @@ export default function ArcDiagram() {
   };
   // Escape and the toggles close the innermost level.
   const closeLevel = () => {
+    if (trace) { setTrace(null); return true; }
     if (selected) {
       const panel = rootRef.current && rootRef.current.querySelector('.arc-d__card');
       const lost = panel && panel.contains(document.activeElement);
@@ -362,12 +388,36 @@ export default function ArcDiagram() {
     return false;
   };
 
+  // Trace: starts on the full diagram at step 1. It plays by itself unless reduced motion is on.
+  const startTrace = (id) => {
+    if (trace && trace.id === id) { setTrace(null); return; }
+    setSelected(null);
+    openers.current = [];
+    setView(null);
+    setTrace({ id, step: 0 });
+    setPlaying(!reducedMotion());
+  };
+  const stepTrace = (d) => {
+    setPlaying(false);
+    setTrace((t) => (t ? { ...t, step: Math.min(Math.max(t.step + d, 0), TRACES[t.id].steps.length - 1) } : t));
+  };
+  const togglePlay = () => {
+    if (!playing && trace.step >= TRACES[trace.id].steps.length - 1) setTrace({ ...trace, step: 0 });
+    setPlaying(!playing);
+  };
+  useEffect(() => {
+    if (!trace || !playing) return undefined;
+    const last = trace.step >= TRACES[trace.id].steps.length - 1;
+    const t = setTimeout(() => { if (last) setPlaying(false); else setTrace({ ...trace, step: trace.step + 1 }); }, STEP_MS);
+    return () => clearTimeout(t);
+  }, [trace, playing]);
+
   // Escape closes the innermost level while focus is in the diagram, or on the page body (a click on empty diagram space
   // leaves focus there). Listening only while something is open keeps it out of the way of the rest of the page.
   const closeRef = useRef(closeLevel);
   closeRef.current = closeLevel;
   useEffect(() => {
-    if (!view && !selected) return undefined;
+    if (!view && !selected && !trace) return undefined;
     const onKey = (e) => {
       if (e.key !== 'Escape' || e.defaultPrevented) return;
       const t = e.target;
@@ -376,7 +426,7 @@ export default function ArcDiagram() {
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [view, selected]);
+  }, [view, selected, trace]);
 
   const h = {
     enter: (id) => { clearTimeout(leaveTimer.current); setHover(id); },
@@ -403,7 +453,23 @@ export default function ArcDiagram() {
   const hoverGroup = [hover, focus].find((x) => x && VIEWS[x]);
   const activeBlock = hoverBlock || selected;
   let lit = null;
-  if (activeBlock) lit = litAround([activeBlock], byId[activeBlock].frame);
+  let stepTo = null;
+  const flows = {}; // edge id -> direction of the moving dots
+  if (hoverBlock || selected) {
+    lit = litAround([activeBlock], byId[activeBlock].frame);
+    lit.edges.forEach((id) => { flows[id] = 1; });
+  } else if (trace && !hoverGroup) {
+    const steps = TRACES[trace.id].steps.slice(0, trace.step + 1);
+    lit = { blocks: new Set(), edges: new Set(), frames: new Set() };
+    steps.forEach((s) => {
+      const [a, b] = stepEnds(s);
+      lit.edges.add(s[0]);
+      [a, b].forEach((id) => { lit.blocks.add(id); lit.frames.add(byId[id].frame); });
+    });
+    const cur = steps[steps.length - 1];
+    flows[cur[0]] = cur[1];
+    stepTo = stepEnds(cur)[1];
+  }
   else if (hoverGroup) lit = litAround(VIEWS[hoverGroup].members, hoverGroup);
   else if (view) lit = litAround(VIEWS[view].members, VIEWS[view].frame);
 
@@ -411,7 +477,7 @@ export default function ArcDiagram() {
     let c = '';
     if (id === selected) c += ' is-selected';
     if (!lit) return c;
-    if (id === activeBlock) return `${c} is-active`;
+    if (id === activeBlock || (!activeBlock && id === stepTo)) return `${c} is-active`;
     return c + (lit.blocks.has(id) || id === selected ? ' is-lit' : ' is-dim');
   };
   const frameCls = (id) => {
@@ -426,6 +492,40 @@ export default function ArcDiagram() {
   const sel = selected ? byId[selected] : null;
   const viewLinks = view ? linksOf(VIEWS[view].members) : [];
   const nameOf = (id) => byId[id].name;
+  const tr = trace ? TRACES[trace.id] : null;
+  const trStep = tr ? stepEnds(tr.steps[trace.step]) : null;
+
+  // Wide screens: where the card of the selected block goes on the drawing (px inside .diagram-frame). Beside the block
+  // on the side with room, else along the right edge; lined up with the block top, or its bottom in the lower half.
+  let pop = null;
+  if (sel && !narrow && frameW > 0) {
+    const vb = boxFor(shown, false);
+    const k = frameW / vb[2];
+    const frameH = vb[3] * k;
+    const l = (sel.x - vb[0]) * k;
+    const r = (sel.x + sel.w - vb[0]) * k;
+    const t = (sel.y - vb[1]) * k;
+    const bt = (sel.y + sel.h - vb[1]) * k;
+    const w = Math.min(352, frameW * 0.42);
+    let left = frameW - w - 12;
+    if (frameW - r >= w + 24) left = r + 12;
+    else if (l >= w + 24) left = l - 12 - w;
+    pop = { left: Math.round(left), width: Math.round(w) };
+    if ((t + bt) / 2 > frameH / 2) pop.bottom = Math.round(Math.max(8, frameH - bt)); else pop.top = Math.round(Math.max(8, t));
+  }
+  const card = sel && (
+    <div className={`arc-d__card${pop ? ' arc-d__card--pop' : ''}`} style={pop || undefined} key={sel.id}>
+      <p className="arc-d__panel-name">{sel.name}</p>
+      <p className="arc-d__panel-label">Connected to:</p>
+      <ul className="arc-d__links">
+        {linksOf([sel.id]).map((it) => (
+          <li key={it.key}><button type="button" className="arc-d__link" onClick={() => followLink(it.id)}>{nameOf(it.id)}</button>{it.via ? <span>{` (${it.via})`}</span> : null}</li>
+        ))}
+      </ul>
+      {notes[sel.id] ? <p className="arc-d__panel-note">{notes[sel.id]}</p> : null}
+      <p><button type="button" className="arc-d__chip arc-d__close" onClick={() => { const id = selected; setSelected(null); focusAfterClose(id); }}>Close</button></p>
+    </div>
+  );
 
   return (
     <div className="arc-d" ref={rootRef}>
@@ -453,6 +553,13 @@ export default function ArcDiagram() {
             ))}
           </ul>
         )}
+        <ul className="arc-d__chips arc-d__chips--traces">
+          {Object.keys(TRACES).map((id) => (
+            <li key={id}>
+              <button type="button" className="arc-d__chip" aria-pressed={!!trace && trace.id === id} onClick={() => startTrace(id)}>{`Trace: ${TRACES[id].name}`}</button>
+            </li>
+          ))}
+        </ul>
       </div>
 
       <div className="diagram-frame">
@@ -481,7 +588,7 @@ export default function ArcDiagram() {
             <rect x="1650" y="175" width="335" height="685" rx="8" fill="none" stroke="#ffffff" strokeWidth="2.6" />
           </g>
 
-          {EDGES.map((e) => <Edge key={e.id} e={e} cls={edgeCls(e.id)} />)}
+          {EDGES.map((e) => <Edge key={e.id} e={e} cls={edgeCls(e.id)} flow={flows[e.id] || 0} />)}
 
           {/* Interactive parts in reading order: each group header, then its blocks. */}
           {GROUPS.map((g) => (
@@ -502,6 +609,7 @@ export default function ArcDiagram() {
           <text x="1000" y="1232" fontSize="26" textAnchor="middle" fill="#bdb9b1">Based on the ARC CPPDev branch • Read path bench-verified</text>
         </g>
       </svg>
+      <div className="arc-d__pop" aria-live="polite">{pop ? card : null}</div>
       </div>
 
       <div className="arc-d__panel" aria-live="polite">
@@ -529,20 +637,20 @@ export default function ArcDiagram() {
             {!sel && notes[top] ? <p className="arc-d__panel-note">{notes[top]}</p> : null}
           </div>
         )}
-        {sel && (
-          <div className="arc-d__card">
-            <p className="arc-d__panel-name">{sel.name}</p>
-            <p className="arc-d__panel-label">Connected to:</p>
-            <ul className="arc-d__links">
-              {linksOf([sel.id]).map((it) => (
-                <li key={it.key}><button type="button" className="arc-d__link" onClick={() => followLink(it.id)}>{nameOf(it.id)}</button>{it.via ? <span>{` (${it.via})`}</span> : null}</li>
-              ))}
+        {tr && (
+          <div className="arc-d__trace">
+            <p className="arc-d__panel-name">{`Trace: ${tr.name}`}</p>
+            <p className="arc-d__trace-step"><span className="arc-d__panel-label">{`Step ${trace.step + 1} of ${tr.steps.length}: `}</span>{`${nameOf(trStep[0])} → ${nameOf(trStep[1])}`}{trStep[2] ? ` (${trStep[2]})` : ''}</p>
+            <ul className="arc-d__chips">
+              <li><button type="button" className="arc-d__chip" disabled={trace.step === 0} onClick={() => stepTrace(-1)}>Back</button></li>
+              <li><button type="button" className="arc-d__chip" disabled={trace.step === tr.steps.length - 1} onClick={() => stepTrace(1)}>Next</button></li>
+              <li><button type="button" className="arc-d__chip" onClick={togglePlay}>{playing ? 'Pause' : 'Play'}</button></li>
+              <li><button type="button" className="arc-d__chip arc-d__close" onClick={() => setTrace(null)}>Close</button></li>
             </ul>
-            {notes[sel.id] ? <p className="arc-d__panel-note">{notes[sel.id]}</p> : null}
-            <p><button type="button" className="arc-d__chip arc-d__close" onClick={() => { const id = selected; setSelected(null); focusAfterClose(id); }}>Close</button></p>
           </div>
         )}
-        {!view && !sel && <p className="arc-d__panel-hint">Select a block to see how it connects.</p>}
+        {!pop ? card : null}
+        {!view && !tr && (!sel || pop) && <p className="arc-d__panel-hint">Select a block to see how it connects.</p>}
       </div>
     </div>
   );
