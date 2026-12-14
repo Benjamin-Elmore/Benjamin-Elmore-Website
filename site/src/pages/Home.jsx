@@ -1,12 +1,22 @@
+import { useRef } from 'react';
 import { Link } from 'react-router';
 import { BASE } from '../routes.js';
 import BgVideo from '../components/BgVideo.jsx';
 import SlideList from '../components/SlideList.jsx';
 import ResumeLink, { HAS_RESUME } from '../components/ResumeLink.jsx';
 import HeroShow from '../components/HeroShow.jsx';
+import { Words, wordCount, useTitleSlide } from '../components/HeroWords.jsx';
 
 // Hero phrase: the big line over the header slideshow (Ben, 2026-12-13).
 const HERO_PHRASE = 'Building software for real hardware';
+// Header words rise in one by one, as on the ARC page: the phrase first, then the small lines in reading order.
+const HERO_NAME = 'Benjamin Elmore';
+const HERO_ROLES = 'Vice President / Software Engineer / CBU Robotics';
+const HERO_STUDY = 'Computer Science Student';
+const SMALL_STEP = 0.55;
+const NAME_START = wordCount(HERO_PHRASE) + 1;
+const ROLES_START = NAME_START + wordCount(HERO_NAME) * SMALL_STEP;
+const STUDY_START = ROLES_START + wordCount(HERO_ROLES) * SMALL_STEP;
 
 // Header slideshow: CBU Robotics team photos only (Ben): Worlds, the full team, the leads. The first slide is the
 // server-rendered header. ms = how long a photo stays.
@@ -35,17 +45,19 @@ const TEAM_PREVIEW = { src: 'assets/photos/cbu-members-sign.jpg', label: 'CBU Ro
 const Preview = ({ src, label, veil, blur, pos }) => <span className="hover-preview" data-label={label} style={blur ? { '--veil': veil, '--blur': blur } : { '--veil': veil }} aria-hidden="true"><img src={BASE + src} alt="" loading="lazy" decoding="async" style={pos ? { objectPosition: pos } : undefined} /></span>;
 
 export default function Home() {
+  const heroRef = useRef(null);
+  useTitleSlide(heroRef);
   return (
     <>
-      <div id="top" className="page-header hero hero--home">
+      <div id="top" className="page-header hero hero--home" ref={heroRef}>
         <HeroShow slides={SLIDES} buttonClassName="hero__toggle" />
         <div className="hero__veil" aria-hidden="true" />
         <div className="hero__inner">
           <h1>
-            <span className="hero__name">Benjamin Elmore</span>
-            <span className="hero__phrase">{HERO_PHRASE}</span>
+            <span className="hero__name"><Words text={HERO_NAME} start={NAME_START} step={SMALL_STEP} /></span>
+            <span className="hero__phrase"><Words text={HERO_PHRASE} /></span>
           </h1>
-          <p className="page-header__meta">Vice President <span aria-hidden="true">/</span> Software Engineer <span aria-hidden="true">/</span> CBU Robotics<span className="hero__meta-line">Computer Science Student</span></p>
+          <p className="page-header__meta"><Words text={HERO_ROLES} start={ROLES_START} step={SMALL_STEP} /><span className="hero__meta-line"><Words text={HERO_STUDY} start={STUDY_START} step={SMALL_STEP} /></span></p>
         </div>
       </div>
       <section id="profile" className="section section--intro page-wide" aria-labelledby="profile-title">
