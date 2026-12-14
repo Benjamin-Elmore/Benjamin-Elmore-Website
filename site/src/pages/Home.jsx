@@ -3,6 +3,26 @@ import { BASE } from '../routes.js';
 import BgVideo from '../components/BgVideo.jsx';
 import SlideList from '../components/SlideList.jsx';
 import ResumeLink, { HAS_RESUME } from '../components/ResumeLink.jsx';
+import HeroShow from '../components/HeroShow.jsx';
+import arcCommits from '../codeSnippets/arcCommits.js';
+
+// Hero phrase: the big line over the header slideshow. Draft (Ben to replace).
+const HERO_PHRASE = 'I write embedded C++ for robots.';
+
+// Header slideshow: team photos, ARSENAL bench videos and the latest ARC commits (tools/commit_replay.py), in turn.
+// The first slide must be a photo (it is the server-rendered header). ms = how long a photo or video stays.
+const V = BASE + 'assets/videos/';
+const P = BASE + 'assets/photos/';
+const SLIDES = [
+  { kind: 'photo', src: P + 'cbu-team.jpg', w: 2000, h: 857, pos: 'center 30%', caption: 'CBU1 at the 2026 VEX Robotics World Championship, St. Louis', ms: 6000 },
+  { kind: 'commit' },
+  { kind: 'video', sources: [{ src: V + 'arc-hero-loop.webm', type: 'video/webm' }, { src: V + 'arc-dual-otos-plugin-and-sensor-moves-web.mp4', type: 'video/mp4' }], poster: V + 'arc-hero-loop-poster.jpg', caption: 'ARC on the ARSENAL, bench-testing two optical sensors', ms: 7000 },
+  { kind: 'photo', src: P + 'cbu-club-2026.jpg', w: 2000, h: 857, pos: 'center 25%', caption: 'The full CBU Robotics team, November 2026', ms: 6000 },
+  { kind: 'commit' },
+  { kind: 'video', sources: [{ src: V + 'arc-dual-otos-screen-closeup-web.mp4', type: 'video/mp4' }], poster: V + 'arc-dual-otos-screen-closeup-poster.jpg', caption: 'The V5 Brain test program reading sensors through ARC', ms: 8000 },
+  { kind: 'photo', src: P + 'cbu-members-sign.jpg', w: 1600, h: 1067, pos: 'center 30%', caption: 'CBU Robotics leads, November 2026', ms: 6000 },
+  { kind: 'commit' },
+];
 
 // HOME-1: the intro line under the profile photo, shown as static text (TypeLine.jsx is kept but unused).
 const INTRO = "I'm a computer science student at California Baptist University and Vice President of CBU Robotics. Right now I'm working on ARC, the C++ firmware for the ARSENAL, a custom ESP32-S3 sensor board for the CBU1 VEX U team.";
@@ -24,9 +44,19 @@ const Preview = ({ src, label, veil, blur, pos }) => <span className="hover-prev
 export default function Home() {
   return (
     <>
-      <section id="top" className="section section--intro" aria-labelledby="intro-title">
-        <h1 id="intro-title" className="visually-hidden">Benjamin Elmore</h1>
-        <p className="intro__role">Software Engineer <span aria-hidden="true">/</span> Computer Science Student</p>
+      <div id="top" className="page-header hero hero--home">
+        <HeroShow slides={SLIDES} commits={arcCommits} buttonClassName="hero__toggle" />
+        <div className="hero__veil" aria-hidden="true" />
+        <div className="hero__inner">
+          <h1>
+            <span className="hero__name">Benjamin Elmore</span>
+            <span className="hero__phrase">{HERO_PHRASE}</span>
+          </h1>
+          <p className="page-header__meta">Software Engineer <span aria-hidden="true">/</span> Computer Science Student</p>
+        </div>
+      </div>
+      <section id="profile" className="section section--intro page-wide" aria-labelledby="profile-title">
+        <h2 id="profile-title" className="section__title"><span aria-hidden="true">01 / </span>Profile</h2>
         <div className="intro__head">
           <figure className="photo-slot intro__photo" id="profile">
             {/* Profile photo: an 800px square crop of Ben's Profile.jpg, metadata stripped. */}
@@ -40,14 +70,16 @@ export default function Home() {
             <li>Seeking a Summer 2027 internship in embedded, autonomy or flight software</li>
             <li>U.S. citizen</li>
           </ul>
+          <div className="intro__text">
+            <p className="intro__lede">{INTRO}</p>
+            <ul className="tag-list keyword-strip" aria-label="Core technologies">
+              {KEYWORDS.map((k) => <li className="tag" key={k}>{k}</li>)}
+            </ul>
+          </div>
         </div>
-        <p className="intro__lede">{INTRO}</p>
-        <ul className="tag-list keyword-strip" aria-label="Core technologies">
-          {KEYWORDS.map((k) => <li className="tag" key={k}>{k}</li>)}
-        </ul>
       </section>
       <section id="featured" className="section section--featured" aria-labelledby="featured-title">
-        <h2 id="featured-title" className="section__title"><span aria-hidden="true">01 / </span>Featured project</h2>
+        <h2 id="featured-title" className="section__title"><span aria-hidden="true">02 / </span>Featured project</h2>
         <article className="featured">
           <div className="featured__media">
             <BgVideo className="featured__video" src={BASE + 'assets/videos/arc-dual-otos-screen-closeup-web.mp4'} poster={BASE + 'assets/videos/arc-dual-otos-screen-closeup-poster.jpg'} buttonClassName="featured__toggle" />
@@ -69,7 +101,7 @@ export default function Home() {
         </article>
       </section>
       <section id="experience" className="section section--experience" aria-labelledby="experience-title">
-        <h2 id="experience-title" className="section__title"><span aria-hidden="true">02 / </span>Experience</h2>
+        <h2 id="experience-title" className="section__title"><span aria-hidden="true">03 / </span>Experience</h2>
         <SlideList className="exp-list">
           <li>
             <Link className="exp-row__link" to="/CBU-Robotics/#vice-president"><span className="exp-row__role">Vice President</span> <span className="exp-row__arrow" aria-hidden="true">→</span> <span className="exp-row__org">CBU Robotics</span> <span className="exp-row__dates">Since <time dateTime="2026-10">October 2026</time></span> <Preview {...TEAM_PREVIEW} /></Link>
@@ -100,14 +132,14 @@ export default function Home() {
         </SlideList>
       </section>
       <section id="work" className="section section--work" aria-labelledby="work-title">
-        <h2 id="work-title" className="section__title"><span aria-hidden="true">03 / </span>Selected work</h2>
+        <h2 id="work-title" className="section__title"><span aria-hidden="true">04 / </span>Selected work</h2>
         <SlideList className="work-list">
           <li><Link className="work-row" to="/ARC/"><span className="work-row__name">ARC</span> <span className="work-row__description">C++ firmware for the ARSENAL, the custom CBU1 ESP32-S3 sensor board, with FreeRTOS sensor tasks, shared I²C access and bench-tested data transfer to the V5 Brain.</span> <span className="work-row__facts"><img className="work-row__thumb" src={BASE + 'assets/arc-software-cppdev.svg'} width="96" height="60" alt="" loading="lazy" decoding="async" /><span className="work-row__stats"><span>Half-duplex RS-485</span> <span>Bench-tested with the V5 Brain</span></span></span> <span className="work-row__arrow" aria-hidden="true">→</span> <Preview {...ARC_PREVIEW} /></Link></li>
           <li><Link className="work-row" to="/MarketTesting/"><span className="work-row__name">MarketTesting</span> <span className="work-row__description">Independent Python project: a data pipeline and LSTM training loop, packaged as an installable package with lint checks in CI.</span> <span className="work-row__facts"><img className="work-row__thumb" src={BASE + 'assets/photos/markettesting-table.jpg'} width="96" height="54" alt="" loading="lazy" decoding="async" /><span className="work-row__stats"><span>100-day windows</span> <span>12-stock run, November 8, 2026</span></span></span> <span className="work-row__arrow" aria-hidden="true">→</span> <Preview {...MT_PREVIEW} /></Link></li>
         </SlideList>
       </section>
       <section id="contact" className="section section--num" aria-labelledby="contact-title">
-        <h2 id="contact-title" className="section__title"><span aria-hidden="true">04 / </span>Contact</h2>
+        <h2 id="contact-title" className="section__title"><span aria-hidden="true">05 / </span>Contact</h2>
         <p className="contact__email">Email: <a href="mailto:benelmore6@gmail.com" data-umami-event="email-click">benelmore6@gmail.com</a></p>
         <ul className="link-list contact__links">
           <li><a href="https://www.linkedin.com/in/benjamin-n-elmore/" rel="noopener" data-umami-event="linkedin-click">LinkedIn</a></li>
