@@ -1,20 +1,41 @@
-// Quiet scroll reveal: blocks that start below the first screen rise 16px and fade in once as they scroll into view.
+// Quiet scroll reveal: pieces that start below the first screen rise 16px and fade in once as they scroll into view.
+// A piece is one item of a section: its title, a paragraph, a list item, a figure, a row, a table. Pieces that come
+// into view together follow each other 70 ms apart, so a section builds up piece by piece.
 // Progressive enhancement: the prerendered HTML is fully visible. Only after hydration does this mark blocks that
 // are not yet in view with data-rv="hide", then "in" once shown (site.css styles that, only for screen + motion allowed). Without
 // IntersectionObserver, or with reduced motion, nothing is ever hidden. Browser-only: call from an effect.
-const UNITS = '.figure, .work-row, .exp-row, .case-study__block, .role-section';
+// Kept whole: figures (with their own controls), rows with hover styles, tables, disclosure blocks, definition pairs.
+const ATOMIC = 'figure, .figure, .work-row, .exp-row, table, details, pre, dl > div, .featured';
+const CONTAINERS = new Set(['DIV', 'SECTION', 'ARTICLE', 'UL', 'OL', 'DL', 'HEADER', 'FOOTER', 'NAV']);
+const STEP = 70; // ms between pieces that enter together
+const MAX_STEPS = 8;
+const isBlock = (el) => !getComputedStyle(el).display.startsWith('inline');
+// Walks down from a section to its pieces: a container with block children is opened, anything else is a piece.
+function collect(el, out) {
+  if (el.matches(ATOMIC) || !CONTAINERS.has(el.tagName)) { out.push(el); return; }
+  const kids = Array.from(el.children).filter((k) => getComputedStyle(k).display !== 'none');
+  if (!kids.some(isBlock)) { if (kids.length || el.textContent.trim()) out.push(el); return; }
+  kids.forEach((k) => collect(k, out));
+}
 // Once shown, the marker is dropped so the 600 ms transition does not linger on elements with their own hover styles.
 const done = (el) => el.removeAttribute('data-rv');
 const show = (el, instant) => {
   if (!el.hasAttribute('data-rv')) return;
   if (instant) {
     el.style.transition = 'none';
+    el.style.transitionDelay = '';
     done(el);
     void el.offsetHeight;
     el.style.transition = '';
   } else {
     el.setAttribute('data-rv', 'in'); // the CSS transition on [data-rv] animates hide -> in
-    el.addEventListener('transitionend', () => done(el), { once: true });
+    const end = (ev) => {
+      if (ev.target !== el) return;
+      el.removeEventListener('transitionend', end);
+      el.style.transitionDelay = '';
+      done(el);
+    };
+    el.addEventListener('transitionend', end);
   }
 };
 
@@ -26,17 +47,21 @@ export function setupReveal() {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {};
 
   const vh = window.innerHeight || document.documentElement.clientHeight;
-  const sections = Array.from(main.querySelectorAll('.section'));
-  const all = new Set([...main.querySelectorAll(UNITS), ...sections.filter((s) => !s.querySelector(UNITS))]);
-  // Outermost units only (no nested fades), never already in view or above it.
-  const targets = Array.from(all).filter((el) => {
-    for (let p = el.parentElement; p && p !== main; p = p.parentElement) if (all.has(p)) return false;
-    return el.getBoundingClientRect().top >= vh;
+  // Outermost sections only; their pieces never nest. Never a piece already in view or above it.
+  const sections = Array.from(main.querySelectorAll('.section')).filter((s) => !s.parentElement.closest('.section'));
+  const pieces = [];
+  sections.forEach((s) => collect(s, pieces));
+  const targets = pieces.filter((el) => {
+    const r = el.getBoundingClientRect();
+    return (r.width || r.height) && r.top >= vh;
   });
   if (!targets.length) return () => {};
 
   const io = new IntersectionObserver((entries) => {
-    entries.forEach((e) => {
+    let turn = 0;
+    // Reading order: top to bottom, then left to right.
+    const ordered = entries.slice().sort((x, y) => (x.boundingClientRect.top - y.boundingClientRect.top) || (x.boundingClientRect.left - y.boundingClientRect.left));
+    ordered.forEach((e) => {
       const el = e.target;
       const r = e.boundingClientRect;
       let go = false;
@@ -44,7 +69,11 @@ export function setupReveal() {
         const seen = r.height * e.intersectionRatio;
         go = e.intersectionRatio >= 0.1 || seen >= vh * 0.06; // tall blocks need not be 10% visible
       } else go = r.bottom <= 0; // scrolled or jumped past
-      if (go) { show(el, !e.isIntersecting); io.unobserve(el); }
+      if (go) {
+        if (e.isIntersecting) { el.style.transitionDelay = `${Math.min(turn, MAX_STEPS) * STEP}ms`; turn += 1; }
+        show(el, !e.isIntersecting);
+        io.unobserve(el);
+      }
     });
   }, { threshold: Array.from({ length: 21 }, (_, i) => i / 20), rootMargin: '0px' });
 
@@ -74,6 +103,6 @@ export function setupReveal() {
     window.removeEventListener('hashchange', land);
     document.removeEventListener('click', onClick);
     main.removeEventListener('focusin', onFocus);
-    main.querySelectorAll('[data-rv]').forEach((el) => el.removeAttribute('data-rv'));
+    main.querySelectorAll('[data-rv]').forEach((el) => { el.removeAttribute('data-rv'); el.style.transitionDelay = ''; });
   };
 }

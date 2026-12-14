@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 import { Link } from 'react-router';
 import { BASE } from '../routes.js';
 import FigTag from '../components/FigTag.jsx';
@@ -8,6 +8,7 @@ import ReadingAids from '../components/ReadingAids.jsx';
 import StatStrip from '../components/StatStrip.jsx';
 import { arcStats } from '../arcStats.js';
 import ContactSection from '../components/ContactSection.jsx';
+import { Words, wordCount, useTitleSlide } from '../components/HeroWords.jsx';
 
 const SECTIONS = [
   { id: 'arc-title', num: '01', label: 'Overview' },
@@ -17,33 +18,15 @@ const SECTIONS = [
 ];
 
 const TITLE = 'ARC: Firmware for the ARSENAL';
+const BACK = '← All work';
+const EYEBROW = 'Project 01';
+const META = 'CBU1 VEX U Robotics · C++ · ESP32-S3 · ESP-IDF · FreeRTOS';
 
-// Title block on the picture (64em and up, site.css): sets --hero-p on the hero from 0 (top of the page) to 1 once the
-// page has scrolled a quarter of the hero height. The CSS slides the block off to the left and fades it with its
-// veil. Not run under reduced motion, where the block stays on the picture.
-function useTitleSlide(ref) {
-  useEffect(() => {
-    const hero = ref.current;
-    if (!hero || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const span = Math.max(120, hero.offsetHeight * 0.25);
-      const p = Math.min(1, Math.max(0, window.scrollY / span));
-      hero.style.setProperty('--hero-p', p.toFixed(3));
-    };
-    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    update();
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-      if (frame) cancelAnimationFrame(frame);
-      hero.style.removeProperty('--hero-p');
-    };
-  }, [ref]);
-}
+// The title words go first, then the small lines follow in reading order at a quicker step.
+const SMALL_STEP = 0.55;
+const BACK_START = wordCount(TITLE) + 1;
+const EYEBROW_START = BACK_START + wordCount(BACK) * SMALL_STEP;
+const META_START = EYEBROW_START + wordCount(EYEBROW) * SMALL_STEP;
 
 // ARC page rebuilt from approved copy only (2026-12-12). Every line added needs Ben's approval first.
 export default function Arc() {
@@ -60,15 +43,16 @@ export default function Arc() {
           alt="Render of the ARSENAL board seen from one end, dark against an orange sky, with the sun rising over two of its ports and a crescent moon above." />
         <div className="hero__veil" aria-hidden="true" />
         <div className="hero__inner">
-          <p><Link className="back-link" to="/#work">← All work</Link></p>
-          <p className="eyebrow">Project 01</p>
-          <h1 className="hero__title--motion">{TITLE.split(' ').map((w, i) => <span key={i}>{i ? ' ' : ''}<span className="hero__word" style={{ '--i': i }}>{w}</span></span>)}</h1>
-          <p className="page-header__meta">CBU1 VEX U Robotics · C++ · ESP32-S3 · ESP-IDF · FreeRTOS</p>
+          <p><Link className="back-link back-link--words" to="/#work"><Words text={BACK} start={BACK_START} step={SMALL_STEP} joined /></Link></p>
+          <p className="eyebrow eyebrow--words" style={{ '--i': +EYEBROW_START.toFixed(2) }}><Words text={EYEBROW} start={EYEBROW_START} step={SMALL_STEP} /></p>
+          <h1 className="hero__title--motion"><Words text={TITLE} /></h1>
+          <p className="page-header__meta"><Words text={META} start={META_START} step={SMALL_STEP} /></p>
         </div>
+        {/* Picture tag and credit: bottom right corner of the picture from 64em, under the title below that. */}
+        <p className="hero__credit"><FigTag id="ARC-05" />Render of the ARSENAL board, after the sunrise shot that opens 2001: A Space Odyssey.</p>
       </div>
       <div className="hero-lede">
         <p className="hero__jump"><a href="#arc-bench-video">See it running on the bench <span aria-hidden="true">↓</span></a></p>
-        <p className="hero__credit"><FigTag id="ARC-05" />Render of the ARSENAL board, after the sunrise shot that opens 2001: A Space Odyssey.</p>
       </div>
       <section className="section case-study page-wide arc-wide--overview" aria-labelledby="arc-title">
         <h2 id="arc-title" className="section__title"><span aria-hidden="true">01 / </span>Overview</h2>
