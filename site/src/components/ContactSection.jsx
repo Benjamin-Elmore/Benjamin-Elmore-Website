@@ -11,7 +11,7 @@ export default function ContactSection({ id, num, next }) {
       <ul className="link-list contact__links">
         <li><a href="https://www.linkedin.com/in/benjamin-n-elmore/" rel="noopener" data-umami-event="linkedin-click">LinkedIn</a></li>
         <li><a href="https://github.com/Benjamin-Elmore" rel="noopener" data-umami-event="github-click">GitHub</a></li>
-        {HAS_RESUME && <li><ResumeLink>Résumé (PDF)</ResumeLink></li>}
+        {HAS_RESUME && <li><ResumeLink>Resume (PDF)</ResumeLink></li>}
       </ul>
       {next && <p className="next-project"><Link to={next.to}>{next.label}</Link></p>}
     </section>
