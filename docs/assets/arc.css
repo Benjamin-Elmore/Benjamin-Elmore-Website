@@ -218,6 +218,16 @@
   text-transform: uppercase;
   color: var(--color-text);
 }
+/* The name of an open group, and of a selected block, in large type so it reads as the title of what is shown. */
+.arc-d__group > .arc-d__panel-name {
+  font-family: inherit;
+  font-size: clamp(1.5rem, 4vw, 2.25rem);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  text-transform: none;
+}
+.arc-d__card > .arc-d__panel-name { font-family: inherit; font-size: 1.375rem; font-weight: 400; letter-spacing: 0; line-height: 1.15; text-transform: none; }
 .arc-d__panel-label { color: var(--color-muted); font-size: 0.875rem; }
 .arc-d__panel-note { font-size: 0.9375rem; line-height: 1.55; }
 .arc-d__links { display: flex; flex-wrap: wrap; column-gap: var(--space-4); list-style: none; margin: 0; padding: 0; font-size: 0.9375rem; line-height: 1.55; }
