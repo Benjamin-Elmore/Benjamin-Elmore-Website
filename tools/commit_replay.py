@@ -57,7 +57,7 @@ def trim(lines):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--repo", default=str(Path.home() / "AppData/Local/Temp/claude/s/897673220224/scratchpad/ARC"))
+    ap.add_argument("--repo", required=True, help="path to a local clone of the ARC repo")
     ap.add_argument("--branch", default="origin/CPPDev")
     ap.add_argument("--count", type=int, default=6)
     a = ap.parse_args()

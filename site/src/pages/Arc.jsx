@@ -23,8 +23,7 @@ export default function Arc() {
     <>
       <ReadingAids sections={SECTIONS} />
       <div className="page-header hero hero--still hero--wide" id="arc-render">
-        {/* Wide (2.4:1) render of the ARSENAL. From 64em the title sits in the open sky at the top left, clear of the
-            board, sun and moon; below that the picture is a band above the text. */}
+        {/* Wide (2.4:1) render of the ARSENAL, shown whole with nothing over it; the title follows below it. */}
         <img className="hero__media" src={BASE + 'assets/photos/arsenal-dawn-of-man-wide-1920.jpg'}
           srcSet={`${BASE}assets/photos/arsenal-dawn-of-man-wide-960.jpg 960w, ${BASE}assets/photos/arsenal-dawn-of-man-wide-1920.jpg 1920w, ${BASE}assets/photos/arsenal-dawn-of-man-wide.jpg 3840w`}
           sizes="100vw" width="1920" height="800" decoding="async" fetchPriority="high"
@@ -38,12 +37,12 @@ export default function Arc() {
         </div>
       </div>
       <div className="hero-lede">
-        <p className="hero-lede__summary">ARC (ARSENAL Runtime Code) is the C++ firmware for the ARSENAL, a custom sensor board built for the CBU1 VEX U team. It reads I²C sensors and sends their readings to the VEX V5 Brain over RS-485. ARC is built to be mutable: the team can add new sensors and change how each one behaves without rewriting the low-level firmware.</p>
         <p className="hero__jump"><a href="#arc-bench-video">See it running on the bench <span aria-hidden="true">↓</span></a></p>
         <p className="hero__credit"><FigTag id="ARC-05" />Render of the ARSENAL board, after the sunrise shot that opens 2001: A Space Odyssey.</p>
       </div>
       <section className="section case-study page-wide arc-wide--overview" aria-labelledby="arc-title">
         <h2 id="arc-title" className="section__title"><span aria-hidden="true">01 / </span>Overview</h2>
+        <p className="arc-summary">ARC (ARSENAL Runtime Code) is the C++ firmware for the ARSENAL, a custom sensor board built for the CBU1 VEX U team. It reads I²C sensors and sends their readings to the VEX V5 Brain over RS-485. ARC is built to be mutable: the team can add new sensors and change how each one behaves without rewriting the low-level firmware.</p>
         <figure className="figure figure--diagram" id="arc-data-path">
           <picture>
             <source media="(max-width: 44.99875em)" srcSet={BASE + 'assets/arc-architecture-stacked.svg'} width="360" height="750" />

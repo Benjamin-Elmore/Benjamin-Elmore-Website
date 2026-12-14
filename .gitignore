@@ -4,11 +4,9 @@ __pycache__/
 # Private notes: separate repo (Benjamin-Elmore-Website-notes)
 work/
 
-# Loads work/CLAUDE.md; not part of the public site
-CLAUDE.md
+# Local list for the checker; never committed
 tools/private-names.txt
 
 # React site build
 site/node_modules/
 site/.ssr/
-.claude/
