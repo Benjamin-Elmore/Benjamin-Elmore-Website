@@ -1446,7 +1446,7 @@ time {
 .intro__photo { margin: var(--space-5) 0 0; max-width: 16rem; }
 .intro__photo .photo-slot__box { aspect-ratio: 1 / 1; }
 
-/* ---------- Résumé, lightbox, typed intro ---------- */
+/* ---------- Resume, lightbox, typed intro ---------- */
 
 .zoomable { cursor: zoom-in; }
 .zoomable:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; }
@@ -2672,6 +2672,13 @@ body { overflow-x: clip; }
   text-shadow: 0 1px 3px #000;
 }
 .hero-show__count { margin-right: var(--space-3); color: rgba(255, 255, 255, 0.6); }
+/* Slideshow controls: previous, pause, next in one row at the bottom right of the header. */
+.hero-show__controls { position: absolute; right: var(--space-3); bottom: var(--space-3); z-index: 3; display: flex; gap: var(--space-2); }
+.hero-show__controls[hidden] { display: none; }
+.hero-show__controls .bgvideo-toggle { position: static; }
+@media (min-width: 60em) {
+  .hero-show__controls { right: max(var(--space-3), calc((100% - min(100% - 2 * var(--gutter), var(--page-max))) / 2)); }
+}
 
 /* Hero phrase: the name as a small mono line, the phrase at the display size of the subpage titles. */
 #main .hero--home h1 { max-width: 16ch; margin-top: 0; }

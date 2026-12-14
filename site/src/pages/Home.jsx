@@ -14,7 +14,7 @@ const P = BASE + 'assets/photos/';
 const SLIDES = [
   { kind: 'photo', src: P + 'cbu-team.jpg', w: 2000, h: 857, pos: 'center 30%', caption: 'CBU1 at the 2026 VEX Robotics World Championship, St. Louis', ms: 6000 },
   { kind: 'photo', src: P + 'cbu-club-2026.jpg', w: 2000, h: 857, pos: 'center 25%', caption: 'The full CBU Robotics team, November 2026', ms: 6000 },
-  { kind: 'photo', src: P + 'cbu-members-sign.jpg', w: 1600, h: 1067, pos: 'center 30%', caption: 'CBU Robotics leads, November 2026', ms: 6000 },
+  { kind: 'photo', src: P + 'cbu-members-sign.jpg', w: 1600, h: 1067, pos: 'center', caption: 'CBU Robotics leads, November 2026', ms: 6000 },
 ];
 
 // HOME-1: the intro line under the profile photo, shown as static text (TypeLine.jsx is kept but unused).
@@ -137,7 +137,7 @@ export default function Home() {
         <ul className="link-list contact__links">
           <li><a href="https://www.linkedin.com/in/benjamin-n-elmore/" rel="noopener" data-umami-event="linkedin-click">LinkedIn</a></li>
           <li><a href="https://github.com/Benjamin-Elmore" rel="noopener" data-umami-event="github-click">GitHub</a></li>
-          {HAS_RESUME && <li><ResumeLink>Résumé (PDF)</ResumeLink></li>}
+          {HAS_RESUME && <li><ResumeLink>Resume (PDF)</ResumeLink></li>}
         </ul>
       </section>
     </>
