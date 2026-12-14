@@ -10,7 +10,8 @@ function Progress() {
     const el = bar.current;
     const header = document.querySelector('.site-header');
     // The 2px bar covers the 1px header rule: its bottom edge sits on the bottom edge of the header.
-    const place = () => { if (header) el.style.top = (header.getBoundingClientRect().height - 2) + 'px'; };
+    // Set as a variable, so site.css can move the bar to the top edge while the header is hidden.
+    const place = () => { if (header) el.style.setProperty('--bar-top', (header.offsetHeight - 2) + 'px'); };
     place();
     let ro;
     if (header && typeof ResizeObserver !== 'undefined') { ro = new ResizeObserver(place); ro.observe(header); }
