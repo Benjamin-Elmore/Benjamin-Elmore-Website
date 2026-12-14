@@ -5,8 +5,8 @@ import SlideList from '../components/SlideList.jsx';
 import ResumeLink, { HAS_RESUME } from '../components/ResumeLink.jsx';
 import HeroShow from '../components/HeroShow.jsx';
 
-// Hero phrase: the big line over the header slideshow. Draft (Ben to replace).
-const HERO_PHRASE = 'I write embedded C++ for robots.';
+// Hero phrase: the big line over the header slideshow (Ben, 2026-12-13).
+const HERO_PHRASE = 'Building software for real hardware';
 
 // Header slideshow: CBU Robotics team photos only (Ben): Worlds, the full team, the leads. The first slide is the
 // server-rendered header. ms = how long a photo stays.
@@ -45,7 +45,7 @@ export default function Home() {
             <span className="hero__name">Benjamin Elmore</span>
             <span className="hero__phrase">{HERO_PHRASE}</span>
           </h1>
-          <p className="page-header__meta">Hardware-Oriented Software Engineer <span aria-hidden="true">/</span> Computer Science Student</p>
+          <p className="page-header__meta">Software Engineer <span aria-hidden="true">/</span> Computer Science Student</p>
         </div>
       </div>
       <section id="profile" className="section section--intro page-wide" aria-labelledby="profile-title">
