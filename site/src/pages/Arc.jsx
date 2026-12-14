@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router';
 import { BASE } from '../routes.js';
 import FigTag from '../components/FigTag.jsx';
@@ -17,13 +18,42 @@ const SECTIONS = [
 
 const TITLE = 'ARC: Firmware for the ARSENAL';
 
+// Title block on the picture (64em and up, site.css): sets --hero-p on the hero from 0 (top of the page) to 1 once the
+// page has scrolled a quarter of the hero height. The CSS slides the block off to the left and fades it with its
+// veil. Not run under reduced motion, where the block stays on the picture.
+function useTitleSlide(ref) {
+  useEffect(() => {
+    const hero = ref.current;
+    if (!hero || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const span = Math.max(120, hero.offsetHeight * 0.25);
+      const p = Math.min(1, Math.max(0, window.scrollY / span));
+      hero.style.setProperty('--hero-p', p.toFixed(3));
+    };
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    update();
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (frame) cancelAnimationFrame(frame);
+      hero.style.removeProperty('--hero-p');
+    };
+  }, [ref]);
+}
+
 // ARC page rebuilt from approved copy only (2026-12-12). Every line added needs Ben's approval first.
 export default function Arc() {
+  const heroRef = useRef(null);
+  useTitleSlide(heroRef);
   return (
     <>
       <ReadingAids sections={SECTIONS} />
-      <div className="page-header hero hero--still hero--wide" id="arc-render">
-        {/* Wide (2.4:1) render of the ARSENAL, shown whole with nothing over it; the title follows below it. */}
+      <div className="page-header hero hero--still hero--wide" id="arc-render" ref={heroRef}>
+        {/* Wide (2.4:1) render of the ARSENAL, shown whole. The title lies on it and slides away on scroll. */}
         <img className="hero__media" src={BASE + 'assets/photos/arsenal-dawn-of-man-wide-1920.jpg'}
           srcSet={`${BASE}assets/photos/arsenal-dawn-of-man-wide-960.jpg 960w, ${BASE}assets/photos/arsenal-dawn-of-man-wide-1920.jpg 1920w, ${BASE}assets/photos/arsenal-dawn-of-man-wide.jpg 3840w`}
           sizes="100vw" width="1920" height="800" decoding="async" fetchPriority="high"
